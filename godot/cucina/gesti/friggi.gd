@@ -18,6 +18,7 @@ const IN_PADELLA := [
 	["crocchette", "friggil", &"crocchetta"], ["frittata di spinaci", "rivolt\\w+ con un piatto", &"frittata"],
 	["frittata di spinaci", "", &"spinaci"], ["funghi in umido", "fungh", &"fungo"], ["cacciatora", "pollastro", &"pollo"],
 	["scaloppine", "", &"fettina"], ["acciugh", "olio buono", &"acciuga"],
+	["zeppol", "zeppol", &"zeppola"], ["purc?edd", "", &"purceddhruzzo"],
 	["maccheroni alla napoletana", "battuto", &"arrosto"], ["sugo di carne", "rivolta la carne", &"arrosto"],
 	["", "(battut|trito\\b)", &"soffritto"],
 ]
@@ -34,6 +35,8 @@ const FATTI := {
 	&"acciuga": [&"acciuga", Vector3.ONE, 8, [Color(1.0, 1.0, 1.0), Color(0.9, 0.84, 0.74), Color(0.74, 0.62, 0.48)]],
 	&"arrosto": [&"carne", Vector3(2.7, 2.5, 2.7), 1, [Color(1.0, 1.0, 1.0), Color(0.85, 0.66, 0.55), Color(0.72, 0.5, 0.36)]],
 	&"soffritto": [&"cipolla", Vector3.ONE, 18, []],
+	&"zeppola": [&"zeppola_nuda", Vector3(1.15, 1.15, 1.15), 4, [Color(1.3, 1.4, 1.5), Color(1.06, 1.05, 1.0), Color(0.9, 0.8, 0.66)]],
+	&"purceddhruzzo": [&"pittula", Vector3(0.62, 0.62, 0.62), 14, []],
 }
 
 var PEZZI := 7

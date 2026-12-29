@@ -52,6 +52,10 @@ func prepara() -> void:
 	var mare := Cibo.quali("%s, %s, %s" % [testo_passo(), ricetta_nome, ingredienti], Cibo.PESCI)
 	if pasta == &"" and not mare.is_empty():
 		Cibo.spargi(Cibo.mucchio(self, mare[0], 3), R * 0.6, 0.066)
+	var riga := Mescola.nel_passo(self)
+	if not riga.is_empty():
+		for c: Array in riga[2]:
+			Cibo.spargi(Cibo.mucchio(self, c[0], c[1]), R * 0.62, 0.064, 0.0, c[2])
 	add_child(_cucchiaio)
 	var legno := Forme.legno()
 	var coppa := Forme.pezzo(_cucchiaio, Forme.tornio([Vector2(0.001, -0.014), Vector2(0.026, -0.01), Vector2(0.039, 0.006), Vector2(0.033, 0.007), Vector2(0.022, 0.0), Vector2(0.001, -0.002)], 24), legno)
@@ -71,6 +75,11 @@ func prepara() -> void:
 	_vapore.emitting = false
 
 
+## Il boccone di un tegame che non sta sul fuoco non scotta: si porge subito
+func _freddo() -> bool:
+	return str(passo.get("luogo", "")) in ["tavola", "sala"] and not testo_passo().begins_with("cuoci")
+
+
 func muovi(p: Vector3) -> void:
 	var d := Vector2(p.x - dito.x, p.z - dito.z)
 	super(p)
@@ -83,11 +92,11 @@ func muovi(p: Vector3) -> void:
 			_strada += d.length()
 			fatto = maxf(fatto, 0.3 * minf(1.0, _strada / 0.55))
 			if _strada >= 0.55:
-				_fase = 1
+				_fase = 2 if _freddo() else 1
 				_strada = 0.0
 				_sugo.visible = true
-				_vapore.emitting = not calmo
-				istruzione = "Scotta! Soffia: passa il dito di qua e di là"
+				_vapore.emitting = not calmo and _fase == 1
+				istruzione = "Porgilo alla nonna: trascina in su" if _fase == 2 else "Scotta! Soffia: passa il dito di qua e di là"
 				vibra(20)
 		1:
 			_strada += absf(d.x)

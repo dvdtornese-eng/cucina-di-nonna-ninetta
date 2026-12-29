@@ -407,3 +407,22 @@ func test_si_rigira_anche_passando_fra_le_due_file() -> void:
 		passate += 1
 	assert_eq(g.fatto, 1.0, "dopo %d passate nel mezzo" % passate)
 	assert_lt(passate, 9, "bastano poche passate")
+
+
+func test_la_pasta_che_riposa_si_copre() -> void:
+	var Canovaccio := load("res://cucina/canovaccio.gd")
+	assert_true(Canovaccio.serve({"azione": "wait", "testo": "Copri la pasta e falla riposare."}))
+	assert_true(Canovaccio.serve({"azione": "wait", "testo": "Coprila e falla lievitare."}))
+	assert_false(Canovaccio.serve({"azione": "wait", "testo": "Lasciala riposare prima di fare le porzioni."}))
+	assert_false(Canovaccio.serve({"azione": "knead", "testo": "Copri la pasta e falla riposare."}))
+
+
+func test_i_passi_che_ingannano_hanno_il_loro_cibo() -> void:
+	for caso: Array in [["costolette d'agnello vestite", "Fai una besciamella densa.", "stir"],
+			["orecchiette con le cime di rapa", "Scola pasta e verdura e saltale in padella.", "stir"],
+			["risotto alla milanese", "Trita fine la cipolla. Versa il riso, mescola bene.", "stir"]]:
+		var g: GestoMani = (load("res://cucina/gesti/mescola.gd") as GDScript).new()
+		g.passo = {"azione": caso[2], "testo": caso[1]}
+		g.ricetta_nome = caso[0]
+		assert_false((load("res://cucina/gesti/mescola.gd") as GDScript).call(&"nel_passo", g).is_empty(), caso[0])
+		g.free()

@@ -29,6 +29,37 @@ const BRICIOLE := [Color("c89650"), Color("eed9a0"), Color("b88440"), Color("5c7
 const LENTICCHIE := [Color("8a6a32"), Color("6e4e22"), Color("9c7c40"), Color("7a5a2a")]
 const MAIONESE := Color("f7e7a0")
 const ROSOLATA := Color(0.88, 0.6, 0.38)  ## per cui si moltiplica la carne cruda quando è ben rosolata
+## Passi in cui le parole da sole mettono nel tegame il cibo sbagliato o niente: [parola del titolo, parola del passo,
+## cosa c'è (liste [maglia, quanti, grandezza, tinta facoltativa]; una lista di colori = miscuglio fitto), colore del
+## sugo («» = quello delle parole; «asciutto» = niente sugo)]. Vale la prima riga che combacia.
+const NEL_PASSO := [
+	["costolette", "besciamella", {"miscuglio": [Color("c8605a"), Color("b4474a"), Color("d8877c")], "quanti": 70, "grandezza": 0.7}, "f8e496"],
+	["spinaci per contorno", "sugo di carne", [[&"foglia_cotta", 12, 0.8]], "b9a24a"],
+	["stracotto", "tutto insieme", [[&"carne", 5, 1.2], [&"cipolla", 8, 1.0], [&"sedano", 3, 0.8]], "d9a62c"],
+	["orecchiette con le cime", "scola pasta", [[&"orecchietta", 26, 1.0], [&"foglia_cotta", 6, 0.6]], "8a9a3a"],
+	["ciceri", "unisci la pasta", [[&"ceci", 46, 1.25], [&"tria", 16, 1.0]], ""],
+	["insalata russa", "colla di pesce a bagno", [], "d9d2ae"],
+	["tonnato", "pesta il tonno", {"miscuglio": [Color("c9967a"), Color("b9825f"), Color("dcb297"), Color("6e7a32")], "quanti": 130, "grandezza": 0.6}, "e8d9b0"],
+	["torta di ricotta", "pesta le mandorle", {"miscuglio": [Color("e9d3a8"), Color("d8b880"), Color("f6ecd2")], "quanti": 110, "grandezza": 0.7}, "f6efd8"],
+	["carciofi fritti", "monta a met", [], "f7ecb0"],
+	["cavolo nero", "nel sugo il cavolo", [[&"foglia_cotta", 14, 0.9]], "a8361a"],
+	["composta", "al fuoco", [[&"spicchio_cotogna", 14, 1.0]], "e8d9a0"],
+	["marmellata di arance", "arance al fuoco", {"miscuglio": [Color("f08a1a"), Color("f4a12c"), Color("e67a10")], "quanti": 120, "grandezza": 1.2}, "f0c060"],
+	["marmellata di arance", "versa lo zucchero", {"miscuglio": [Color("e87c10"), Color("f0901c"), Color("d86c0a")], "quanti": 120, "grandezza": 1.2}, "e8981f"],
+	["cotognata", "mele al fuoco", [[&"arancia", 5, 0.9, Color(0.95, 1.55, 0.75)]], "d9d2ae"],
+	["risotto al pomodoro", "versa il riso", [[&"riso", 200, 1.35]], "e8d9a0"],
+	["risotto alla milanese", "versa il riso", [[&"riso", 180, 1.35], [&"cipolla", 8, 0.8]], "e6cf8a"],
+	["risotto coi funghi", "riso crudo", [[&"riso", 190, 1.35]], "d9b860"],
+	["risotto coi piselli", "(assorbito tutto|cottura asciutta)", [[&"riso", 210, 1.35]], "d9c070"],
+	["minestrone", "asciutto in una casseruola", [[&"cicoria", 10, 0.7], [&"foglia_cotta", 8, 0.7]], "asciutto"],
+	["fagiolini", "tagliali in tre", [[&"fagiolino", 16, 0.8]], "e8c860"],
+	["fagiolini", "salsa si unisca", [[&"fagiolino", 14, 0.8]], "f2d466"],
+	["ossobuco", "sopra il battuto", [[&"carne", 4, 1.3], [&"cipolla", 9, 1.0]], "d9a62c"],
+	["acetosa", "quando sono cotte", [[&"foglia_cotta", 12, 0.8]], "8e9a38"],
+	["purc?edd", "miele", [[&"pittula", 46, 0.45]], "c8821a"],
+	["cipolline", "assaggia prima", [[&"cipolla", 9, 0.8]], "9a4e24"],  # anche assaggia.gd legge queste righe
+]
+
 const NEL_TEGAME := {&"ceci": 72, &"fave": 18, &"cipolla": 18, &"aglio": 4, &"peperone": 11, &"carciofo": 9, &"carne": 6,
 	&"patata": 9, &"pomodoro": 7, &"tria": 16, &"alloro": 3, &"sedano": 4, &"basilico": 5, &"cicoria": 6,
 	&"pesce": 5, &"triglia": 4, &"baccala": 6, &"polpo": 8, &"seppia": 10, &"gambero": 8, &"cozza": 10}
@@ -62,11 +93,22 @@ static func tegame(r: float) -> Array:
 
 ## I due colori del sugo: [fresco, addensato]. Parla il passo; se tace, la ricetta.
 static func colori(g: GestoMani) -> Array:
+	var riga := nel_passo(g)
+	if not riga.is_empty() and riga[3] != "" and riga[3] != "asciutto":
+		return [Color(str(riga[3])), Color(str(riga[3])).darkened(0.18)]
 	for testo: String in [g.testo_passo(), g.ricetta_nome + " " + g.ingredienti]:
 		for c: Array in COLORI:
 			if Cibo.dice(testo, c[0]):
 				return [Color(str(c[1])), Color(str(c[2]))]
 	return [Color("c8973f"), Color("95601f")]
+
+
+## La riga di NEL_PASSO che vale per questo passo, o vuota
+static func nel_passo(g: GestoMani) -> Array:
+	for r: Array in NEL_PASSO:
+		if Cibo.dice(g.ricetta_nome, r[0]) and Cibo.dice(g.testo_passo(), r[1]):
+			return r
+	return []
 
 
 ## I pezzi che si vedono nel tegame: quelli che il passo nomina (se non ne nomina, quelli della ricetta)
@@ -192,7 +234,11 @@ func _metti_pezzi() -> void:
 	var i := 0
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = 5
-	if Cibo.dice(ricetta_nome, "insalata russa"):
+	var riga := nel_passo(self)
+	if not riga.is_empty():
+		_metti_riga(sorte, riga)
+		quali = []
+	elif Cibo.dice(ricetta_nome, "insalata russa"):
 		var condito := Cibo.dice(testo_passo(), "(maionese|colla|composto)")
 		_metti_miscuglio(sorte, DADINI, 170, 1.0, condito, not condito)
 		quali = []
@@ -216,6 +262,27 @@ func _metti_pezzi() -> void:
 		_mucchi.append(n)
 		_posa.append(posa)
 	_galleggia()
+
+
+## Quello che dice la riga di NEL_PASSO: un miscuglio fitto, o pezzi contati
+func _metti_riga(sorte: RandomNumberGenerator, riga: Array) -> void:
+	if riga[2] is Dictionary:
+		_metti_miscuglio(sorte, riga[2].miscuglio, riga[2].quanti, riga[2].grandezza, false, false)
+		return
+	(get_node("Sugo") as Node3D).visible = riga[3] != "asciutto"
+	var i := 0
+	for c: Array in riga[2]:
+		var n := Cibo.mucchio(self, c[0], c[1])
+		var posa: Array = []
+		for k in n.multimesh.instance_count:
+			i += 1
+			# [raggio, angolo, alzata, grandezza]
+			posa.append([R * 0.86 * sqrt(sorte.randf() * 0.94 + 0.03), i * 2.39996 + sorte.randf_range(-0.9, 0.9),
+				-0.035 if riga[3] == "asciutto" else 0.0, c[2]])
+			if c.size() > 3:
+				n.multimesh.set_instance_color(k, c[3])
+		_mucchi.append(n)
+		_posa.append(posa)
 
 
 ## Un miscuglio fitto di pezzettini di più colori. `asciutto`: senza sugo; `copre`: girando si vela di maionese

@@ -41,6 +41,7 @@ const COSE := {
 	&"melanzana": [LUNGA, 0.21, 0.048, "3b1c43", "ece3c0", "d6c795"],
 	&"cetriolo": [LUNGA, 0.17, 0.028, "2c521e", "dbe8b2", "b9d283"],
 	&"cardo": [LUNGA, 0.24, 0.036, "a4b784", "e2e8c6", "c3d09e"],
+	&"cordone": [LUNGA, 0.24, 0.019, "e2c57e", "f2dfaa", "ecd596"],  # il filoncino di pasta
 	&"polpo": [LUNGA, 0.22, 0.036, "8c3c50", "f2e8e0", "e8d5d0"],
 	&"cicoria": [FOGLIE, 0.24, 0.042, "3e6b2a", "8fb155", "d8e2ae"],
 	&"insalata": [FOGLIE, 0.23, 0.046, "6f9f30", "b9d873", "ecf2cc"],

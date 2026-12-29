@@ -41,14 +41,15 @@ const PIATTI := [
 	["acetosa", "6f8426", [[&"crostino", 14, 0.42]], "", &"coccio"],
 	["pasta e fagi", "8e5a30", [[&"fagiolo", 26, 1.1], [&"ditalino", 24, 1.1]], "", &"coccio"],
 	["fagi(uo|o)li\\b", "8e5a30", [[&"fagiolo", 30, 1.15], [&"crostino", 10, 0.42]], "", &"coccio"],
-	["uova stracciate", "e8b93a", [], "", &"piatto"],
 	# prima della bistecca: anche il baccalà si fa «alla fiorentina»
 	["baccal", "a8341a", [[&"baccala", 4, 1.55]], "", &"piatto"],
 	["(fiorentina|bistecca)", "", [[&"bistecca", 1, 1.25]], "", &"piatto"],
-	["risotto.*milanese", "e3ad1e", [[&"grano", 110, 1.0]], "formaggio", &"piatto"],
-	["piselli alla francese", "7fa032", [[&"cipolla_cotta", 5, 0.6]], "", &"coccio"],
+	["risotto.*milanese", "e3ad1e", [[&"riso", 150, 1.2]], "formaggio", &"piatto"],
+	["piselli alla francese", "7fa032", [[&"pisello", 90, 1.0], [&"cipolla_cotta", 4, 0.6]], "", &"coccio"],
 	["cavolo nero", "33521c", [[&"foglia_cotta", 12, 0.8]], "", &"piatto"],
-	["vitello tonnato", "d9c79a", [[&"alloro", 2, 0.5]], "", &"piatto"],
+	["vitello tonnato", "d9c79a", [[&"fettina", 7, 1.1], [&"cappero", 14, 0.8]], "", &"piatto"],
+	["uova strapazzate", "e8b93a", [], "", &"piatto"],
+	["spaghetti", "", [[&"nido_spaghetti", 9, 1.15], [&"pomodoro", 7, 0.5]], "", &"piatto"],
 	# i classici senza foto, che in tavola arrivavano come un disco qualunque
 	["zeppol", "", [[&"zeppola", 4, 1.0]], "zucchero", &"piatto"],
 	["tiella.*riso", "e6cd8a", [[&"riso", 160, 1.1], [&"patata_gratinata", 13, 1.15], [&"cozza", 9, 0.95], [&"pomodoro", 5, 0.55]], "formaggio", &"coccio"],
@@ -105,7 +106,7 @@ static func riga_di(nome: String, testo: String, ingredienti: String) -> Array:
 
 ## cose che nessun piatto di qui sa mostrare: con questi nomi in tavola si porta la foto anche se la riga c'è
 ## (le orecchiette col polpo senza polpo, il riso con le fave fatto crema)
-const SOLO_IN_FOTO := "(pesce|polp[oi]\\b|sepp|ricci di mare|frutti di mare|gamber|cozz|asparag|riso\\b|frittata|pasticcio di macch|olive|budino|latte br|composta|acetosa|fagi(uo|o)li|uova stracciate|fiorentina|bistecca|milanese|alla francese|cavolo nero|tonnato|zeppol|rustico|scattarisciat)"
+const SOLO_IN_FOTO := "(pesce|polp[oi]\\b|sepp|ricci di mare|frutti di mare|gamber|cozz|asparag|riso\\b|frittata|pasticcio di macch|olive|budino|latte br|composta|acetosa|fagi(uo|o)li|uova strapazzate|fiorentina|bistecca|milanese|alla francese|cavolo nero|tonnato|zeppol|rustico|scattarisciat)"
 
 
 ## Vero solo se il piatto in tre dimensioni è davvero quello della ricetta (riga di PIATTI dal nome); per tutte le

@@ -391,8 +391,29 @@ static func baccala_fritto() -> ArrayMesh:
 	return _trancio(true)
 
 
+## Un giro di spaghetti conditi: fili sottili arrotolati uno sull'altro
+static func nido_spaghetti() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	for k in 7:
+		var centro := Vector2(cos(k * 2.4), sin(k * 2.4)) * 0.006 * (k % 3)
+		var largo := 0.015 + 0.0022 * (k % 4)
+		var filo := func(i: int, a: float) -> Vector3:
+			var giro := k * 0.9 + TAU * 0.82 * i / 24.0
+			var r := largo + cos(a) * 0.0019
+			return Vector3(centro.x + cos(giro) * r, 0.002 + 0.0015 * (k % 5) + sin(a) * 0.0019 + 0.0015 * sin(giro * 2.0 + k), centro.y + sin(giro) * r * 0.82)
+		var tinta := func(_p: Vector3) -> Color:
+			return Color("f0cd70") if k % 2 == 0 else Color("e6ba55")
+		st.append_from(Cibo._solido(25, 6, filo, tinta), 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## La zeppola senza crema né amarena: l'anello di pasta che va nell'olio
+static func zeppola_nuda() -> ArrayMesh:
+	return _anello_zeppola().commit()
+
+
 ## La zeppola di San Giuseppe: l'anello di pasta bignè rigato dalla bocchetta, il ciuffo di crema e l'amarena
-static func zeppola() -> ArrayMesh:
+static func _anello_zeppola() -> SurfaceTool:
 	var bozzi := Cibo._rumore(91, 110.0)
 	var anello := func(i: int, a: float) -> Vector3:
 		var giro := TAU * i / 32.0
@@ -405,6 +426,11 @@ static func zeppola() -> ArrayMesh:
 		return c.lerp(Color("f6d690"), clampf(p.y * 90.0 - 0.45, 0.0, 0.5))
 	var st := SurfaceTool.new()
 	st.append_from(Cibo._solido(33, 18, anello, dorato), 0, Transform3D.IDENTITY)
+	return st
+
+
+static func zeppola() -> ArrayMesh:
+	var st := _anello_zeppola()
 	var ciuffo := func(i: int, a: float) -> Vector3:
 		var t := i / 12.0
 		var r := 0.0215 * pow(maxf(0.0, 1.0 - t), 0.7) * (1.0 + 0.2 * sin(a * 7.0 + t * 8.0)) + 0.0004

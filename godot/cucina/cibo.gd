@@ -406,6 +406,12 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			return _palla(Vector3(0.0068, 0.004, 0.0045), Color("b98a43"), Color("dcb66e"), 0.1, 4, 14)
 		&"riso":  # il chicco cotto: bianco, allungato
 			return _palla(Vector3(0.0072, 0.003, 0.0033), Color("e9dcb4"), Color("fffaea"), 0.08, 8, 6)
+		&"pisello":
+			return _palla(Vector3(0.0056, 0.0053, 0.0056), Color("5c9422"), Color("9ccb4c"), 0.04, 21, 10)
+		&"fagiolino":  # quello che si lessa (lessa.gd), anche in padella
+			return (load("res://cucina/gesti/lessa.gd") as GDScript).call(&"_maglia", &"fagiolino")
+		&"nido_spaghetti":
+			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(&"nido_spaghetti")
 		&"cappero":
 			return _palla(Vector3(0.0052, 0.0046, 0.0048), Color("46541c"), Color("85923c"), 0.22, 9, 12)
 		&"pomodoro":
@@ -459,7 +465,7 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 		&"carne", &"carne_cotta":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(&"carne", nome == &"carne_cotta")
 		&"bistecca", &"patata_rosolata", &"cipolla_cotta", &"spicchio_cotto", &"cozza", &"fetta_patata", &"fetta_zucchina", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", \
-		&"baccala_fritto", &"zeppola", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato", &"frittata", &"fungo", &"fettina", &"acciuga", &"bistecca_cruda", &"sfoglia_cipolla", &"dado", &"spicchio_cotogna", &"cozza_chiusa":
+		&"baccala_fritto", &"zeppola", &"zeppola_nuda", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato", &"frittata", &"fungo", &"fettina", &"acciuga", &"bistecca_cruda", &"sfoglia_cipolla", &"dado", &"spicchio_cotogna", &"cozza_chiusa":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(nome)
 		&"carciofo_cotto":
 			return maglia(&"spicchio_cotto", variante)

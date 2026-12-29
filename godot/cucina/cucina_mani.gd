@@ -25,6 +25,8 @@ const SI_SPALMA := "(ungi|ungile|distendi|spalm|farcisc|riemp|stampo|forma scann
 const IN_PENTOLA := "((nella|in) (padella|pignata|pentola)|nel (sugo|tegame)|a (metà|fine) cottura|cottura del sugo|^spegni, aggiung|sul fuoco|^aggiungi qua|legateli)"
 ## passi che nessun gesto racconta: meglio nessun «Lo faccio io» che le orecchiette al posto di un tappo
 const SENZA_GESTO := {&"shape": "(tura\\b|tappi|legate la carne|stecca\\b|battete|spianali|avvolgetele|avvolgile|batti |lega la carne|dallo staccio|al setaccio|buchi del ferro)",
+	# tagliare l'ostia dai bordi non è tritare mandorle; filtrare, mettere da parte e una frittata non si assaggiano dal tegame
+	&"cut": "via l'ostia", &"taste": "(filtra|tieni da parte|cuoci finché le uova)",
 	&"pick": "(setaccio|filtra|canovaccio)",
 	# arrotolare il rotolo nel canovaccio non è stendere col mattarello
 	&"roll": "^(?!.*(stendi|mattarello|sfoglia)).*arrotol"}
@@ -145,6 +147,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 			return ["spalma", azione]
 		if Cibo.dice(testo, IN_PENTOLA) and not Cibo.dice(testo, "(in tavola|vassoio)"):
 			return ["mescola", &"stir"]
+	# in tavola e in sala si assaggia al tavolo: la maionese e le cipolline fredde non stanno sul fuoco
+	if azione == &"taste" and str(passo.get("luogo", "")) in ["tavola", "sala"] and not testo.begins_with("cuoci"):
+		return ["assaggia", &"knead"]
 	# lo sciroppo sulla composta si versa in tavola: la ciotola da servire non sta sul fuoco
 	if azione == &"pour" and Cibo.dice(testo, "ciotola da portare in tavola"):
 		return ["versa", &"knead"]
@@ -214,6 +219,9 @@ func _ready() -> void:
 	var scalda: Node = (load("res://cucina/scalda.gd") as GDScript).new()
 	scalda.name = "Scalda"
 	add_child(scalda)
+	var telo: Node = (load("res://cucina/canovaccio.gd") as GDScript).new()
+	telo.name = "Canovaccio"
+	add_child(telo)
 	get_viewport().size_changed.connect(func() -> void: _girato.call_deferred())
 	Eventi.vista_cambiata.connect(func(v: StringName, _s: String) -> void:
 		if gesto and v != &"cucina":

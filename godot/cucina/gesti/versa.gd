@@ -130,11 +130,15 @@ func prepara() -> void:
 		# solo la cupola: una palla intera bucava il fondo della ciotolina
 		var cupola := [Vector2(0.027, -0.005), Vector2(0.025, 0.002), Vector2(0.019, 0.009), Vector2(0.01, 0.013), Vector2(0.0, 0.015)]
 		_scorta = Forme.pezzo(_brocca, Forme.grumi(Forme.tornio(cupola, 28), 0.004), mucchietto)
+		var confetti := ha_parola(["confettini"])
+		_grani_in_ciotola(polvere, confetti)
 		# erbe tritate, formaggio e pangrattato restano a briciole; farina, zucchero e spezie si ammucchiano
 		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "nepitella", "formaggio", "pecorino", "parmigian", "mandorl", "pangrattato", "mollica"])
 		if briciole:
 			_pioggia = Forme.nuvola(self, 40, 0.42, 0.005, polvere, Vector3(0, -1.2, 0), 0.05, 180.0)
 			_pioggia.emission_sphere_radius = 0.022
+			if confetti:
+				_pioggia.color_initial_ramp = _colori_confetti()
 		else:
 			_polvere = PolvereCheCade.new()
 			add_child(_polvere)
@@ -379,6 +383,52 @@ func _bottiglie(vetro: ShaderMaterial, vasetti: bool = false) -> void:
 		Forme.pezzo(self, tappo, sughero, dove + Vector3(0, 0.094 if vasetti else 0.156, 0))
 
 
+## Sopra il mucchietto della ciotolina i granelli si vedono uno a uno (senza, pareva una pallina); con i confettini
+## sono loro, insieme a mandorle e pinoli
+func _grani_in_ciotola(colore: Color, confetti: bool) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var grano := SphereMesh.new()
+	grano.radius = 0.0046 if confetti else 0.0024
+	grano.height = grano.radius * 1.6
+	grano.radial_segments = 6
+	grano.rings = 3
+	mm.mesh = grano
+	mm.instance_count = 48 if confetti else 110
+	var r := RandomNumberGenerator.new()
+	r.seed = 31
+	var tinte: Array = Portata.CONFETTINI + [Color("c99a5b"), Color("f3e3b8"), Color("e8d3a8")]
+	for i in mm.instance_count:
+		var d := 0.027 * sqrt((i + 0.5) / mm.instance_count)
+		var a := i * 2.39996
+		var su := 0.015 * (1.0 - pow(d / 0.028, 2.0)) - 0.001
+		var giro := Basis(Vector3.UP, r.randf() * TAU) * Basis(Vector3.RIGHT, r.randf_range(-0.7, 0.7))
+		var forma := Vector3(1.4, 0.8, 1.0) if confetti and i % 8 >= 5 else Vector3.ONE  # le mandorle sono lunghe
+		mm.set_instance_transform(i, Transform3D(giro.scaled_local(forma * r.randf_range(0.7, 1.3)), Vector3(cos(a) * d, su, sin(a) * d)))
+		var c: Color = tinte[i % tinte.size()] if confetti else colore.darkened(r.randf_range(0.0, 0.22))
+		mm.set_instance_color(i, c)
+	var mat := Forme.materiale(Color.WHITE, 0.8)
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.material_override = mat
+	_scorta.add_child(n)
+
+
+func _colori_confetti() -> Gradient:
+	var g := Gradient.new()
+	var tinte: Array = Portata.CONFETTINI + [Color("c99a5b")]
+	var posti := PackedFloat32Array()
+	for i in tinte.size():
+		posti.append(float(i) / tinte.size())
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.offsets = posti
+	g.colors = PackedColorArray(tinte)
+	return g
+
+
 ## La destra regge la brocca per il manico (o la ciotolina per l'orlo) e la segue mentre si inclina
 func _mani_al_lavoro(delta: float) -> void:
 	var t := _brocca.transform
@@ -497,7 +547,8 @@ func _di_carne() -> bool:
 func _di_mare() -> StringName:
 	var q := Cibo.quali(ricetta_nome, Cibo.PESCI)
 	# facendo gli strati il pesce della ricetta arriva solo quando il passo lo nomina
-	return q[0] if verso_che == &"pentola" and not q.is_empty() and not ha_parola(["strato"]) else &""
+	# nel tegame appena messo al fuoco con l'olio il pesce non c'è ancora
+	return q[0] if verso_che == &"pentola" and not q.is_empty() and not ha_parola(["strato", "al fuoco un tegame"]) else &""
 
 
 ## Nella pentola e nel vaso c'è già quello che il passo nomina («sulla carne», «nel coccio con le cipolle»)

@@ -35,7 +35,7 @@ var _caso := RandomNumberGenerator.new()
 static func base(testo: String, nome: String = "") -> StringName:
 	if Cibo.dice(testo, "(fette di pane|pane arrostito)"):
 		return &"pane"
-	if Cibo.dice(testo, "costolett") or (Cibo.dice(nome, "costolett") and Cibo.dice(testo, "dorat")):
+	if Cibo.dice(testo, "costolett") or (Cibo.dice(nome, "costolett") and Cibo.dice(testo, "(dorat|doral)")):
 		return &"carne"
 	if Cibo.dice(testo, "(stampo|forma scannellata)"):
 		return &"stampo"
@@ -127,6 +127,14 @@ func _fai_base() -> void:
 			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 1.04, -0.008), Vector2(R * 1.1, 0.02), Vector2(R * 1.02, 0.024), Vector2(R * 0.96, 0.008), Vector2(0.001, 0.009)], 40), frolla)
 		&"vassoio":
 			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 1.1, -0.006), Vector2(R * 1.32, 0.012), Vector2(R * 1.26, 0.013), Vector2(R * 1.06, 0.004), Vector2(0.001, 0.008)], 48), Forme.smalto())
+			if ha_parola(["pesce a pezz"]):  # il pesce a pezzetti sta nel vassoio, la maionese lo copre
+				var polpa := Forme.materiale(Color("d9bd9c"), 0.55)
+				for k in 14:
+					var d := R * 0.7 * sqrt((k + 0.5) / 14.0)
+					var t := Forme.pezzo(self, Cibo.maglia(&"baccala"), polpa, Vector3(cos(k * 2.4) * d, 0.018, sin(k * 2.4) * d))
+					t.scale = Vector3(0.6, 1.0, 0.65)
+					t.rotation.y = k * 1.7
+				_quota = 0.02
 		&"torta":
 			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 1.2, -0.006), Vector2(R * 1.3, 0.006), Vector2(R * 1.2, 0.004), Vector2(0.001, -0.001)], 44), Forme.smalto())
 			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.001), Vector2(R * 0.98, 0.0), Vector2(R * 1.02, 0.006), Vector2(R * 0.98, 0.012), Vector2(0.001, 0.012)], 44), Forme.materiale(Color("e9b451"), 0.85))
@@ -138,7 +146,7 @@ func _fai_base() -> void:
 		_:  # le costolette in fila nella teglia
 			Forme.pezzo(self, Forme.lastra(0.33, 0.27, 0.01, 0.05), ferro, Vector3(0, -0.006, 0))
 			for k in IN_FILA:
-				var c := Forme.pezzo(self, Cibo.maglia(&"carne"), Cibo.veste(&"carne"), Vector3((k % 3 - 1) * 0.086, 0.004, (k / 3 - 0.5) * 0.11))
+				var c := Forme.pezzo(self, Cibo.maglia(&"carne"), Cibo.veste(&"carne"), Vector3((k % 3 - 1) * 0.086, 0.015, (k / 3 - 0.5) * 0.11))
 				c.scale = Vector3(1.5, 0.6, 1.5)
 				c.rotation.y = k * 1.3
 			_quota = 0.018  # il velo resta fra i pezzi e ne lascia vedere la cima

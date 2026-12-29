@@ -48,6 +48,7 @@ const VERSANDO := [
 	["risotto coi piselli", &"pentola", "cdbb80", [[&"riso", 200, 1.35], [&"cappero", 24, 1.35, Color(0.9, 1.7, 0.6)]], "acqua"],
 	["piselli alla francese", &"pentola", "8c9a34", [[&"cappero", 70, 1.4, Color(0.9, 1.7, 0.6)]], "brodo"],
 	["salsa verde", &"ciotola", "5c7a2c", [], "olio"],
+	["tiella", &"pentola", "", [[&"riso", 260, 1.35], [&"patata", 9, 0.9], [&"cozza", 9, 0.95], [&"pomodoro", 6, 0.65]], "acqua delle cozze"],
 	["scaloppine", &"pentola", "9a5a22", [[&"carne_cotta", 5, 0.95]], "marsala"],
 	["stracotto", &"pentola", "7a2c14", [], "passa il sugo"],
 	["zeppole", &"pentola", "", [], "acqua"],
@@ -56,7 +57,7 @@ const VERSANDO := [
 	["lenticchie", &"pentola", "7a4a22", [[&"fagiolo", 60, 0.55, Color(0.8, 0.75, 0.55)]], "cottura"],
 	["uova strapazzate", &"pentola", "e8c860", [], "sbattute"],  # il burro che soffrigge
 	["frittata di cipolle", &"pentola", "", [[&"cipolla_cotta", 18, 1.0]], "uova"],
-	["frittata di spinaci", &"pentola", "", [[&"cicoria", 9, 0.6]], "uova"],
+	["frittata di spinaci", &"pentola", "", [[&"foglia_cotta", 9, 0.8]], "uova"],
 	["cardi in teglia", &"pentola", "", [[&"sedano", 14, 0.9]], "uova"],  # i cardi
 	["insalata russa", &"stampo", "", [], "stampo"],
 ]

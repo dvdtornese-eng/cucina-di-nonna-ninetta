@@ -16,7 +16,7 @@ const COSE := [
 	[&"tagliatelle", "tagliatell"], [&"frisa", "fris(a|e)\\b"], [&"uovo", "uov(a|o)\\b"], [&"polpo", "polp[oi]\\b"],
 	[&"pesce", "pesc[ei]\\b|cernia|trigli|baccal"],
 	[&"carne", "carne|gallina|pollo|vitell|lesso\\b"], [&"cipollina", "cipolline"], [&"fagiolino", "fagiolin"],
-	[&"carciofo", "carciof"], [&"cardo", "cardon"], [&"foglie", "spinac|cavol|cicori|bietol|rap[ae]\\b|verdur|lattug|zangun"],
+	[&"carciofo", "carciof"], [&"cardo", "card(i|one|oni)\\b"], [&"foglie", "spinac|cavol|cicori|bietol|rap[ae]\\b|verdur|lattug|zangun"],
 	[&"zucca", "zucca"], [&"patata", "patat"], [&"pasta", "pasta\\b|tria\\b|sagn"], [&"sedano", "odori|sedano"],
 ]
 ## [quanti, grandezza]
