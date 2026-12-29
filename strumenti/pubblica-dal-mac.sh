@@ -82,9 +82,12 @@ riconosci_server() {
 
 # ---------- parlare col server: le istruzioni, password compresa, arrivano a curl da standard input ----------
 tra() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+# TLS 1.2 e non 1.3: con l'1.3 il server manda ancora qualcosa a stretta di mano finita, e se curl ha già chiuso (file
+# piccoli, spediti in un attimo) la connessione cade di colpo e il file resta vuoto senza nessun errore
+TLS=1.2
 ftp() { # legge da standard input le righe di curl (url, upload-file, output, quote…)
   { printf 'user = "%s"\n' "$(tra "$UTENTE:$PASSWORD")"; cat; } |
-    curl -K - -sS --ssl-reqd --insecure --pinnedpubkey "sha256//$CHIAVE" --connect-timeout 30 --speed-time 60 --speed-limit 200 "$@" 2>"$T/errore"
+    curl -K - -sS --ssl-reqd --tls-max "$TLS" --insecure --pinnedpubkey "sha256//$CHIAVE" --connect-timeout 30 --speed-time 60 --speed-limit 200 "$@" 2>"$T/errore"
 }
 indirizzo() { printf 'ftp://%s%s%s' "$SERVER" "$CARTELLA" "$1"; }
 
@@ -93,6 +96,7 @@ entra() {
   while :; do
     printf 'url = "%s"\noutput = "%s"\n' "$(indirizzo index.html)" "$T/index" | ftp --max-time 90; uscita=$?
     [ $uscita -eq 0 ] && break
+    if [ $uscita -eq 35 ] && [ $TLS = 1.2 ]; then TLS=1.3; continue; fi # un server che accetta solo l'1.3
     if [ $uscita -eq 67 ]; then
       giri=$((giri + 1)); [ $giri -lt 3 ] || fine "Utente o password non accettati. Li trovi nel pannello di Aruba, alla voce FTP."
       dico "Utente o password non accettati, riprova."
@@ -103,6 +107,8 @@ entra() {
     fine "Non riesco a leggere dal server: $(head -1 "$T/errore")"
   done
   # la cartella giusta ha già dentro il gioco: se la pagina non è la sua non si tocca niente
+  printf 'index.html\n' > "$T/uno"
+  { misure_online "$T/uno" "$T/la" && [ "$(cat "$T/la")" = "$(wc -c < "$T/index" | tr -d ' ')" ]; } || RILEGGE=1
   grep -qi 'ninetta' "$T/index" || fine "In $CARTELLA c'è qualcosa che non è Nonna Ninetta. Non ho toccato niente."
   printf '%s' "$UTENTE" > "$DATI/utente"
   if [ "$DA_DOVE" = scritta ] && portachiavi; then
@@ -132,23 +138,59 @@ leggi_registri() {
   if grep -Eq '(^|/)\.\.(/|$)|^/|[^A-Za-z0-9._/@+ -]' "$T/nomi"; then fine "Nel registro sul server ci sono nomi di file che non riconosco: non tocco niente."; fi
 }
 
-# manda i file di un elenco di nomi ($1) che stanno in $2; segna i mandati in $3
+RILEGGE="" # pieno se il server non dice le misure: allora i file si riscaricano per contarli
+# le misure sul server dei file elencati in $1, una riga ciascuno, in $2
+misure_online() {
+  if [ -n "$RILEGGE" ]; then
+    while IFS= read -r f; do printf 'url = "%s"\noutput = "/dev/null"\n' "$(indirizzo "$(printf '%s' "$f" | sed 's/ /%20/g')")"; done < "$1" | ftp --fail-early --max-time 1800 -w '%{size_download}\n' > "$2"
+  else
+    while IFS= read -r f; do printf 'url = "%s"\n' "$(indirizzo "$(printf '%s' "$f" | sed 's/ /%20/g')")"; done < "$1" | ftp -I --max-time 900 > "$T/teste"
+    tr -d '\r' < "$T/teste" | sed -n 's/^[Cc]ontent-[Ll]ength: *\([0-9]*\).*/\1/p' > "$2"
+  fi
+  [ "$(wc -l < "$1")" -eq "$(wc -l < "$2")" ]
+}
+# dei nomi in $1 (che stanno in $2) scrive in $3 quelli che sul server mancano o non hanno la misura del file di qui
+sbagliati() {
+  local f qui la
+  : > "$3"
+  if misure_online "$1" "$T/la"; then
+    while IFS= read -r f && IFS= read -r la <&3; do qui=$(wc -c < "$2/$f" | tr -d ' '); [ "$qui" = "$la" ] || printf '%s\n' "$f" >> "$3"; done < "$1" 3< "$T/la"
+  else # qualcuno non c'è: uno per volta
+    while IFS= read -r f; do
+      printf '%s\n' "$f" > "$T/uno"; qui=$(wc -c < "$2/$f" | tr -d ' ')
+      misure_online "$T/uno" "$T/la" && [ "$(cat "$T/la")" = "$qui" ] || printf '%s\n' "$f" >> "$3"
+    done < "$1"
+  fi
+}
+# manda i file di un elenco di nomi ($1) che stanno in $2; segna i mandati in $3. Dopo ogni gruppo rilegge le misure sul
+# server: un file arrivato vuoto o a metà si rimanda, sempre più piano, e se non arriva intero ci si ferma.
 manda() {
-  local tutti fatti=0 n=0
+  local tutti fatti=0 n esito piano
   tutti=$(wc -l < "$1" | tr -d ' '); [ "$tutti" -gt 0 ] || return 0
-  split -l 5 "$1" "$T/gruppo-"
+  rm -f "$T"/gruppo-*; split -l 5 "$1" "$T/gruppo-"
   for g in "$T"/gruppo-*; do
-    n=0
-    while :; do
-      while IFS= read -r f; do printf 'upload-file = "%s"\nurl = "%s"\n' "$(tra "$2/$f")" "$(indirizzo "$(printf '%s' "$f" | sed 's/ /%20/g')")"; done < "$g" |
-        ftp --ftp-create-dirs --fail-early --max-time 3600 && break
-      n=$((n + 1)); [ $n -lt 3 ] || { rm -f "$T"/gruppo-*; dico; dico "La connessione si è interrotta: $(head -1 "$T/errore")"; return 1; }
-      sleep 5
+    n=0; cp "$g" "$T/restano"
+    while [ -s "$T/restano" ]; do
+      n=$((n + 1)); [ $n -le 4 ] || { dico; dico "Questi file non arrivano interi: $(tr '\n' ' ' < "$T/restano")$(head -1 "$T/errore")"; return 1; }
+      esito=0; piano="limit-rate = 0"
+      [ $n -lt 2 ] || piano="limit-rate = 60k"
+      [ $n -lt 3 ] || { piano="limit-rate = 15k"; sleep 5; }
+      { printf '%s\n' "$piano"; while IFS= read -r f; do printf 'upload-file = "%s"\nurl = "%s"\n' "$(tra "$2/$f")" "$(indirizzo "$(printf '%s' "$f" | sed 's/ /%20/g')")"; done < "$T/restano"; } |
+        ftp --ftp-create-dirs --max-time 3600 || esito=$?
+      case $esito in 6|7|28) # il server non si raggiunge: inutile chiedergli le misure
+        [ $n -lt 4 ] || { dico; dico "La connessione si è interrotta: $(head -1 "$T/errore")"; return 1; }
+        sleep 5; continue;; esac
+      sbagliati "$T/restano" "$2" "$T/ancora"; mv "$T/ancora" "$T/restano"
     done
     cat "$g" >> "$3"; fatti=$((fatti + $(wc -l < "$g")))
-    printf '\r  caricati %d di %d file' "$fatti" "$tutti"
+    printf '\r  caricati e controllati %d di %d file' "$fatti" "$tutti"
   done
   echo; rm -f "$T"/gruppo-*
+}
+manda_registri() { # $1 = quello della cartella, $2 = quello di godot/
+  mkdir -p "$T/registri/godot"; cp "$1" "$T/registri/$REGISTRO"; cp "$2" "$T/registri/godot/$REGISTRO"
+  printf '%s\n' "$REGISTRO" "godot/$REGISTRO" > "$T/due"
+  manda "$T/due" "$T/registri" "$T/nota" > /dev/null
 }
 togli() { # cancella i nomi di $1; quelli che non ci sono più non fermano
   [ -s "$1" ] || return 0
@@ -158,12 +200,6 @@ togli() { # cancella i nomi di $1; quelli che non ci sono più non fermano
     { while IFS= read -r f; do printf 'quote = "*DELE %s"\n' "$via$f"; done < "$g"; printf 'url = "%s"\noutput = "/dev/null"\n' "$(indirizzo versione.txt)"; } | ftp --max-time 300 || return 1
   done
   rm -f "$T"/togli-*
-}
-misure_giuste() { # $1 = elenco impronta-misura-nome: sul server ogni file ha la misura attesa?
-  [ -s "$1" ] || return 0
-  cut -f3 "$1" | while IFS= read -r f; do printf 'url = "%s"\n' "$(indirizzo "$(printf '%s' "$f" | sed 's/ /%20/g')")"; done | ftp -I --max-time 900 > "$T/teste" || return 1
-  tr -d '\r' < "$T/teste" | sed -n 's/^[Cc]ontent-[Ll]ength: *\([0-9]*\).*/\1/p' > "$T/lette"
-  cut -f2 "$1" | cmp -s - "$T/lette"
 }
 versione_online() { printf 'url = "%s"\noutput = "%s"\n' "$(indirizzo "$1")" "$T/v" | ftp --max-time 60 && tr -d '\r\n ' < "$T/v"; }
 risponde() { curl -sS -o /dev/null -w '%{http_code}' --max-time 40 "$SITO$1" 2>/dev/null; }
@@ -185,7 +221,7 @@ rimetti() { # $1 = cartella della copia
   (cd "$c/file" && find . -type f | sed 's#^\./##') | awk '{ print ($0 ~ /\.html$/ ? 2 : $0 ~ /\.(php|js)$/ ? 1 : 0) "\t" $0 }' | sort | cut -f2 > "$T/rimetti"
   manda "$T/rimetti" "$c/file" "$T/rimessi" || return 1
   togli "$c/aggiunti" || return 1
-  printf 'upload-file = "%s"\nurl = "%s"\nupload-file = "%s"\nurl = "%s"\n' "$(tra "$c/radice.json")" "$(indirizzo "$REGISTRO")" "$(tra "$c/godot.json")" "$(indirizzo "godot/$REGISTRO")" | ftp --fail-early --max-time 300 || return 1
+  manda_registri "$c/radice.json" "$c/godot.json" || return 1
   rm -f "$DATI/in-corso"; touch "$c/rimessa"
 }
 
@@ -247,6 +283,10 @@ else
   dico "Riprendo la pubblicazione che si era fermata."
   # se nel frattempo la versione da pubblicare è cambiata, si rimanda tutto e si aggiornano i file aggiunti
   [ "$(cat "$COPIA/nuova" 2>/dev/null)" = "$NUOVA" ] || : > "$COPIA/mandati"
+  if [ -s "$COPIA/mandati" ]; then # di quelli già mandati valgono solo i file arrivati interi
+    sbagliati "$COPIA/mandati" "$GIOCO" "$T/rotti"
+    [ ! -s "$T/rotti" ] || { dico "$(wc -l < "$T/rotti" | tr -d ' ') file erano arrivati rovinati: li rimando."; grep -vxF -f "$T/rotti" "$COPIA/mandati" > "$T/buoni"; cp "$T/buoni" "$COPIA/mandati"; }
+  fi
   awk -F'\t' 'NR == FNR { c[$3] = 1; next } !($3 in c) { print $3 }' "$ONLINE/online.tsv" "$T/cambiati.tsv" | cat - "$COPIA/aggiunti" | sort -u > "$T/aggiunti" && cp "$T/aggiunti" "$COPIA/aggiunti"
   awk -F'\t' 'NR == FNR { c[$3] = 1; next } $3 in c { print $3 }' "$ONLINE/online.tsv" "$T/cambiati.tsv" | cat - "$T/da-togliere" | sort -u |
     while IFS= read -r f; do [ -f "$COPIA/file/$f" ] || printf '%s\n' "$f"; done > "$T/mancano"
@@ -264,9 +304,10 @@ cut -f3 "$T/cambiati.tsv" | awk '{ print ($0 ~ /versione\.txt$/ ? 3 : $0 ~ /\.ht
 manda "$T/da-mandare" "$GIOCO" "$COPIA/mandati" || fine "Rilancia lo stesso comando: riparte da dove era arrivato. (Per lasciare online la versione di prima: bash pubblica.sh --indietro)"
 
 dico "Controllo i file sul server…"
-misure_giuste "$T/cambiati.tsv" || { : > "$COPIA/mandati"; fine "Alcuni file sul server non hanno la misura giusta. Rilancia lo stesso comando: li ricarico."; }
+cut -f3 "$T/cambiati.tsv" > "$T/tutti"; sbagliati "$T/tutti" "$GIOCO" "$T/rotti"
+[ ! -s "$T/rotti" ] || fine "Alcuni file sul server non hanno la misura giusta. Rilancia lo stesso comando: li ricarico."
 togli "$T/da-togliere" || fine "Non sono riuscito a togliere i file vecchi: rilancia lo stesso comando."
-printf 'upload-file = "%s"\nurl = "%s"\nupload-file = "%s"\nurl = "%s"\n' "$(tra "$QUI/registro-radice.json")" "$(indirizzo "$REGISTRO")" "$(tra "$QUI/registro-godot.json")" "$(indirizzo "godot/$REGISTRO")" | ftp --fail-early --max-time 300 || fine "Manca solo il registro dei file: rilancia lo stesso comando."
+manda_registri "$QUI/registro-radice.json" "$QUI/registro-godot.json" || fine "Manca solo il registro dei file: rilancia lo stesso comando."
 [ "$(versione_online versione.txt)" = "$NUOVA" ] && [ "$(versione_online godot/versione.txt)" = "$NUOVA" ] || fine "Sul server non leggo la versione nuova: rilancia lo stesso comando."
 
 sito_a_posto; case $? in
