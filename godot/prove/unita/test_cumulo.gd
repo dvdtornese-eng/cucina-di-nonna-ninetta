@@ -13,7 +13,7 @@ func _mucchio(dove: Array[Vector2], quanto: float) -> Cumulo:
 
 func test_la_farina_versata_resta_tutta_nel_mucchio() -> void:
 	var c := _mucchio([Vector2(0.01, 0.0)], 0.000085)
-	var cella := Cumulo.LARGO / Cumulo.CELLE
+	var cella := c.largo / c.celle
 	var somma := 0.0
 	for h in c._alte:
 		somma += h * cella * cella
@@ -30,8 +30,8 @@ func test_girando_la_mano_lo_strato_si_allarga() -> void:
 func test_fuori_dalla_terrina_non_cade_niente() -> void:
 	var c := _mucchio([Vector2(0.5, 0.5)], 0.00004)
 	var lontano := 0.0
-	for y in Cumulo.CELLE:
-		for x in Cumulo.CELLE:
-			if c._alte[y * Cumulo.CELLE + x] > 0.0005:
-				lontano = maxf(lontano, ((Vector2(x, y) + Vector2.ONE * 0.5) / Cumulo.CELLE - Vector2.ONE * 0.5).length() * Cumulo.LARGO)
+	for y in c.celle:
+		for x in c.celle:
+			if c._alte[y * c.celle + x] > 0.0005:
+				lontano = maxf(lontano, ((Vector2(x, y) + Vector2.ONE * 0.5) / c.celle - Vector2.ONE * 0.5).length() * c.largo)
 	assert_lt(lontano, 0.11)

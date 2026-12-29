@@ -4,6 +4,7 @@ extends Node3D
 
 var _anello: Node3D
 var _dentro := Node3D.new()
+static var _corona := PackedFloat32Array()  ## la forma è una sola: si calcola la prima volta
 
 
 ## `testo` è il passo (più il titolo), in minuscolo
@@ -14,67 +15,40 @@ func prepara(testo: String) -> void:
 	var chiara := Color("e8d296") if semola else (Color("efdfae") if patate else Color("f3ead3"))
 	if carne:
 		chiara = Color("a9503f")
-	# dall'orlo di fuori al pozzo: `tornio` vuole le facce in su percorse verso il centro
-	var profilo := [Vector2(0.13, 0.0005), Vector2(0.122, 0.008), Vector2(0.11, 0.022), Vector2(0.096, 0.035), Vector2(0.082, 0.039),
-		Vector2(0.069, 0.032), Vector2(0.058, 0.016), Vector2(0.05, 0.0005)]
-	var colore := func(i: int, a: float) -> Color:
-		var k := 0.5 + 0.5 * sin(a * 13.0 + i * 2.1) * sin(a * 29.0 + i * 5.3)
-		return chiara.darkened(0.1 * k).lightened(0.05 if i >= 3 and i <= 5 else 0.0)
-	var m := Forme.farina().duplicate() as StandardMaterial3D
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.albedo_color = Color.WHITE
 	if carne:  # il macinato è un mucchio di granelli, non una fontana col pozzo
 		_anello = _macinato()
 	else:
-		_anello = Forme.pezzo(self, _grinzoso(Forme.tornio(profilo, 72, colore), 0.008), m)
-		_granelli_sopra(_anello, profilo, chiara)
-	# il fondo del pozzo: un velo sottile, sennò si vedeva il legno come in un anello
-	var fondo := Forme.pezzo(_dentro, Forme.tornio([Vector2(0.062, 0.0012), Vector2(0.035, 0.0026), Vector2(0.0005, 0.003)], 24,
-		func(_i: int, _a: float) -> Color: return chiara.darkened(0.05)), m)
-	fondo.position.y = 0.0004
+		var bagnata := testo.contains("acqua") or testo.contains("latte") or testo.contains("uov")
+		_anello = _fontana(chiara, 0.046 if bagnata else 0.0)
 	add_child(_dentro)
-	fondo.visible = not carne
 	_riempi(testo)
 	if carne:
 		_dentro.position.y = 0.044  # uova, pangrattato e prezzemolo stanno sopra il mucchio
 		Forme.granelli(_dentro, 70, 0.06, 0.055, Color("3f7a1e"), 0.0045, 41, 0.006)
 		Forme.granelli(_dentro, 90, 0.062, 0.058, Color("d8b270"), 0.004, 43, 0.005)
-	else:
-		Forme.granelli(self, 320, 0.2, 0.15, chiara, 0.0042, 7)
 
 
-## I granelli sul dorso della fontana: senza, liscia e pallida, da sopra pareva un disco di carta
-static func _granelli_sopra(padre: Node3D, profilo: Array, chiara: Color) -> void:
-	var caso := RandomNumberGenerator.new()
-	caso.seed = 17
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var grano := SphereMesh.new()
-	grano.radius = 0.5
-	grano.height = 1.0
-	grano.radial_segments = 5
-	grano.rings = 2
-	mm.mesh = grano
-	mm.instance_count = 520
-	for i in mm.instance_count:
-		var t := caso.randf() * (profilo.size() - 1)
-		var k := mini(int(t), profilo.size() - 2)
-		var p: Vector2 = (profilo[k] as Vector2).lerp(profilo[k + 1], t - k)
-		var a := caso.randf() * TAU
-		var r := p.x + caso.randf_range(-0.004, 0.006)
-		var largo := caso.randf_range(0.0025, 0.0065)
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(largo, largo * 0.55, largo)), Vector3(cos(a) * r, p.y + 0.0012, sin(a) * r)))
-		mm.set_instance_color(i, chiara.darkened(caso.randf_range(0.0, 0.16)).lightened(caso.randf_range(0.0, 0.12)))
-	var m := Forme.materiale(Color.WHITE, 0.95).duplicate() as StandardMaterial3D
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	var n := MultiMeshInstance3D.new()
-	n.multimesh = mm
-	n.material_override = m
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	padre.add_child(n)
+## La farina a corona, col pozzo in mezzo: cresta a sbuffi, lati franati e un velo sparso tutto attorno
+func _fontana(chiara: Color, bagnato: float) -> Cumulo:
+	var c := Cumulo.new()
+	add_child(c)
+	c.prepara(chiara.darkened(0.08), 1.0, 0.34, 72)
+	(c.material_override as ShaderMaterial).set_shader_parameter(&"bagnato", bagnato)
+	if not _corona.is_empty():
+		c.copia(_corona)
+		return c
+	var r := FastNoiseLite.new()
+	r.seed = 23
+	r.frequency = 11.0
+	c.modella(func(p: Vector2) -> float:
+		var d := p.length() * (1.0 + r.get_noise_2dv(p * 1.6) * 0.16)
+		var cresta := 0.041 * (1.0 + r.get_noise_2dv(p + Vector2(3, 1)) * 0.55)
+		var fuori := cresta * (1.0 - smoothstep(0.08, 0.128, d))
+		var pozzo := 0.0026 + cresta * smoothstep(0.045, 0.078, d)
+		var velo := 0.0013 * (1.0 - smoothstep(0.1, 0.165, d)) * (0.6 + r.get_noise_2dv(p * 4.0) * 1.3)
+		return maxf(minf(fuori, pozzo), velo))
+	_corona = c.altezze().duplicate()
+	return c
 
 
 ## La farina non è tornita: cresta a sbuffi e orlo che si sfrangia

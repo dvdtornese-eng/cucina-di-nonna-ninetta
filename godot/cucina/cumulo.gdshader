@@ -9,6 +9,7 @@ uniform float largo = 0.2;  // il lato del piano
 uniform float celle = 40.0;
 uniform float grumo = 1.0;  // la farina fa i grumi, sale e zucchero scorrono lisci
 uniform float copre = 0.0016;  // lo spessore che nasconde il fondo
+uniform float bagnato = 0.0;  // il raggio della parte bagnata al centro (il pozzo della fontana)
 
 varying vec3 p;
 
@@ -45,7 +46,8 @@ void fragment() {
 		+ texture(altezze, UV + vec2(0.0, d)).r + texture(altezze, UV - vec2(0.0, d)).r);
 	float chiuso = clamp((intorno - h) * 95.0, -0.25, 0.4);
 	float ruvida = rumore(UV * largo * 900.0) * 0.6 + fine * 0.4;
-	ALBEDO = tinta * (0.93 + 0.12 * ruvida) * (1.0 - chiuso);
-	ROUGHNESS = 0.96;
+	float molle = smoothstep(bagnato + 0.004, bagnato - 0.004, length(p.xz) + (sciolta - 0.5) * 0.012) * step(0.001, bagnato);
+	ALBEDO = tinta * (0.93 + 0.12 * ruvida) * (1.0 - chiuso) * mix(vec3(1.0), vec3(0.74, 0.7, 0.62), molle);
+	ROUGHNESS = mix(0.96, 0.4, molle);
 	SPECULAR = 0.15;
 }
