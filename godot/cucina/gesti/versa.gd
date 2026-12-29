@@ -5,6 +5,8 @@ extends GestoMani
 const R := 0.12
 const FONDO_POLVERE := 0.017  ## dove si posa ciò che si sparge
 const Mescola := preload("res://cucina/gesti/mescola.gd")
+const Condito := preload("res://cucina/gesti/condito.gd")
+const Portata := preload("res://cucina/portata.gd")
 ## dove finisce: [raggio dello specchio a vuoto e da pieno, quanto sale il livello, quanto il dito lo sposta, quanto più su sta la brocca]
 const MISURE := {&"ciotola": [0.064, 0.112, 0.042, R * 0.6, 0.0], &"pentola": [0.084, 0.114, 0.042, R * 0.5, 0.025],
 	&"stampo": [0.1, 0.12, 0.034, R * 0.5, 0.0], &"cassetta": [0.098, 0.11, 0.036, R * 0.4, 0.0], &"vaso": [0.059, 0.059, 0.1, 0.025, 0.05], &"bottiglia": [0.034, 0.034, 0.11, 0.008, 0.09]}
@@ -38,6 +40,8 @@ var _dove := Vector3.ZERO
 var _dentro: StringName = &""  ## che cosa c'è già nella terrina (fave a bagno, frisa, lievito…)
 var _ammollo: Array[MultiMeshInstance3D] = []
 var _farina: MeshInstance3D  ## il mucchio su cui si versa
+var _pronto: Array = []  ## spargendo: il cibo che c'è già (riga di Condito)
+var _letto: Dictionary = {}  ## dove si posa il condimento: le forme di quel cibo
 
 
 func prepara() -> void:
@@ -76,6 +80,9 @@ func prepara() -> void:
 		elif Cibo.dice(ricetta_nome, "aranc") and Cibo.dice(ricetta_nome, "(conserva|marmellat)"):
 			colore = Color("e8821a")
 	verso_che = dove_finisce(testo_passo(), str(passo.get("luogo", "")))
+	_pronto = Condito.per(passo, ricetta_nome, ingredienti)
+	if not _pronto.is_empty():
+		verso_che = _pronto[1]
 	var impasto := verso_che in [&"stampo", &"cassetta"] and not _acqua and not ha_parola(["olio", "vino", "latte", "sugo", "salsa", "liquore"])
 	if impasto:
 		colore = Color("e8bd6c")
@@ -84,7 +91,7 @@ func prepara() -> void:
 		polvere = Color.WHITE
 	elif ha_parola(["cannella", "cacao", "pepe"]):
 		polvere = Color("7a4526")
-	elif ha_parola(["origano", "prezzemolo", "menta", "basilico"]):
+	elif ha_parola(["origano", "prezzemolo", "menta", "basilico", "nepitella"]):
 		polvere = Color("5c7a2c")
 	elif ha_parola(["formaggio", "pecorino", "parmigian", "mandorl"]):
 		polvere = Color("eed9a0")
@@ -92,6 +99,8 @@ func prepara() -> void:
 		polvere = Color("c89650")
 	Forme.ombra(self, 0.36, 0.36, Vector3(0, -0.008, 0), 0.6)
 	_fai_recipiente()
+	if not _pronto.is_empty():
+		_letto = Condito.metti(self, _pronto, _fai_acqua.bind(Color(0.5, 0.74, 0.86), 0.62, true))
 	add_child(_brocca)
 	if modo == &"sprinkle":
 		var ciotola := [Vector2(0.001, -0.02), Vector2(0.03, -0.018), Vector2(0.046, 0.012), Vector2(0.049, 0.018), Vector2(0.043, 0.017), Vector2(0.028, -0.008), Vector2(0.001, -0.01)]
@@ -105,34 +114,18 @@ func prepara() -> void:
 		var cupola := [Vector2(0.027, -0.005), Vector2(0.025, 0.002), Vector2(0.019, 0.009), Vector2(0.01, 0.013), Vector2(0.0, 0.015)]
 		_scorta = Forme.pezzo(_brocca, Forme.grumi(Forme.tornio(cupola, 28), 0.004), mucchietto)
 		# erbe tritate, formaggio e pangrattato restano a briciole; farina, zucchero e spezie si ammucchiano
-		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "formaggio", "pecorino", "parmigian", "mandorl", "pangrattato", "mollica"])
+		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "nepitella", "formaggio", "pecorino", "parmigian", "mandorl", "pangrattato", "mollica"])
 		if briciole:
 			_pioggia = Forme.nuvola(self, 40, 0.42, 0.005, polvere, Vector3(0, -1.2, 0), 0.05, 180.0)
 			_pioggia.emission_sphere_radius = 0.022
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			var grano := SphereMesh.new()
-			grano.radius = 0.0022
-			grano.height = 0.0022
-			grano.radial_segments = 6
-			grano.rings = 3
-			mm.mesh = grano
-			mm.instance_count = 420
-			mm.visible_instance_count = 0
-			var r := RandomNumberGenerator.new()
-			r.seed = 7
-			for i in mm.instance_count:
-				var giro := Basis(Vector3.UP, r.randf() * TAU).scaled_local(Vector3.ONE * r.randf_range(0.7, 1.3))
-				mm.set_instance_transform(i, Transform3D(giro, Vector3.ZERO))
-			_granelli = MultiMeshInstance3D.new()
-			_granelli.multimesh = mm
-			_granelli.material_override = Forme.materiale(polvere, 0.9)
-			_granelli.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.1, 0.4))
-			add_child(_granelli)
 		else:
 			_polvere = PolvereCheCade.new()
 			add_child(_polvere)
 			_polvere.prepara(polvere, ha_parola(["zucchero", "sale"]) and not ha_parola(["farin"]), calmo)
+		# sul cibo il condimento resta a granelli, un velo; nel recipiente vuoto si ammucchia
+		if briciole or not _letto.is_empty():
+			_fai_velo(polvere)
+		else:
 			# la farina fa un mucchio, zucchero e sale uno strato, le spezie appena un velo
 			_cumulo = Cumulo.new()
 			add_child(_cumulo)
@@ -213,6 +206,52 @@ func prepara() -> void:
 	_mani_al_lavoro(1.0)
 
 
+## I granelli che restano dove cadono: sale, formaggio a scaglie, erbe tritate, confettini
+func _fai_velo(colore: Color) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var grano := SphereMesh.new()
+	grano.radius = 0.0022
+	grano.height = 0.0022
+	grano.radial_segments = 6
+	grano.rings = 3
+	mm.mesh = grano
+	var confettini := ha_parola(["confettini"])
+	var col_pepe := ha_parola(["sale"]) and ha_parola(["pepe"])
+	mm.use_colors = confettini or col_pepe
+	mm.instance_count = 420
+	mm.visible_instance_count = 0
+	var forma := Vector3.ONE * 0.75
+	if confettini:
+		forma = Vector3(1.7, 1.4, 1.4)
+	elif ha_parola(["formaggio", "pecorino", "parmigian"]):
+		forma = Vector3(1.9, 0.6, 0.75)
+	elif ha_parola(["origano", "prezzemolo", "menta", "basilico", "nepitella"]):
+		forma = Vector3(1.6, 0.45, 1.1)
+	elif ha_parola(["granella", "mandorl", "pangrattato", "mollica"]):
+		forma = Vector3(1.3, 1.0, 1.1)
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
+	for i in mm.instance_count:
+		var giro := Basis(Vector3.UP, r.randf() * TAU).scaled_local(forma * r.randf_range(0.7, 1.3))
+		mm.set_instance_transform(i, Transform3D(giro, Vector3.ZERO))
+	var mat := Forme.materiale(colore, 0.9)
+	if confettini:
+		mat.albedo_color = Color.WHITE
+		Portata.variopinti(mm, mat)
+	elif col_pepe:
+		mat.albedo_color = Color.WHITE
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		for i in mm.instance_count:
+			mm.set_instance_color(i, Color("3a2416") if i % 3 == 0 else Color.WHITE)
+	_granelli = MultiMeshInstance3D.new()
+	_granelli.multimesh = mm
+	_granelli.material_override = mat
+	_granelli.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.15, 0.4))
+	add_child(_granelli)
+
+
 func _fai_acqua(colore: Color, velo: float, disco: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://cucina/acqua.gdshader")
@@ -279,6 +318,11 @@ func _fai_recipiente() -> void:
 			orlo.inner_radius = cima.x - 0.001
 			orlo.outer_radius = cima.x + 0.007
 			Forme.pezzo(self, orlo, Forme.materiale(Color("8fb5ab"), 0.08), Vector3(0, cima.y, 0))
+		&"piatto":
+			var base := Node3D.new()
+			base.scale = Vector3.ONE * Condito.PIATTO
+			add_child(base)
+			Portata.stoviglia(base, &"piatto", false)
 		_:
 			var sagoma := [Vector2(0.001, -0.006), Vector2(R * 0.55, -0.005), Vector2(R * 0.9, 0.025), Vector2(R * 1.08, 0.07), Vector2(R * 1.1, 0.078),
 				Vector2(R * 1.02, 0.076), Vector2(R * 0.84, 0.032), Vector2(R * 0.5, 0.01), Vector2(0.001, 0.009)]
@@ -516,25 +560,28 @@ func _process(delta: float) -> void:
 	continuo(&"versa", 0.8 if cola and spruzzo else 0.0)
 	continuo(&"spargi", 0.85 if cola and not spruzzo else 0.0)
 	if _polvere:
-		_polvere.scende(bocca, FONDO_POLVERE, cola, delta)
+		var sotto := FONDO_POLVERE if _letto.is_empty() else Condito.altezza(_letto, Vector2(bocca.x, bocca.z))
+		_polvere.scende(bocca, sotto, cola, delta)
 	if not cola:
 		return
 	avanza(delta / 9.0)
 	vibra_piano()
 	if spruzzo:
 		_spruzza(Vector3(bocca.x, livello + 0.004, bocca.z))
-	elif _cumulo:
+		return
+	_scorta.scale = Vector3(1.0 - 0.3 * fatto, 1.0 - 0.7 * fatto, 1.0 - 0.3 * fatto)
+	if _cumulo:
 		_cumulo.cade(Vector2(bocca.x, bocca.z), _da_posare * delta / 9.0, R * 0.5)
-		_scorta.scale = Vector3(1.0 - 0.3 * fatto, 1.0 - 0.7 * fatto, 1.0 - 0.3 * fatto)
 	else:
 		var mm := _granelli.multimesh
 		var voluti := int(fatto * mm.instance_count)
 		for i in range(maxi(0, mm.visible_instance_count), voluti):
 			var a := randf() * TAU
 			var d := sqrt(randf()) * 0.032
-			var p := Vector3(bocca.x + cos(a) * d, 0.0135 + randf() * 0.003, bocca.z + sin(a) * d)
+			var qui := Vector2(bocca.x + cos(a) * d, bocca.z + sin(a) * d).limit_length(R * (0.58 if _letto.is_empty() else 0.72))
+			var su := 0.0135 + randf() * 0.003 if _letto.is_empty() else Condito.altezza(_letto, qui) + randf() * 0.0012
 			var t := mm.get_instance_transform(i)
-			t.origin = p.limit_length(R * 0.58)
+			t.origin = Vector3(qui.x, su, qui.y)
 			mm.set_instance_transform(i, t)
 		mm.visible_instance_count = maxi(0, voluti)
 
