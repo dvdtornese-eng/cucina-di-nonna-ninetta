@@ -186,6 +186,17 @@ func arco_in_mezzo(testa: Vector3, da: Vector3) -> bool:
 	return ARCO_POZZO.intersects_segment(testa, da) != null or ARCO_POZZO.intersects_segment(testa + Vector3.DOWN * 0.4, da) != null
 
 
+## girando intorno a lei (da «o» a «w», scostamenti sul piano; «giro» è l'angolo, col segno) il ferro capita davanti
+func arco_sul_giro(testa: Vector3, piedi: Vector3, o: Vector2, w: Vector2, giro: float, salita: float, quota: float) -> bool:
+	var a0 := atan2(o.x, o.y)
+	for f: float in [0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0]:
+		var r := lerpf(o.length(), w.length(), f)
+		var q := Vector3(piedi.x + sin(a0 + giro * f) * r, quota + salita * f, piedi.z + cos(a0 + giro * f) * r)
+		if arco_in_mezzo(testa, q):
+			return true
+	return false
+
+
 ## la lanterna del pozzo (effetti/lanterne.gd) davanti al viso: si gira ancora un poco, quanto basta a scansarla
 func scansa_lanterna(piedi: Vector3, testa: Vector3, voluta: Vector3) -> Vector3:
 	for giro: float in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6]:

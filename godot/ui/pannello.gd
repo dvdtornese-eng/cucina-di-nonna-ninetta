@@ -258,8 +258,9 @@ func _serve_testata() -> bool:
 ## Girato il telefono l'altezza è poca: nelle pagine delle schede il tasto «Chiedi» sta di fianco a loro, e la riga
 ## del titolo (che ripete la scheda accesa) lascia il posto alla lista
 func _posa_chiedi() -> void:
-	# col testo ingrandito i quattro nomi non avrebbero posto anche per lui
-	var fra_le_schede := Misure.corto(_schermo) and not testata.tasto.visible and not _in_cucina and Grandezza.fattore() == 1.0
+	# col testo ingrandito, o nella colonna stretta, i quattro nomi non avrebbero posto anche per lui
+	var fra_le_schede := Misure.corto(_schermo) and not testata.tasto.visible and not _in_cucina and Grandezza.fattore() == 1.0 \
+		and clampf(larghezza, 320.0, maxf(320.0, _schermo.x * 0.65)) >= 340.0
 	var padre: Node = _riga_schede if fra_le_schede else testata
 	if _chiedi.get_parent() != padre:
 		_chiedi.reparent(padre, false)

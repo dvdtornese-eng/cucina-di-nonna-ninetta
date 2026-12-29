@@ -90,9 +90,11 @@ static func quale_forma(testo: String) -> StringName:
 func posto(i: int) -> Vector3:
 	var a_mano := Vector3(Cibo.caso(i, 16), 0.0, Cibo.caso(i, 17))
 	match tipo:
-		&"sagne":
-			return Vector3((i % 2 - 0.5) * 0.15, 0.0, (i / 2 - 1) * 0.082) + a_mano * 0.006
-		&"gnocchi", &"pallina", &"cappelletto":
+		&"sagne":  # in colonna, da dietro in avanti: le mani prendono i capi senza passare sugli altri nastri
+			return Vector3(0.0, 0.0, (i - 2) * 0.06 - 0.012) + a_mano * 0.006
+		&"gnocchi":  # prima la fila davanti, da destra: il braccio passa solo su quelli già rigati
+			return Vector3((1.5 - i % 4) * 0.074 - 0.012, 0.0, (0.5 - i / 4) * 0.13 - 0.02) + a_mano * 0.009
+		&"pallina", &"cappelletto":
 			return Vector3((i % 4 - 1.5) * 0.092, 0.0, (i / 4 - 0.5) * 0.13 - 0.02) + a_mano * 0.011
 		&"tarallo":
 			return Vector3((i % 3 - 1.0) * 0.11, 0.0, (i / 3 - 0.5) * 0.14 - 0.01) + a_mano * 0.006
@@ -127,7 +129,7 @@ func _infarina() -> void:
 
 
 func _prepara_pezzi() -> void:
-	PEZZI = {&"sagne": 6, &"tarallo": 6, &"salame": 3}.get(tipo, 8)
+	PEZZI = {&"sagne": 5, &"tarallo": 6, &"salame": 3}.get(tipo, 8)
 	_fatti.resize(PEZZI)
 	_a_che_punto.resize(PEZZI)
 	istruzione = {&"sagne": "Passa il dito: attorciglia i nastri", &"tarallo": "Trascina: chiudi ogni anello",
@@ -141,7 +143,7 @@ func _prepara_pezzi() -> void:
 	if Cibo.dice(testo_passo() + " " + ricetta_nome, "amarett"):
 		ostia = Forme.tornio([Vector2(0.04, 0.0003), Vector2(0.0392, 0.0009), Vector2(0.001, 0.001)], 32)
 	var carta := Forme.materiale(Color("ded0ab"), 0.9)
-	var largo: float = {&"sagne": 0.14, &"salame": 0.15, &"tarallo": 0.072}.get(tipo, 0.065)
+	var largo: float = {&"sagne": 0.17, &"salame": 0.15, &"tarallo": 0.072}.get(tipo, 0.065)
 	for i in PEZZI:
 		Forme.ombra(self, largo, {&"sagne": 0.045, &"tarallo": 0.072}.get(tipo, 0.055), posto(i) + Vector3(0, 0.001, 0), 0.5)
 		if ostia:
@@ -155,7 +157,7 @@ func _prepara_pezzi() -> void:
 			m.rotation.x = Cibo.caso(i, 5) * 0.2  # non tutti appoggiati dritti
 		else:
 			m.rotation.y = Cibo.caso(i, 15) * 0.3
-		m.scale = Cibo.misura(i, 0.8) * float({&"sagne": 1.12, &"gnocchi": 1.55, &"salame": 1.25, &"cappelletto": 1.55}.get(tipo, 1.2))
+		m.scale = Cibo.misura(i, 0.8) * float({&"sagne": 1.45, &"gnocchi": 1.55, &"salame": 1.25, &"cappelletto": 1.55}.get(tipo, 1.2))
 		_nodi.append(m)
 	var pol := Forme.ombra(self, 0.05, 0.065, Vector3(0, 0.04, 0), 0.4)
 	pol.visible = false
@@ -218,7 +220,8 @@ func _vicino(p: Vector3) -> int:
 	var meglio := -1
 	var d := 0.055
 	for i in PEZZI:
-		var q := Vector2(p.x - posto(i).x, p.z - posto(i).z).length()
+		# il nastro è lungo: lo si prende anche dai capi
+		var q := Vector2((p.x - posto(i).x) * (0.45 if tipo == &"sagne" else 1.0), p.z - posto(i).z).length()
 		if q < d and _fatti[i] < 1.0:
 			d = q
 			meglio = i
@@ -308,12 +311,15 @@ func _mani_al_lavoro(delta: float) -> void:
 		# i due capi fra le dita: la destra rigira il polso mentre il nastro si attorciglia
 		var rollio := -10.0 + 34.0 * sin(_fatti[maxi(0, i)] * PI * 5.0)
 		var tira := clampf(dito.z - p.z, -0.03, 0.03) * 0.5 if premuto else 0.0
-		porta_mano(-1, &"pizzico", &"pizzico", p + Vector3(-0.07, 0.022, 0.0), ManiNonna.base_mano(-1, giro, china, -10.0), delta, 16.0)
-		porta_mano(1, &"pizzico", &"pizzico", p + Vector3(0.07, 0.022, tira), ManiNonna.base_mano(1, giro, china, rollio), delta, 18.0)
+		# le braccia vengono di lato, lungo il nastro
+		porta_mano(-1, &"pizzico", &"pizzico", p + Vector3(-0.094, 0.022, 0.0), ManiNonna.base_mano(-1, 96.0, 12.0, -10.0), delta, 16.0)
+		porta_mano(1, &"pizzico", &"pizzico", p + Vector3(0.094, 0.022, tira), ManiNonna.base_mano(1, 96.0, 12.0, rollio), delta, 18.0)
 		return
 	_lato = 1 if _forchetta else dalla_parte(dito.x if premuto else p.x, _lato)
 	# le dita stanno sul fianco del pezzo, dalla parte del braccio: il pezzo si vede mentre prende forma
 	var dove := Vector3(dito.x + 0.022 * _lato, 0.046, dito.z) if premuto else p + Vector3(0.058 * _lato, 0.07, 0.02)
+	if _forchetta:  # lo gnocco si tiene dal lato lontano: sulla forchetta si deve vedere tutto
+		dove = Vector3(dito.x + 0.03, 0.052, dito.z - 0.036) if premuto else p + Vector3(0.064, 0.08, -0.03)
 	porta_mano(_lato, &"pizzico", &"pizzico", dove, ManiNonna.base_mano(_lato, giro, china, -10.0), delta, 18.0)
 	if not _forchetta:
 		scosta(-_lato, delta)

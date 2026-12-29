@@ -121,8 +121,10 @@ static func veste(nome: StringName) -> StandardMaterial3D:
 
 
 static func ruvido(nome: StringName) -> float:
-	if nome in [&"carne", &"carne_cotta", &"bistecca"]:  # umida e lucida di sugo, non laccata
+	if nome in [&"carne", &"carne_cotta", &"bistecca", &"baccala_fritto"]:  # umida e lucida di sugo, non laccata
 		return 0.45
+	if nome in [&"rustico", &"pomodoro_scoppiato"]:  # lucidi d'uovo e d'olio
+		return 0.3
 	if nome in PESCI or nome in [&"pomodoro", &"peperone", &"melanzana", &"alloro", &"carciofo_cotto", &"cipolla_cotta"]:
 		return 0.32
 	return 0.72 if nome in [&"tria", &"sagne", &"gnocchi", &"orecchietta", &"frisa", &"pane", &"lievito"] else 0.5
@@ -394,6 +396,10 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			return _solido(tubo.size(), 14, punto, tinta)
 		&"grano":
 			return _palla(Vector3(0.0068, 0.004, 0.0045), Color("b98a43"), Color("dcb66e"), 0.1, 4, 14)
+		&"riso":  # il chicco cotto: bianco, allungato
+			return _palla(Vector3(0.0072, 0.003, 0.0033), Color("e9dcb4"), Color("fffaea"), 0.08, 8, 6)
+		&"cappero":
+			return _palla(Vector3(0.0052, 0.0046, 0.0048), Color("46541c"), Color("85923c"), 0.22, 9, 12)
 		&"pomodoro":
 			var r := _rumore(5, 40.0)
 			var punto := func(i: int, a: float) -> Vector3:
@@ -444,7 +450,8 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			return nastro(8, asse, traverso, Color("d5391f"), Color("a81c12"), 0.5)
 		&"carne", &"carne_cotta":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(&"carne", nome == &"carne_cotta")
-		&"bistecca", &"patata_rosolata", &"cipolla_cotta", &"spicchio_cotto", &"cozza", &"fetta_patata", &"fetta_zucchina", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero":
+		&"bistecca", &"patata_rosolata", &"cipolla_cotta", &"spicchio_cotto", &"cozza", &"fetta_patata", &"fetta_zucchina", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", \
+		&"baccala_fritto", &"zeppola", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(nome)
 		&"carciofo_cotto":
 			return maglia(&"spicchio_cotto", variante)

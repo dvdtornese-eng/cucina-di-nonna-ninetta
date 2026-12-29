@@ -398,6 +398,28 @@ func test_a_320_le_schede_restano_intere_anche_col_tasto_della_chat() -> void:
 	_controlla("con la chat")
 
 
+func test_telefono_girato_colonna_stretta_le_schede_restano_intere() -> void:
+	var prima: Variant = Preferenze.scelte.get("testo", "normale")
+	for caso: Array in [[Vector2i(750, 342), "normale"], [Vector2i(750, 342), "molto"], [Vector2i(667, 375), "normale"]]:
+		var m: Vector2i = caso[0]
+		Preferenze.scelte.testo = caso[1]
+		await _apri_a(m)
+		_ui.pannello.imposta_larghezza(320.0, false)
+		for vista: StringName in [&"casa", &"quaderno"]:
+			_ui.apri(vista)
+			await wait_process_frames(5)
+			_controlla("%s %s %s" % [vista, m, caso[1]])
+			# il nome sta dentro i margini del tasto: un tasto col ritaglio non lo dice da sé
+			for b: Button in _ui.pannello._schede.values():
+				var stile := b.get_theme_stylebox(&"normal")
+				var posto := b.size.x - stile.get_margin(SIDE_LEFT) - stile.get_margin(SIDE_RIGHT)
+				var serve := b.get_theme_font(&"font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size(&"font_size")).x
+				assert_gte(posto, serve, "%s %s: «%s» intero" % [vista, m, b.text])
+		_finestra.queue_free()
+		await wait_process_frames(2)
+	Preferenze.scelte.testo = prima
+
+
 func test_ingresso_si_salta_e_mai_se_calmo() -> void:
 	assert_false(Ingresso.serve(true, &"casa", "", ""), "movimento ridotto")
 	assert_false(Ingresso.serve(false, &"ricetta", "", ""), "arrivando da un collegamento")

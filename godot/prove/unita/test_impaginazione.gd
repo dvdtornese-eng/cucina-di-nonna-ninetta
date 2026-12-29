@@ -505,7 +505,8 @@ func test_il_fumetto_non_copre_il_viso_da_vicino() -> void:
 ## Aperta la tastiera del telefono, il campo in cui si scrive resta sopra di lei
 func test_la_tastiera_non_copre_i_campi() -> void:
 	Preferenze.scelte.testo = "normale"
-	for caso: Array in [[Vector2i(390, 844), 336.0], [Vector2i(844, 390), 200.0], [Vector2i(1180, 820), 360.0]]:
+	for caso: Array in [[Vector2i(390, 844), 336.0], [Vector2i(844, 390), 200.0], [Vector2i(1180, 820), 360.0],
+			[Vector2i(390, 664), 260.0], [Vector2i(750, 342), 180.0]]:  # il telefono con le barre del browser
 		var m: Vector2i = caso[0]
 		var alta: float = caso[1]
 		await _apri_a(m)

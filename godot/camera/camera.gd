@@ -528,7 +528,12 @@ func _verso(voluta: Vector3, k: float, dt: float) -> void:
 		_pos = _pos.lerp(meta, k)
 	else:
 		var a0 := atan2(o.x, o.y)
-		var a := a0 + wrapf(atan2(w.x, w.y) - a0, -PI, PI) * k
+		var giro := wrapf(atan2(w.x, w.y) - a0, -PI, PI)
+		# al pozzo il verso più corto può passare dietro il ferro: si gira dall'altra parte
+		if not nonna.dentro and ostacoli.arco_sul_giro(nonna.testa(), n, o, w, giro, meta.y - _pos.y, _pos.y) \
+				and not ostacoli.arco_sul_giro(nonna.testa(), n, o, w, giro - signf(giro) * TAU, meta.y - _pos.y, _pos.y):
+			giro -= signf(giro) * TAU
+		var a := a0 + giro * k
 		var r := lerpf(o.length(), w.length(), k)
 		_pos = Vector3(n.x + sin(a) * r, lerpf(_pos.y, meta.y, k), n.z + cos(a) * r)
 	if not lontanissima and not _dito.attivo():

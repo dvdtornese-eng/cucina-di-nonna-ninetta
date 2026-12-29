@@ -677,6 +677,25 @@ func test_partendo_dal_pozzo_l_arco_non_le_copre_il_viso() -> void:
 	assert_lt(coperta, 8, "al più un passaggio di un quarto di secondo")
 
 
+## arrivando al pozzo la camera gira dalla parte in cui il ferro non le passa sul viso
+func test_arrivando_al_pozzo_l_arco_non_le_copre_il_viso() -> void:
+	libero = Rect2(0, 52, 390, 248)
+	camera.inquadra_libero(libero)
+	nonna.salta(&"tavola")
+	camera.salta_dietro()
+	Eventi.vista_cambiata.emit(&"cucina", "prova")
+	_avanti(1.0)
+	nonna.vai_a(&"pozzo", &"water")
+	var coperta := 0
+	for i in 25 * 30:
+		nonna.passo_mondo(DT)
+		camera.passo_camera(DT)
+		if Vector2(nonna.global_position.x, nonna.global_position.z).length() < 3.5:
+			coperta += int(camera.ostacoli.arco_in_mezzo(nonna.testa(), camera.global_position))
+	assert_false(nonna.in_cammino, "è arrivata")
+	assert_eq(coperta, 0, "fotogrammi col ferro davanti")
+
+
 ## Con la pioggia, sulla strada del pozzo, scansare la chioma di un albero muoveva la camera di 1,5 m in un fotogramma
 func test_scansando_una_chioma_la_camera_non_salta() -> void:
 	nonna.salta(&"pozzo")

@@ -42,23 +42,25 @@ const PIATTI := [
 	["pasta e fagi", "8e5a30", [[&"fagiolo", 26, 1.1], [&"ditalino", 24, 1.1]], "", &"coccio"],
 	["fagi(uo|o)li\\b", "8e5a30", [[&"fagiolo", 30, 1.15], [&"crostino", 10, 0.42]], "", &"coccio"],
 	["uova stracciate", "e8b93a", [], "", &"piatto"],
+	# prima della bistecca: anche il baccalà si fa «alla fiorentina»
+	["baccal", "a8341a", [[&"baccala", 4, 1.55]], "", &"piatto"],
 	["(fiorentina|bistecca)", "", [[&"bistecca", 1, 1.25]], "", &"piatto"],
 	["risotto.*milanese", "e3ad1e", [[&"grano", 110, 1.0]], "formaggio", &"piatto"],
 	["piselli alla francese", "7fa032", [[&"cipolla_cotta", 5, 0.6]], "", &"coccio"],
 	["cavolo nero", "33521c", [[&"cicoria", 9, 0.6]], "", &"piatto"],
 	["vitello tonnato", "d9c79a", [[&"alloro", 2, 0.5]], "", &"piatto"],
 	# i classici senza foto, che in tavola arrivavano come un disco qualunque
-	["zeppol", "", [[&"pittula", 6, 1.35]], "zucchero", &"piatto"],
-	["tiella.*riso", "d9b45a", [[&"patata_rosolata", 9, 0.9], [&"cozza", 11, 0.95], [&"pomodoro", 5, 0.6]], "formaggio", &"coccio"],
-	["rustico", "", [[&"pasticciotto", 2, 1.5]], "", &"piatto"],
-	["scattarisciat", "8a2410", [[&"pomodoro", 18, 0.85]], "olio", &"coccio"],
+	["zeppol", "", [[&"zeppola", 4, 1.0]], "zucchero", &"piatto"],
+	["tiella.*riso", "e6cd8a", [[&"riso", 160, 1.1], [&"patata_gratinata", 13, 1.15], [&"cozza", 9, 0.95], [&"pomodoro", 5, 0.55]], "formaggio", &"coccio"],
+	["rustico", "", [[&"rustico", 2, 1.2]], "", &"piatto"],
+	["scattarisciat", "8a2410", [[&"pomodoro_scoppiato", 20, 1.05], [&"cipolla_cotta", 7, 0.8], [&"cappero", 16, 1.0]], "olio", &"coccio"],
 ]
 ## Quello che in tavola arriva sempre cotto: nel piatto e sulla paletta si usa la maglia di dopo il fuoco
 ## La piramide dei purceddhruzzi: [quanti, raggio, quota] di ogni giro, dal basso; fuori la buccia, dentro il ripieno senza buchi
 const PIRAMIDE := [
 	[22, 0.08, 0.012], [13, 0.055, 0.013], [6, 0.029, 0.014], [18, 0.066, 0.028], [10, 0.042, 0.029], [3, 0.016, 0.03],
 	[13, 0.05, 0.044], [6, 0.024, 0.045], [9, 0.034, 0.06], [3, 0.012, 0.06], [5, 0.019, 0.075], [1, 0.0, 0.089]]
-const COTTI := {&"carne": &"carne_cotta", &"carciofo": &"carciofo_cotto", &"purceddhruzzo": &"pittula", &"crostino": &"patata_rosolata"}
+const COTTI := {&"carne": &"carne_cotta", &"baccala": &"baccala_fritto", &"carciofo": &"carciofo_cotto", &"purceddhruzzo": &"pittula", &"crostino": &"patata_rosolata"}
 ## sopra → [istruzione, colore dei granelli, misura]
 const SOPRA := {
 	"olio": ["Ora un filo d'olio: disegna in tondo", Color(0.86, 0.7, 0.1), Vector3(0.0075, 0.003, 0.0075)],
@@ -216,6 +218,8 @@ static func porzione(padre: Node3D, riga: Array) -> Dictionary:
 		var mucchio: Array = [Vector2(0.104, 0.006), Vector2(0.095, 0.015), Vector2(0.082, 0.022), Vector2(0.064, 0.031), Vector2(0.046, 0.039), Vector2(0.03, 0.044), Vector2(0.015, 0.047), Vector2(0.001, 0.048)]
 		if riga[4] == &"coccio":  # nella scodella è quasi piatto, liquido
 			mucchio = [Vector2(0.134, 0.03), Vector2(0.12, 0.033), Vector2(0.09, 0.033), Vector2(0.06, 0.036), Vector2(0.03, 0.036), Vector2(0.001, 0.037)]
+		if riga[0] == "tiella.*riso":  # al forno: asciutta, non in brodo
+			m.roughness = 0.75
 		fondo = Forme.pezzo(padre, Forme.grumi(Forme.tornio(mucchio, 44), 0.006), m)
 	var pezzi: Array[MultiMeshInstance3D] = []
 	for c: Array in riga[2]:
@@ -307,6 +311,29 @@ static func _metti(padre: Node3D, riga: Array, nome: StringName, quanti: int, gr
 				base = Basis(Vector3.UP, -ang + 0.5 * Cibo.caso(i, 27))  # l'osso guarda in fuori
 			&"patata", &"patata_rosolata":
 				dove = Vector3(cos(a) * (0.03 + 0.062 * k), 0.018 + 0.002 * (i % 3), sin(a) * (0.03 + 0.062 * k))
+			&"zeppola":
+				# quattro in cerchio, diritte: si vedono la crema e l'amarena
+				var ang := i * TAU / quanti + 0.45
+				dove = Vector3(cos(ang) * 0.052, su(riga, 0.052) + 0.007, sin(ang) * 0.052)
+				base = Basis(Vector3.UP, i * 1.7)
+			&"rustico":
+				dove = Vector3(-0.052 + i * 0.106, su(riga, 0.05), -0.016 + i * 0.038)
+				base = Basis(Vector3.UP, i * 1.9)
+			&"riso":
+				dove = Vector3(cos(a) * 0.104 * k, su(riga, 0.104 * k) - 0.002 + 0.0012 * (i % 3), sin(a) * 0.104 * k)
+				base = Basis(Vector3.UP, i * 2.9)
+			&"patata_gratinata":
+				# due giri di fette accavallate
+				var fuori := i < 8
+				var ang := i * TAU / (8.0 if fuori else 5.0) + (0.0 if fuori else 0.4)
+				dove = Vector3(cos(ang), 0, sin(ang)) * (0.074 if fuori else 0.03) + Vector3(0, su(riga, 0.06) + 0.004 + 0.0012 * (i % 3), 0)
+				base = Basis(Vector3.UP, -ang + 0.3 * Cibo.caso(i, 27)) * Basis(Vector3.BACK, 0.12)
+			&"cozza":
+				if riga[0] == "tiella.*riso":  # infilate fra le patate, col frutto in su
+					var ang := i * TAU / quanti + 0.25
+					var lontano := 0.052 + 0.034 * (i % 2)
+					dove = Vector3(cos(ang) * lontano, su(riga, lontano) + 0.012, sin(ang) * lontano)
+					base = Basis(Vector3.UP, -ang + 0.9 * Cibo.caso(i, 27))
 		mm.set_instance_transform(i, Transform3D(base.scaled_local(Cibo.misura(i, 0.8) * grandezza), dove))
 		if nome == &"pomodoro" and riga[0] == "agnello":
 			mm.set_instance_color(i, Color(0.72, 0.6, 0.55))  # appassiti in forno

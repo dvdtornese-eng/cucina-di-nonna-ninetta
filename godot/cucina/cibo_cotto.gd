@@ -269,18 +269,164 @@ static func triglia() -> ArrayMesh:
 	return _intero(Color("b5432f"), Color("f0a98c"), Color("e3a33a"))
 
 
-## Il pezzo di baccalà: polpa bianca a lamelle, la pelle grigia su un fianco
+## I punti di una sezione a mattonella, a passo costante lungo il bordo (in larghezza `z`, in altezza `y`):
+## con pochi punti sul piatto di sopra il colore dei vertici andrebbe a righe
+static func _sezione(quanti: int, mezzo_z: float, mezzo_y: float) -> PackedVector2Array:
+	var fitti := PackedVector2Array()
+	var lunghi := PackedFloat32Array()
+	for k in 361:
+		var a := TAU * k / 360.0
+		fitti.append(Vector2(signf(cos(a)) * pow(absf(cos(a)), 0.35) * mezzo_z, signf(sin(a)) * pow(absf(sin(a)), 0.45) * mezzo_y))
+		lunghi.append(0.0 if k == 0 else lunghi[k - 1] + fitti[k].distance_to(fitti[k - 1]))
+	var punti := PackedVector2Array()
+	var k := 0
+	for j in quanti:
+		var meta := lunghi[360] * j / quanti
+		while lunghi[k + 1] < meta:
+			k += 1
+		punti.append(fitti[k].lerp(fitti[k + 1], inverse_lerp(lunghi[k], lunghi[k + 1], meta)))
+	return punti
+
+
+## Il trancio di baccalà, a mattonella: crudo è a falde d'avorio con la pelle grigia di sotto, fritto ha la crosta d'oro
+static func _trancio(fritto: bool) -> ArrayMesh:
+	var bordi := Cibo._rumore(83, 70.0)
+	var macchie := Cibo._rumore(84, 60.0)
+	var lentiggini := Cibo._rumore(85, 110.0)
+	var righe := 18
+	var spicchi := 28
+	var sezione := _sezione(spicchi, 0.019, 0.0066)
+	var punto := func(i: int, a: float) -> Vector3:
+		var t := float(i) / (righe - 1)
+		var capo := pow(maxf(0.0, sin(PI * t)), 0.14)
+		var x := (t - 0.5) * 0.05
+		var q := sezione[roundi(a * spicchi / TAU) % spicchi]
+		var z := q.x * capo * (1.0 - 0.22 * t)
+		var y := q.y * capo * (1.0 - 0.2 * t) * (1.0 if q.y > 0.0 else 0.6)
+		z *= 1.0 + bordi.get_noise_3d(x, 0.0, signf(q.x) * 0.02) * 0.24
+		x += signf(t - 0.5) * bordi.get_noise_3d(z * 3.0, t, 0.0) * 0.004 * pow(absf(t * 2.0 - 1.0), 6.0)
+		if q.y > 0.002:
+			y += macchie.get_noise_3d(x * 0.5, 0.0, z * 0.5) * (0.0016 if fritto else 0.0008)
+		return Vector3(x, y, z)
+	var tinta := func(p: Vector3) -> Color:
+		var n := macchie.get_noise_3dv(p)
+		var pelle := Color("5f6b69").lerp(Color("a3aba5"), clampf(0.5 + n * 2.0, 0.0, 1.0))
+		if fritto:
+			if p.y < -0.0012:
+				return pelle.lerp(Color("7a5524"), 0.6)
+			var fitto := lentiggini.get_noise_3dv(p)
+			var crosta := Color("c98422").lerp(Color("e6a93f"), clampf(0.5 - n * 0.9 - fitto * 0.6, 0.0, 1.0))
+			return crosta.lerp(Color("8a470d"), clampf(fitto * 2.5 - 0.5, 0.0, 0.8))
+		var falda := smoothstep(0.6, 0.95, sin((p.x + absf(p.z) * 0.7 + n * 0.003) * 470.0))
+		var polpa := Color("ece0c4").lerp(Color("bfa470"), falda * 0.8)
+		if p.y < -0.0012:
+			return pelle
+		return polpa.lerp(pelle, smoothstep(0.012, 0.015, p.z))  # l'orlo di un lato tiene la pelle
+	return Cibo._solido(righe, spicchi, punto, tinta)
+
+
 static func baccala() -> ArrayMesh:
+	return _trancio(false)
+
+
+static func baccala_fritto() -> ArrayMesh:
+	return _trancio(true)
+
+
+## La zeppola di San Giuseppe: l'anello di pasta bignè rigato dalla bocchetta, il ciuffo di crema e l'amarena
+static func zeppola() -> ArrayMesh:
+	var bozzi := Cibo._rumore(91, 110.0)
+	var anello := func(i: int, a: float) -> Vector3:
+		var giro := TAU * i / 32.0
+		var r := 0.0128 * (1.0 + 0.09 * sin(a * 9.0 + giro * 3.0) + bozzi.get_noise_2d(cos(giro) * 0.03, sin(giro) * 0.03 + a * 0.01) * 0.12)
+		var fuori := 0.025 + cos(a) * r
+		return Vector3(cos(giro) * fuori, maxf(sin(a) * r * 0.82, -0.0062), sin(giro) * fuori)
+	var dorato := func(p: Vector3) -> Color:
+		var n := bozzi.get_noise_3dv(p * 1.4)
+		var c := Color("c77f27").lerp(Color("efbd60"), clampf(0.5 + n * 1.7, 0.0, 1.0))
+		return c.lerp(Color("f6d690"), clampf(p.y * 90.0 - 0.45, 0.0, 0.5))
+	var st := SurfaceTool.new()
+	st.append_from(Cibo._solido(33, 18, anello, dorato), 0, Transform3D.IDENTITY)
+	var ciuffo := func(i: int, a: float) -> Vector3:
+		var t := i / 12.0
+		var r := 0.0215 * pow(maxf(0.0, 1.0 - t), 0.7) * (1.0 + 0.2 * sin(a * 7.0 + t * 8.0)) + 0.0004
+		return Vector3(cos(a) * r, 0.0035 + t * 0.019, sin(a) * r)
+	var crema := func(p: Vector3) -> Color:
+		return Color("eeb52c").lerp(Color("fbe390"), clampf(0.5 + 0.6 * sin(atan2(p.z, p.x) * 7.0 + (p.y - 0.0035) * 420.0), 0.0, 1.0))
+	st.append_from(Cibo._solido(13, 35, ciuffo, crema), 0, Transform3D.IDENTITY)
+	var ciliegia := func(i: int, a: float) -> Vector3:
+		var v := -PI / 2.0 + PI * i / 7.0
+		return Vector3(cos(v) * cos(a), sin(v) * 0.92, cos(v) * sin(a)) * 0.0078 + Vector3(0.001, 0.0255, 0)
+	var amarena := func(p: Vector3) -> Color:
+		return Color("4f0711").lerp(Color("c01a30"), clampf((p.y - 0.022) * 130.0, 0.0, 1.0))
+	st.append_from(Cibo._solido(8, 12, ciliegia, amarena), 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## Il rustico leccese: due dischi di sfoglia chiusi sul ripieno, la cupola lucida d'uovo e il fianco a strati
+static func rustico() -> ArrayMesh:
+	var bozzi := Cibo._rumore(97, 60.0)
+	var profilo := [Vector2(0.001, 0.0), Vector2(0.036, 0.0), Vector2(0.043, 0.003), Vector2(0.046, 0.0065), Vector2(0.0445, 0.0085),
+		Vector2(0.041, 0.0095), Vector2(0.0455, 0.012), Vector2(0.046, 0.015), Vector2(0.0425, 0.0165), Vector2(0.039, 0.0175),
+		Vector2(0.041, 0.02), Vector2(0.037, 0.0235), Vector2(0.031, 0.0245), Vector2(0.028, 0.0232), Vector2(0.025, 0.026),
+		Vector2(0.018, 0.0292), Vector2(0.009, 0.031), Vector2(0.001, 0.0314)]
+	var punto := func(i: int, a: float) -> Vector3:
+		var q: Vector2 = profilo[i]
+		var onda := 1.0 + (0.022 * sin(a * 7.0 + 0.8) + bozzi.get_noise_3d(cos(a) * 0.04, q.y * 3.0, sin(a) * 0.04) * 0.09) * smoothstep(0.022, 0.04, q.x)
+		var p := Vector3(cos(a) * q.x * onda, q.y, sin(a) * q.x * onda)
+		p.y += bozzi.get_noise_3dv(p) * 0.0034 * smoothstep(0.018, 0.026, q.y)
+		return p
+	var tinta := func(p: Vector3) -> Color:
+		var n := bozzi.get_noise_3dv(p * 1.8)
+		var k := Vector2(p.x, p.z).length()
+		if p.y < 0.023 and k > 0.037:  # gli strati della sfoglia
+			var strato := clampf(0.5 + sin(p.y * 2100.0 + n * 3.0) * 1.2, 0.0, 1.0)
+			return Color("c98a35").lerp(Color("f6d995"), strato)
+		var c := Color("e6a73f").lerp(Color("b0620f"), clampf(1.0 - k / 0.04, 0.0, 1.0))
+		c = c.lerp(Color("7c3a08"), clampf(n * 2.4 - 0.4, 0.0, 0.65))
+		return c.lerp(Color("f7cf72"), clampf(-n * 2.2 - 0.35, 0.0, 0.6))
+	return Cibo._solido(profilo.size(), 40, punto, tinta)
+
+
+## La fetta di patata uscita dal forno: dorata, con l'orlo abbrustolito e le chiazze di crosta
+static func patata_gratinata() -> ArrayMesh:
+	var bozzi := Cibo._rumore(101, 75.0)
+	var profilo := [Vector2(0.001, -0.0015), Vector2(0.023, -0.0015), Vector2(0.0252, 0.0), Vector2(0.023, 0.0014),
+		Vector2(0.019, 0.0016), Vector2(0.015, 0.0016), Vector2(0.01, 0.0016), Vector2(0.005, 0.0016), Vector2(0.001, 0.0016)]
+	var punto := func(i: int, a: float) -> Vector3:
+		var v: Vector2 = profilo[i]
+		var p := Vector3(cos(a) * v.x * (1.0 + 0.09 * sin(a * 3.0 + 0.5)), v.y, sin(a) * v.x * 0.8)
+		p.y += bozzi.get_noise_2d(p.x, p.z) * 0.001 * clampf(v.x * 90.0, 0.0, 1.0)
+		return p
+	var tinta := func(p: Vector3) -> Color:
+		var k := Vector2(p.x, p.z / 0.8).length() / 0.024
+		var n := bozzi.get_noise_3dv(p * 1.6)
+		var c := Color("f7dc7e").lerp(Color("b8620f"), clampf(k * 3.0 - 2.0, 0.0, 1.0))
+		return c.lerp(Color("9a530f"), clampf(n * 3.0 - 0.5, 0.0, 0.85))
+	return Cibo._solido(profilo.size(), 20, punto, tinta)
+
+
+## Il pomodorino scoppiato in padella: schiacciato e grinzoso, con la spaccatura da cui esce la polpa
+static func pomodoro_scoppiato() -> ArrayMesh:
+	var grinze := Cibo._rumore(103, 85.0)
+	var spacco := func(p: Vector3) -> float:
+		return clampf(1.0 - absf(p.z - sin(p.x * 260.0) * 0.0022) / 0.0048, 0.0, 1.0) * clampf(p.y * 220.0, 0.0, 1.0) \
+				* clampf(1.0 - absf(p.x) / 0.016, 0.0, 1.0)
 	var punto := func(i: int, a: float) -> Vector3:
 		var t := -PI / 2.0 + PI * i / 14.0
-		var q := Vector3(cos(t) * cos(a), sin(t), cos(t) * sin(a))
-		q = Vector3(signf(q.x) * pow(absf(q.x), 0.6), signf(q.y) * pow(absf(q.y), 0.6), signf(q.z) * pow(absf(q.z), 0.6))
-		return q * Vector3(0.022, 0.01, 0.015)
+		var p := Vector3(cos(t) * cos(a) * 0.0175, sin(t) * 0.0095, cos(t) * sin(a) * 0.015)
+		p *= 1.0 + grinze.get_noise_3dv(p) * 0.2
+		p.y -= float(spacco.call(p)) * 0.003
+		return p
 	var tinta := func(p: Vector3) -> Color:
-		if p.z < -0.012:
-			return Color("7d8580")
-		return Color("f7f0e2").lerp(Color("d8c6a4"), clampf(sin(p.x * 620.0 + p.z * 160.0) * 2.0 - 1.0, 0.0, 1.0))
-	return Cibo._solido(15, 24, punto, tinta)
+		var n := grinze.get_noise_3dv(p * 1.3)
+		var buccia := Color("a5150a").lerp(Color("df3f18"), clampf(0.45 + n * 1.4, 0.0, 1.0))
+		buccia = buccia.lerp(Color("520803"), clampf(n * 3.0 - 0.6, 0.0, 0.8))
+		var k := Vector2(p.x / 0.0135, (p.z - sin(p.x * 260.0) * 0.0022) / 0.0042).length()
+		if p.y > 0.0 and k < 1.0:
+			return Color("e2601c") if grinze.get_noise_3dv(p * 6.0) < 0.3 else Color("eeb455")
+		return buccia
+	return Cibo._solido(15, 30, punto, tinta)
 
 
 ## Un tubo che si assottiglia lungo un arco: braccio di polpo arricciato, gambero
