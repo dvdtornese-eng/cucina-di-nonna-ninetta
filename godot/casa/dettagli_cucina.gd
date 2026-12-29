@@ -29,6 +29,7 @@ static func passi(o: F, l: F) -> Array[Callable]:
 			_catasta(o)
 			Legna.cesta(o, Vector3(2.6, 0.0, -1.9))
 			Legna.ceppi_fuoco(o)
+			_traverse(o, Vector3(0.0995, 0.612, -2.25))
 			Legna.legnaia(o),
 		func() -> void:
 			Ponente.formaggio(o, Vector3(-3.19, 1.182, 0.94))
@@ -51,6 +52,12 @@ static func passi(o: F, l: F) -> Array[Callable]:
 
 
 ## Il mazzo di origano, alloro e lavanda appeso alla volta: gambi legati in cima, foglioline e spighe
+## Le due traverse del treppiede: l'anello è più largo della pentola, che senza restava per aria
+static func _traverse(o: F, c: Vector3) -> void:
+	for asse: Vector3 in [Vector3(0.147, 0, 0), Vector3(0, 0, 0.147)]:
+		o.tubo(PackedVector3Array([c - asse, c + asse]), PackedFloat32Array([0.007]), F.LISCIO, C.FERRO, 5)
+
+
 static func _erbe(o: F, nodo: Vector3) -> void:
 	o.tubo(PackedVector3Array([Vector3(nodo.x, 4.13, nodo.z), nodo]), PackedFloat32Array([0.004]), F.PAGLIA, C.SPAGO, 4)
 	var caso := RandomNumberGenerator.new()

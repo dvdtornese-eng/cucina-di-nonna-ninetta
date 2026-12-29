@@ -20,6 +20,7 @@ const FATTI_A_MANO := [
 
 ## cose posate su un ripiano che non sono pezzi del modello: [x, z, mezzo lato, quota del piano]
 const SUI_RIPIANI := [[-7.05, 1.93, 0.12, 0.835]]  # la brocca del vino sulla botte
+const SPIANATOIA := Rect2(-0.307, 0.237, 0.614, 0.424)  ## l'impronta di ManiCasa.spianatoia()
 
 
 ## `radice` è il modello degli interni: le sue maglie sono ancora una per oggetto
@@ -59,7 +60,8 @@ static func stendi_fetta(radice: Node3D, dati: PackedByteArray, k: int, quante: 
 			_stendi(dati, 0, area.grow(-0.02 if basso else -0.04), 0.14 if basso else 0.24, 0.85 if basso else 0.62, -1.0)
 			if not basso:
 				_piedi(dati, nodo, t, c.position.y)
-		elif c.position.y > RIPIANO.x and c.position.y < RIPIANO.y and largo < 0.7 and c.size.y > 0.025:
+		elif c.position.y > RIPIANO.x and c.position.y < RIPIANO.y and largo < 0.7 and c.size.y > 0.025 \
+				and ManiCasa.gruppo_di(nodo, radice) == &"":
 			_stendi(dati, 1, area.grow(-largo * 0.18), 0.06, 0.6, c.position.y)
 	if k < quante - 1:
 		return dati
@@ -71,6 +73,8 @@ static func stendi_fetta(radice: Node3D, dati: PackedByteArray, k: int, quante: 
 	for f: Array in SUI_RIPIANI:
 		var mezzo := Vector2.ONE * float(f[2])
 		_stendi(dati, 1, Rect2(Vector2(f[0], f[1]) - mezzo, mezzo * 2.0).grow(-0.04), 0.09, 0.85, f[3])
+	# la spianatoia: un filo d'ombra tutto intorno, sennò pare sollevata dal piano
+	_stendi(dati, 1, SPIANATOIA, 0.05, 0.8, 0.8)
 	return dati
 
 

@@ -174,6 +174,11 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 	# la sera le altre lampade sono meno arancio: muri e legno restano del loro colore
 	for stanza: StringName in [StanzeCasa.SALA, StanzeCasa.CANTINA]:
 		lampade[stanza].light_color = lampade[stanza].light_color.lerp(Color(1.0, 0.894, 0.784), lk * 0.8)
+	# a sole alto la cucina non resta in ombra: dalla porta aperta entra di più, e la lampada di mezzo, spenta, fa da
+	# luce rimandata dal pavimento e dal muro sul tavolo e su di lei. La sera e la notte non cambiano
+	var pieno := smoothstep(0.5, 1.0, g) * (1.0 - cr) * (1.0 - lk) * coperto
+	porta.light_energy += 0.5 * pieno
+	lampade[StanzeCasa.CUCINA].light_energy += 0.35 * pieno
 	for stanza: StringName in finestre:
 		var l: OmniLight3D = finestre[stanza]
 		l.visible = visibili.has(stanza)
