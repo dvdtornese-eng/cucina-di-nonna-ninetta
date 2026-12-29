@@ -105,6 +105,7 @@ func prepara() -> void:
 	_in_mano = Forme.pezzo(self, _mm.mesh, Cibo.materiale(0.6))
 	_in_mano.visible = false
 	_bolle = Forme.nuvola(self, 24, 0.45, 0.006, Color(1.0, 0.9, 0.55, 0.8), Vector3.ZERO, 0.02, 60.0)
+	Forme.bollicine(_bolle)
 	_bolle.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
 	_fumo = Forme.nuvola(self, 10, 1.6, 0.07, Color(1, 0.96, 0.88, 0.13), Vector3(0, 0.02, 0), 0.07, 18.0, true)
 	_fumo.emission_sphere_radius = R * 0.55

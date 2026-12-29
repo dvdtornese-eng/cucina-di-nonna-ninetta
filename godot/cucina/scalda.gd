@@ -50,7 +50,7 @@ func di_sempre() -> void:
 
 
 ## Uno shader si compila la prima volta che si disegna, e il gesto si inchioderebbe: si fanno disegnare una volta
-## tutti, su un francobollo di un millimetro davanti alla camera, per mezzo secondo
+## tutti, per mezzo secondo, su pezzetti che non arrivano allo schermo
 func _fai_vedere_shader() -> bool:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
@@ -68,7 +68,7 @@ func _fai_vedere_shader() -> bool:
 		n.material_override = m
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		camera.add_child(n)
-		n.position = Vector3(0, 0, -camera.near - 0.05)
+		_di_nascosto(n)
 		get_tree().create_timer(0.5).timeout.connect(n.queue_free)
 	if ManiNonna.ci_sono():
 		# anche le mani: la loro forma «stretta» ha un programma suo, da compilare prima del primo gesto
@@ -76,9 +76,17 @@ func _fai_vedere_shader() -> bool:
 		ManiNonna.stringi(mano, 0.5)
 		mano.scale = Vector3.ONE * 0.001
 		camera.add_child(mano)
-		mano.position = Vector3(0, 0, -camera.near - 0.05)
+		_di_nascosto(mano)
 		get_tree().create_timer(0.5).timeout.connect(mano.queue_free)
 	return true
+
+
+## Alle spalle della camera, in una scatola che arriva anche davanti: la scheda grafica riceve il disegno (e compila
+## lo shader) ma sullo schermo non resta neanche un punto
+static func _di_nascosto(n: MeshInstance3D) -> void:
+	n.position = Vector3(0, 0, 0.3)
+	var lato := 1.0 / n.scale.x
+	n.custom_aabb = AABB(Vector3(-0.1, -0.1, -0.7) * lato, Vector3(0.2, 0.2, 0.8) * lato)
 
 
 ## Il cibo di quella ricetta: il suo piatto, quello che nomina e le fette di ciò che si taglia

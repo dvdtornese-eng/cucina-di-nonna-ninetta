@@ -5,6 +5,7 @@ extends RefCounted
 
 static var _tessiture: Dictionary = {}
 static var _stella: ImageTexture
+static var _bolle := {}
 
 
 ## Solido di rotazione attorno a Y: `profilo` è la sagoma (raggio, quota) dal basso in fuori.
@@ -280,6 +281,25 @@ static func stellata(p: CPUParticles3D) -> void:
 		_stella = ImageTexture.create_from_image(img)
 	((p.mesh as QuadMesh).material as StandardMaterial3D).albedo_texture = _stella
 	splendi(p)
+
+
+## Bollicine e gocce: orlo chiaro, un punto di luce e il centro più o meno pieno (`velo`). Un tondino tutto pieno
+## si leggerebbe come un coriandolo
+static func bollicine(p: CPUParticles3D, velo := 0.16) -> void:
+	if not _bolle.has(velo):
+		var lato := 64
+		var img := Image.create(lato, lato, false, Image.FORMAT_RGBA8)
+		for y in lato:
+			for x in lato:
+				var q := Vector2(x + 0.5, y + 0.5) / lato * 2.0 - Vector2.ONE
+				var r := q.length()
+				var dentro := smoothstep(1.0, 0.86, r)
+				var orlo := smoothstep(0.45, 0.8, r) * dentro
+				var luce := smoothstep(0.3, 0.08, q.distance_to(Vector2(-0.3, -0.32)))
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(velo * dentro + 0.8 * orlo + luce, 0.0, 1.0)))
+		img.generate_mipmaps()
+		_bolle[velo] = ImageTexture.create_from_image(img)
+	((p.mesh as QuadMesh).material as StandardMaterial3D).albedo_texture = _bolle[velo]
 
 
 ## Un soffio che scoppia una volta e si spegne; si riaccende con restart()

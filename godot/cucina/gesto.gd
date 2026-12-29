@@ -101,7 +101,8 @@ func sbuffo(tipo: StringName, p: Vector3, colore: Color = Color(1.0, 0.8, 0.35))
 			&"farina":
 				n = Forme.nuvola(self, 9, 0.8, 0.055, Color(colore, 0.5), Vector3(0, -0.03, 0), 0.13, 85.0, true)
 			&"gocce":
-				n = Forme.nuvola(self, 14, 0.42, 0.009, colore, Vector3(0, -1.7, 0), 0.4, 55.0)
+				n = Forme.nuvola(self, 14, 0.42, 0.008, colore, Vector3(0, -1.7, 0), 0.4, 55.0)
+				Forme.bollicine(n, 0.4)
 			_:
 				n = Forme.nuvola(self, 10, 0.65, 0.036, colore, Vector3(0, -0.25, 0), 0.24, 75.0)
 				Forme.stellata(n)
