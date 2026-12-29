@@ -325,8 +325,8 @@ func _mani_al_lavoro(delta: float) -> void:
 		scosta(-_lato, delta)
 	elif _forchetta.visible:
 		var manico := 0.125 if _grattugia else 0.162
-		impugna(-1, _forchetta.position + Vector3(0, 0.012 + manico * sin(deg_to_rad(PENDE)), manico),
-			Vector3(0, sin(deg_to_rad(PENDE)), -cos(deg_to_rad(PENDE))), Vector3(1.0, -0.3, -0.2), delta, 20.0)
+		impugna_attrezzo(-1, _forchetta.position + Vector3(0, 0.012 + manico * sin(deg_to_rad(PENDE)), manico),
+			Vector3(0, sin(deg_to_rad(PENDE)), -cos(deg_to_rad(PENDE))), delta, 20.0)
 	else:
 		scosta(-1, delta)
 

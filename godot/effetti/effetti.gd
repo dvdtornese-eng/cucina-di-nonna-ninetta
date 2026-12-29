@@ -301,8 +301,9 @@ func gesto(nome: StringName, p: Vector3) -> void:
 	var terra := _suolo(p)
 	match nome:
 		&"farina":
-			_scoppio(&"farina", p, 22, Vector3(0, -0.1, 0), Vector3(0.35, 0.3, 0.35), terra)
-			_scoppio(&"nube_farina", p, 3, Vector3(0, 0.08, 0), Vector3(0.16, 0.08, 0.16), -1.0e9, 0.04)
+			# una presa che scende fitta dalle dita e una nuvoletta bassa dove arriva
+			_scoppio(&"farina", p, 48, Vector3(0, -0.12, 0), Vector3(0.09, 0.1, 0.09), terra, 0.022)
+			_scoppio(&"nube_farina", Vector3(p.x, lerpf(terra, p.y, 0.3), p.z), 3, Vector3(0, 0.03, 0), Vector3(0.09, 0.03, 0.09), -1.0e9, 0.035, 1.0)
 		&"taglio":
 			# `p` è il coltello, poco sopra l'asse: i pezzetti saltano appena e restano sul legno, lontani dal grembiule
 			var asse := p.y - SOPRA_ASSE
@@ -354,7 +355,7 @@ func farina(pos: Vector3, forza: float = 1.0, terra: float = NAN) -> void:
 		return
 	var suolo := _suolo(pos) if is_nan(terra) else terra
 	var s := sqrt(forza)
-	_scoppio(&"farina", pos, ceili(16.0 * forza), Vector3(0, -0.05, 0), Vector3(0.3, 0.3, 0.3) * s, suolo, 0.03 * s)
+	_scoppio(&"farina", pos, ceili(22.0 * forza), Vector3(0, -0.08, 0), Vector3(0.1, 0.08, 0.1) * s, suolo, 0.022 * s)
 	_scoppio(&"nube_farina", pos, ceili(3.0 * forza), Vector3(0, 0.08, 0), Vector3(0.14, 0.07, 0.14), -1.0e9, 0.04, 0.6 + 0.4 * s)
 
 

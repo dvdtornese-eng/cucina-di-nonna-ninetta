@@ -3,6 +3,7 @@ extends GestoMani
 ## si inclina; il filo o la pioggia vanno dove sta il dito e la terrina si riempie.
 
 const R := 0.12
+const FONDO_POLVERE := 0.017  ## dove si posa ciò che si sparge
 const Mescola := preload("res://cucina/gesti/mescola.gd")
 ## dove finisce: [raggio dello specchio a vuoto e da pieno, quanto sale il livello, quanto il dito lo sposta, quanto più su sta la brocca]
 const MISURE := {&"ciotola": [0.064, 0.112, 0.042, R * 0.6, 0.0], &"pentola": [0.084, 0.114, 0.042, R * 0.5, 0.025],
@@ -26,8 +27,8 @@ var _tinta_filo := Color.WHITE
 var _fondo: MeshInstance3D
 var _onde: Array[MeshInstance3D] = []  ## i cerchi dove cade il filo
 var _t_onda := 0.0
-var _t_polvere := 0.0
-var _pioggia: CPUParticles3D
+var _pioggia: CPUParticles3D  ## gocce del liquido, o le briciole che cadono
+var _polvere: PolvereCheCade  ## farina, zucchero, sale, spezie
 var _granelli: MultiMeshInstance3D
 var _china := 0.0
 var _dove := Vector3.ZERO
@@ -105,9 +106,11 @@ func prepara() -> void:
 		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "formaggio", "pecorino", "mandorl", "pangrattato", "mollica"])
 		if briciole:
 			_pioggia = Forme.nuvola(self, 40, 0.42, 0.005, polvere, Vector3(0, -1.2, 0), 0.05, 180.0)
+			_pioggia.emission_sphere_radius = 0.022
 		else:
-			_pioggia = Forme.nuvola(self, 36, 0.46, 0.03, Color(polvere, 0.3), Vector3(0, -0.75, 0), 0.04, 180.0, true)
-		_pioggia.emission_sphere_radius = 0.022
+			_polvere = PolvereCheCade.new()
+			add_child(_polvere)
+			_polvere.prepara(polvere, ha_parola(["zucchero", "sale"]) and not ha_parola(["farin"]), calmo)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		if briciole:
@@ -154,8 +157,8 @@ func prepara() -> void:
 			liquido.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			liquido.albedo_color.a = 0.42 if _dentro != &"" else 0.66
 		var c := CylinderMesh.new()
-		c.top_radius = 0.009
-		c.bottom_radius = 0.006
+		c.top_radius = 0.0068
+		c.bottom_radius = 0.004
 		c.height = 1.0
 		c.radial_segments = 10
 		c.cap_top = false
@@ -164,6 +167,13 @@ func prepara() -> void:
 		_filo.visible = false
 		var specchio: Mesh = _scatola(Vector3(2.0, 0.002, 1.0)) if verso_che == &"cassetta" else Forme.tornio([Vector2(1.0, 0.0), Vector2(0.7, 0.001), Vector2(0.001, 0.002)], 40)
 		_fondo = Forme.pezzo(self, specchio, liquido, Vector3(0, 0.012, 0))
+		if colore.is_equal_approx(Color("d6a520")):
+			# l'olio si vede attraverso: un filo lucido e sul fondo un velo, non un disco pieno
+			liquido.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			liquido.albedo_color.a = 0.82
+			var velato := liquido.duplicate() as StandardMaterial3D
+			velato.albedo_color = Color(colore.darkened(0.12), 0.55)
+			_fondo.material_override = velato
 		if verso_che in [&"vaso", &"bottiglia"]:
 			var tondo := CylinderMesh.new()
 			tondo.top_radius = MISURE[verso_che][1]
@@ -178,7 +188,7 @@ func prepara() -> void:
 			_fondo.material_override = _specchio
 			_filo.material_override = _fai_acqua(colore.lightened(0.15), 0.7, false)
 		_fondo.visible = false
-		_pioggia = Forme.nuvola(self, 24, 0.36, 0.0105, colore.lightened(0.2), Vector3(0, -1.6, 0), 0.32, 60.0)
+		_pioggia = Forme.nuvola(self, 12, 0.3, 0.006, colore.lightened(0.2), Vector3(0, -1.6, 0), 0.22, 60.0)
 		var cerchio := TorusMesh.new()
 		cerchio.inner_radius = 0.86
 		cerchio.outer_radius = 1.0
@@ -191,7 +201,8 @@ func prepara() -> void:
 			var o := Forme.pezzo(self, cerchio, chiaro)
 			o.visible = false
 			_onde.append(o)
-	_pioggia.emitting = false
+	if _pioggia:
+		_pioggia.emitting = false
 	_brocca.position = Vector3(0.1, 0.2, -0.01)
 	_mani_al_lavoro(1.0)
 
@@ -484,8 +495,9 @@ func _process(delta: float) -> void:
 	var cola := _china > 0.75
 	var bocca := _brocca.transform * (Vector3(-0.028, 0.062, 0) if spruzzo else Vector3(-0.045, 0.016, 0))
 	var livello := 0.012 + fatto * float(misure[2])
-	_pioggia.emitting = cola and not calmo
-	_pioggia.position = bocca if not spruzzo else Vector3(bocca.x, livello + 0.004, bocca.z)
+	if _pioggia:
+		_pioggia.emitting = cola and not calmo
+		_pioggia.position = bocca if not spruzzo else Vector3(bocca.x, livello + 0.004, bocca.z)
 	if _filo:
 		_filo.visible = cola
 		var lungo := maxf(0.01, bocca.y - livello)
@@ -515,6 +527,9 @@ func _process(delta: float) -> void:
 	if _farina:
 		_bagna_farina()
 	continuo(&"versa", 0.8 if cola and spruzzo else 0.0)
+	continuo(&"spargi", 0.85 if cola and not spruzzo else 0.0)
+	if _polvere:
+		_polvere.scende(bocca, FONDO_POLVERE, cola, delta)
 	if not cola:
 		return
 	avanza(delta / 9.0)
@@ -522,11 +537,6 @@ func _process(delta: float) -> void:
 	if spruzzo:
 		_spruzza(Vector3(bocca.x, livello + 0.004, bocca.z))
 	else:
-		suono(&"spolvera", 450)
-		_t_polvere += delta
-		if _t_polvere > 0.4:
-			_t_polvere = 0.0
-			sbuffo(&"farina", Vector3(bocca.x, 0.03, bocca.z), Color((_granelli.material_override as StandardMaterial3D).albedo_color, 1.0))
 		var mm := _granelli.multimesh
 		var voluti := int(fatto * mm.instance_count)
 		for i in range(maxi(0, mm.visible_instance_count), voluti):
@@ -564,6 +574,7 @@ func _spruzza(p: Vector3) -> void:
 
 func _exit_tree() -> void:
 	continuo(&"versa", 0.0)
+	continuo(&"spargi", 0.0)
 
 
 func vibra_piano() -> void:

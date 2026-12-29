@@ -93,6 +93,7 @@ var _giu := false  ## il dito (o il mouse) è giù e non si è mosso
 var _giu_da := Vector2.ZERO
 var _giu_t := 0.0
 var _colpo := 0.0  ## quanto resta del movimento fatto da un tocco
+var _mani_viste := false  ## la camera è arrivata almeno una volta sul lavoro
 var _chiude := -1.0
 var _libero := Rect2()
 var _sicuri := Vector4.ZERO
@@ -564,7 +565,8 @@ func _allunga_piano() -> void:
 func _inquadra(nel_mondo: bool) -> void:
 	var t := _sguardo()
 	if nel_mondo and Gioco.camera:
-		gesto.mostra_mani(gesto.calmo)
+		_mani_viste = gesto.calmo
+		gesto.mostra_mani(_mani_viste)
 		Gioco.camera.mani(t, _campo, 0.0 if gesto.calmo else 0.7)
 		_posa_quinta()
 		return
@@ -875,7 +877,9 @@ func tasto(giu: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	gesto.mostra_mani(_camera != null or Gioco.camera == null or Gioco.camera.mani_arrivate())
+	# arrivate una volta, le mani restano: un ritocco all'inquadratura non le fa sparire
+	_mani_viste = _mani_viste or _camera != null or Gioco.camera == null or Gioco.camera.mani_arrivate()
+	gesto.mostra_mani(_mani_viste)
 	_disponi()
 	# pannello riaperto, telefono girato o il gesto che passa a un'altra parte del lavoro: si rifà l'inquadratura
 	if _inquadrato != [_libero, gesto.centro, gesto.raggio]:

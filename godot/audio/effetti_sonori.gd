@@ -21,7 +21,7 @@ const ALTRI_NOMI := {&"secchio_acqua": &"secchio_su", &"versa": &"versa_acqua", 
 const INTERFACCIA: Array[StringName] = [&"tocco", &"pagina", &"timer", &"festa", &"bravo",
 	&"foglio", &"voltapagina"]
 const CASA: Array[StringName] = [&"porta"]  ## la porta, quando la nonna entra o esce
-const CONTINUI: Array[StringName] = [&"mestolo", &"versa", &"friggere", &"secchiata"]  ## vedi continuo()
+const CONTINUI: Array[StringName] = [&"mestolo", &"versa", &"friggere", &"secchiata", &"spargi"]  ## vedi continuo()
 const SUOLI: Array[StringName] = [&"ghiaia", &"terra", &"erba", &"foglie", &"bagnato", &"pietra", &"cotto"]
 ## dB aggiunti a ogni nome (o a una sola variante, «nome_n») perché ogni famiglia si senta pari: i file hanno picchi
 ## simili ma forza molto diversa.
@@ -39,7 +39,7 @@ const LIVELLO_DB := {
 	# interfaccia e avvisi
 	&"tocco": -2.0, &"pagina": -4.0, &"voltapagina": 2.0, &"foglio": 1.0, &"timer": -2.0, &"festa": -1.0, &"bravo": -0.5,
 	# suoni continui
-	&"mestolo": 7.0, &"friggere": 5.0, &"versa": 3.0, &"secchiata": -2.0,
+	&"mestolo": 7.0, &"friggere": 5.0, &"versa": 3.0, &"secchiata": -2.0, &"spargi": 1.0,
 }
 const RIBATTUTA_MS := 90  ## lo stesso suono non riparte prima
 const UNA_SOLA_MS := 700  ## timer e festa li annunciano in due: si sentono una volta. La porta e lo «tsss» pure

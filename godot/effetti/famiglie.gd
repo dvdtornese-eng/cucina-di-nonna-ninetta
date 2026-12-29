@@ -21,8 +21,8 @@ static func _una(nome: StringName, dati: Dictionary) -> void:
 
 static func _crea() -> void:
 	var bianco := Color(0.98, 0.96, 0.92)
-	_una(&"farina", {"cella": 11, "vita": Vector2(0.9, 1.5), "misura": Vector2(0.02, 0.015), "colore": bianco, "gravita": 2.4, "freno": 2.2, "esce": 0.75, "sul_suolo": true})
-	_una(&"nube_farina", {"cella": 0, "fotogrammi": 8, "vita": Vector2(1.0, 1.7), "misura": Vector2(0.09, 0.34), "colore": bianco, "alfa": 0.42, "gravita": 0.05, "freno": 2.5, "giro": 0.8, "entra": 0.1, "esce": 0.3})
+	_una(&"farina", {"cella": 11, "vita": Vector2(0.45, 0.9), "misura": Vector2(0.012, 0.01), "colore": bianco, "alfa": 0.85, "gravita": 1.1, "freno": 3.2, "entra": 0.08, "esce": 0.45})
+	_una(&"nube_farina", {"cella": 0, "fotogrammi": 8, "vita": Vector2(1.0, 1.7), "misura": Vector2(0.07, 0.3), "colore": bianco, "alfa": 0.5, "gravita": 0.08, "freno": 2.8, "giro": 0.5, "entra": 0.18, "esce": 0.25})
 	_una(&"verdura", {"cella": 10, "vita": Vector2(0.9, 1.6), "misura": Vector2(0.032, 0.028), "colore": Color(0.35, 0.56, 0.14), "colore2": Color(0.75, 0.72, 0.25), "gravita": 7.0, "giro": 9.0, "esce": 0.8, "sul_suolo": true})
 	_una(&"pomodoro", {"cella": 10, "vita": Vector2(0.9, 1.4), "misura": Vector2(0.026, 0.022), "colore": Color(0.82, 0.16, 0.08), "colore2": Color(0.95, 0.48, 0.12), "gravita": 7.0, "giro": 9.0, "esce": 0.8, "sul_suolo": true})
 	_una(&"goccia", {"cella": 8, "vita": Vector2(0.45, 0.8), "misura": Vector2(0.042, 0.032), "colore": Color(0.72, 0.86, 1.0), "alfa": 0.95, "gravita": 9.8, "modo": 4, "entra": 0.02, "esce": 0.85})

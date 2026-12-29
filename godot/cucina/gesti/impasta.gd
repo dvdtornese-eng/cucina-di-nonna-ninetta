@@ -47,9 +47,9 @@ func prepara() -> void:
 	_palla.custom_aabb = AABB(Vector3(-0.3, -0.05, -0.3), Vector3(0.6, 0.3, 0.6))
 	_palla.visible = false
 	_ombra.visible = false
-	_farina = Forme.nuvola(self, 24, 0.7, 0.008, Color("d3ac6a") if _macinato(self) else Color(1, 0.98, 0.93), Vector3(0, -0.6, 0), 0.22, 80.0)
+	_farina = Forme.nuvola(self, 48, 0.55, 0.0038, Color("d3ac6a") if _macinato(self) else Color(1, 0.98, 0.93, 0.75), Vector3(0, -0.4, 0), 0.09, 85.0)
 	_farina.one_shot = true
-	_farina.explosiveness = 0.9
+	_farina.explosiveness = 0.6
 	_mani_a_posto(1.0)
 
 
