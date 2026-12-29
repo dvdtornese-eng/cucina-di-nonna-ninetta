@@ -4,7 +4,7 @@ extends RefCounted
 ## La maglia ha il polso in origine, le dita verso -Z e il dorso verso +Y; il pollice della destra sta a -X.
 
 const MODELLO := "res://modelli/nonna-ninetta.glb"
-const SCALA := 0.979  ## quella della nonna nel mondo
+const SCALA := 0.9  ## un poco meno della nonna nel mondo (0,979): così da vicino non paiono enormi
 const DITA := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
 const Ritaglio := preload("res://cucina/mani_ritaglio.gd")
 
@@ -115,7 +115,12 @@ static func ritaglio_a_fette(tempo_us: int, da: Node = null) -> bool:
 	while _lavoro.avanti(FETTA):
 		if Time.get_ticks_usec() - inizio >= tempo_us:
 			return false
-	_pezzi = _lavoro.chiudi()
+	var fatti := _lavoro.chiudi()
+	while fatti.is_empty():
+		if Time.get_ticks_usec() - inizio >= tempo_us:
+			return false
+		fatti = _lavoro.chiudi()
+	_pezzi = fatti
 	_materiale = _schiarito(_lavoro.pelle_mat)
 	_lavoro = null
 	return true
