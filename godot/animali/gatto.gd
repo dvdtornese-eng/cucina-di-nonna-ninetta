@@ -18,6 +18,10 @@ var posti: PackedVector3Array = []
 var _meta := 0
 var _da_quando := 0.0  ## s nello stato: si parte solo dopo essersi alzato
 var _quota_meta := 0.0
+## la cima del muretto su cui sta, una misura ogni 10 cm andando verso -x a partire da `CRESTA_DA`: le pietre
+## salgono e scendono di dieci centimetri, e su una linea piatta restava per aria o ci affondava. Vuota: è a terra
+var cresta := PackedFloat32Array()
+const CRESTA_DA := -3.6
 var _toccato := false
 var _pausa_coccole := 3.0
 ## in casa il gatto sta sul pavimento libero a destra dello sgabello (Luoghi.SGABELLO, fino a x 1,36), accanto al
@@ -38,8 +42,8 @@ func prepara(mantello: Color, strisce: Color, chiaro: Color, iride: Color = Colo
 	corpo.prepara(m, Ricette.gatto())
 	if not nel_mondo:
 		corpo.quota = func(_x: float, _z: float) -> float: return global_position.y
-	else:
-		corpo.quota = func(_x: float, _z: float) -> float: return position.y
+	else:  # sul muretto ogni zampa poggia sulla sua pietra
+		corpo.quota = func(x: float, _z: float) -> float: return position.y if cresta.is_empty() else cima(x)
 	corpo.passo_lungo = 0.3
 	corpo.alza_piede = 0.035
 	corpo.morbido = 2.5
@@ -61,6 +65,21 @@ func prepara(mantello: Color, strisce: Color, chiaro: Color, iride: Color = Colo
 	cambia(&"dorme", randf_range(10.0, 30.0))
 	for i in 60:
 		corpo.aggiorna(0.1)
+
+
+## La pietra sotto x (metri)
+func cima(x: float) -> float:
+	var k := clampf((CRESTA_DA - x) * 10.0, 0.0, cresta.size() - 1.001)
+	return lerpf(cresta[int(k)], cresta[int(k) + 1], k - int(k))
+
+
+## Il corpo poggia sulla più alta fra le pietre che ha sotto: sulla media ci affondava dentro
+func appoggio(x: float) -> float:
+	return maxf(cima(x), maxf(cima(x - 0.1), cima(x + 0.1)))
+
+
+func _quota(x: float, z: float) -> float:
+	return super(x, z) if cresta.is_empty() else appoggio(x)
 
 
 func altezza_corpo() -> float:
@@ -326,6 +345,8 @@ func anima(dt: float) -> void:
 func _muovi(dt: float) -> void:
 	_da_quando += dt
 	velocita = 0.0
+	if not cresta.is_empty():
+		position.y = move_toward(position.y, appoggio(position.x), dt * 0.4)
 	if _strada.is_empty() or _da_quando < 0.4 or not corpo.in_piedi():
 		return
 	var d := _strada[0] - piano()
@@ -340,7 +361,8 @@ func _muovi(dt: float) -> void:
 	rotation.y = _yaw
 	velocita = PASSO_M_S * clampf(1.0 - absf(scarto) / 1.0, 0.0, 1.0)
 	var passo := minf(velocita * dt, lungo)
-	position.y = lerpf(position.y, _quota_meta, passo / lungo)
+	if cresta.is_empty():
+		position.y = lerpf(position.y, _quota_meta, passo / lungo)
 	position.x += d.x / lungo * passo
 	position.z += d.y / lungo * passo
 

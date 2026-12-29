@@ -85,6 +85,7 @@ enum { R_NIENTE, R_COLLO, R_TESTA, R_CODA, R_ORECCHIO, R_PALPEBRA, R_SCHIENA, R_
 func prepara(modello: Node3D, ricetta: Dictionary) -> void:
 	_cfg = ricetta
 	_modello = modello
+	modello.position.y += float(ricetta.get("rialzo", 0.0))
 	_base_y = modello.position.y
 	add_child(modello)
 	var anim := modello.find_child("AnimationPlayer", true, false)
@@ -420,6 +421,9 @@ func _gamba(g: Dictionary, sdr: float, sed: float) -> void:
 		s = lerpf(s, 1.0, sin(PI * float(g.s)) if g.in_volo else 0.0)
 		l1 *= s
 		l2 *= s
+		# si allungano anche le ossa disegnate, sennò lo zoccolo restava per aria o entrava nel terreno
+		for o in [ossa[1], ossa[2]]:
+			scheletro.set_bone_pose_position(o, scheletro.get_bone_rest(o).origin * s)
 	# zampa tirata al limite: al prossimo fotogramma fa un passetto invece di strisciare
 	g.urgente = sdr < 0.02 and sed < 0.02 and gratta < 0.02 and zampa < 0.02 and lecca < 0.02 and inchino < 0.02 and not g.in_volo and d.length() > l1 + l2 + 0.004
 	var dist := clampf(d.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)

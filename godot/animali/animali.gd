@@ -8,6 +8,12 @@ const RIPARO := Vector2(10.4, -3.2)  ## l'angolo accanto al portale dove passano
 ## raggio (in punti dell'interfaccia) attorno all'animale sullo schermo che vale come tocco
 const TOCCO_PUNTI := 34.0
 const MARGINE_VISTA := 1.5  ## m: un animale sta «fuori vista» solo se lo è tutto
+## la cima del muretto del gatto (z 4,8), ogni 10 cm da x -3,6 a -6,3: misurata sulle pietre disegnate, che in
+## piena hanno i sassi di copertura e in leggera no
+const CRESTA_PIENA: PackedFloat32Array = [1.445, 1.438, 1.506, 1.521, 1.51, 1.462, 1.462, 1.449, 1.489, 1.468, 1.542, 1.544, 1.554,
+	1.564, 1.556, 1.512, 1.507, 1.463, 1.477, 1.471, 1.482, 1.484, 1.485, 1.503, 1.498, 1.473, 1.478, 1.486]
+const CRESTA_LEGGERA: PackedFloat32Array = [1.394, 1.404, 1.414, 1.423, 1.426, 1.428, 1.437, 1.447, 1.457, 1.467, 1.477, 1.487, 1.495,
+	1.502, 1.494, 1.48, 1.467, 1.454, 1.44, 1.427, 1.414, 1.419, 1.426, 1.433, 1.438, 1.442, 1.447, 1.452]
 const LONTANO := 14.0  ## m dalla camera: oltre, la posa a metà frequenza non si distingue
 
 var bestie: Array[Bestia] = []
@@ -54,15 +60,15 @@ func _popola() -> void:
 	# gatto nero in cima al muretto della vigna, gatto rosso davanti al focolare (coordinate della casa)
 	var nero := Gatto.new()
 	_aggiungi(nero, _fuori)
-	nero.sopra = 1.52 - Quote.altezza(-3.9, 4.8)  # la cima delle pietre del muretto lì
-	nero.position = Vector3(-3.9, 1.52, 4.8)
+	nero.cresta = CRESTA_LEGGERA if leggera else CRESTA_PIENA
+	nero.position = Vector3(-3.9, nero.appoggio(-3.9), 4.8)
 	nero.rotation.y = PI * 0.5
 	nero._yaw = PI * 0.5
 	# nero con pettorina, muso, pancia e calzini bianchi e gli occhi gialli che si vedono anche di sera: tutto nero
 	# sul muretto era una macchia senza forma
 	nero.prepara(Color(0.235, 0.195, 0.165), Color(0.1, 0.082, 0.07), Color(0.9, 0.87, 0.81), Color(0.93, 0.85, 0.22), 0.3)
-	# passeggia sulla cima del muretto (le pietre di adesso: 1,47-1,58 m; dove si ferma 1,50-1,52, sennò ci affondava)
-	nero.posti = PackedVector3Array([Vector3(-3.9, 1.52, 4.8), Vector3(-6.0, 1.51, 4.8)])
+	# passeggia sulla cima del muretto
+	nero.posti = PackedVector3Array([Vector3(-3.9, nero.appoggio(-3.9), 4.8), Vector3(-6.0, nero.appoggio(-6.0), 4.8)])
 	var rosso := Gatto.new()
 	rosso.nel_mondo = false
 	_aggiungi(rosso, _dentro)
