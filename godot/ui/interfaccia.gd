@@ -355,6 +355,8 @@ func apri(nuova: StringName, nuovo_slug: String = "", da: StringName = &"tocco")
 		Ponte.imposta_ancora(_ancora_di(nuova, nuovo_slug))
 	Eventi.vista_cambiata.emit(nuova, nuovo_slug)
 	if not prima_volta:
+		if is_instance_valid(_invito):
+			_invito.altrove()
 		scopri_pannello_se(da)
 		Ponte.annuncia(_nodo.titolo)
 		Suoni.effetto(&"voltapagina")

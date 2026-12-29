@@ -6,6 +6,9 @@ extends PanelContainer
 const CHIAVE := "ninetta-invito"
 const MUSICA_BASSA := 0.25
 const LARGO := 330.0
+const RESTA := 15.0  ## secondi: senza risposta si ritira; la scelta resta in Impostazioni e nel tasto in alto
+
+var _visto := 0.0  ## da quanti secondi è in vista
 
 
 ## Mai a chi ha già scelto i suoi suoni, e nelle prove automatiche solo con `?invito=1`
@@ -41,6 +44,26 @@ func _ready() -> void:
 	if not Preferenze.calmo():
 		modulate.a = 0.0
 		create_tween().tween_property(self, ^"modulate:a", 1.0, 0.2)
+
+
+func _process(delta: float) -> void:
+	var fuoco := get_viewport().gui_get_focus_owner()
+	if not is_visible_in_tree() or (fuoco and is_ancestor_of(fuoco)):  # chi ci sta sopra con la tastiera ha il suo tempo
+		return
+	_visto += minf(delta, 0.1)  # un fotogramma lentissimo non se la porta via
+	if _visto >= RESTA:
+		ritira()
+
+
+## Si va a un'altra pagina: non resta sopra la mappa o i passi. Il tocco che l'ha fatta comparire non conta
+func altrove() -> void:
+	if _visto > 1.0:
+		ritira()
+
+
+func ritira() -> void:
+	remove_from_group(&"invito_voce")
+	queue_free()
 
 
 ## Sta in fondo alla parte libera dello schermo, sotto il viso della nonna

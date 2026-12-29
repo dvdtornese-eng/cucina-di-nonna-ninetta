@@ -127,6 +127,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	# la carne si rigira solo se sta nella teglia: l'impasto delle polpette e del ripieno si impasta
 	if azione == &"knead" and Cibo.quali(testo, [&"carne"]).size() > 0 and Cibo.dice(testo, "(teglia|tiella|taj|rigira)"):
 		return ["rigira", azione]
+	# la pastella è liquida: si sbatte nella ciotola, non si impasta sulla spianatoia
+	if azione == &"knead" and Cibo.dice(testo, "pastella"):
+		return ["mescola", azione]
 	if azione == &"plate":
 		if Cibo.dice(testo, "^(less|cuoci)"):
 			return ["lessa", &"fry"]

@@ -9,6 +9,9 @@ const MISURE := {&"ciotola": [0.064, 0.112, 0.042, R * 0.6, 0.0], &"pentola": [0
 	&"stampo": [0.1, 0.12, 0.034, R * 0.5, 0.0], &"cassetta": [0.098, 0.11, 0.036, R * 0.4, 0.0], &"vaso": [0.059, 0.059, 0.1, 0.025, 0.05], &"bottiglia": [0.034, 0.034, 0.11, 0.008, 0.09]}
 
 ## che cosa può stare già nella pentola o nel vaso
+## con uno di questi nel passo c'è qualcosa da versare davvero
+const LIQUIDI := "(acqua|olio|latte|vino|mosto|vincotto|salsa|passata|sugo|brodo|succo|liquor|sciroppo|caff|rosolio|alcol)"
+
 const DENTRO := [&"carne", &"uovo", &"arancia", &"pomodoro", &"cipolla", &"patata", &"carciofo", &"fave", &"ceci", &"grano", &"cicoria", &"peperone", &"aglio", &"sedano", &"alloro", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", &"cozza"]
 
 var verso_che: StringName = &"ciotola"
@@ -35,6 +38,9 @@ var _ammollo: Array[MultiMeshInstance3D] = []
 func prepara() -> void:
 	tieni_fermo = true
 	modo = StringName(str(passo.get("azione", "pour")))
+	# farina e zucchero senza niente di liquido non escono dalla brocca: si spargono
+	if modo == &"pour" and Cibo.dice(testo_passo(), "(farin|zucchero)") and not Cibo.dice(testo_passo(), LIQUIDI):
+		modo = &"sprinkle"
 	raggio = 0.19 if modo == &"sprinkle" else 0.205
 	alto = 0.19
 	piano = 0.05
@@ -49,12 +55,14 @@ func prepara() -> void:
 		colore = Color("f4efe2")
 	elif ha_parola(["vino", "mosto", "vincotto"]):
 		colore = Color("741c22")
+	elif ha_parola(["strato", "ungi", "teglia unta"]):
+		pass  # nella teglia da riempire va un filo d'olio, anche se poi ci stanno i pomodori
 	elif ha_parola(["salsa", "passata", "pomodor", "sugo"]):
 		colore = Color("b23a1c")
 	elif ha_parola(["salamoia"]):
 		_acqua = true
 		colore = Color(0.62, 0.74, 0.6)
-	elif not ha_parola(["olio"]):
+	elif not ha_parola(["olio", "ungi", "teglia unta"]):
 		# il passo non nomina il liquido: lo dice il titolo («versalo nel bicchiere», «imbottiglia la conserva»)
 		if Cibo.dice(ricetta_nome, "caffè"):
 			colore = Color("3b2012")
@@ -191,7 +199,7 @@ static func dove_finisce(testo: String, luogo: String) -> StringName:
 		return &"cassetta"
 	if Cibo.dice(testo, "(stampo|sorbettiera)"):
 		return &"stampo"
-	if luogo == "focolare" or Cibo.dice(testo, "(pentola|pignata|casseruola|coccio|tegame|padella)"):
+	if luogo == "focolare" or Cibo.dice(testo, "(pentola|pignata|casseruola|coccio|tegame|padella|teglia|dal bordo)"):
 		return &"pentola"
 	return &"ciotola"
 
@@ -279,7 +287,7 @@ func _mani_al_lavoro(delta: float) -> void:
 
 ## Che cosa si sta bagnando: lo dice il passo («metti le fave in ammollo») o la ricetta («scolale»)
 func _riempi() -> void:
-	const BAGNA := ["acqua", "ammollo", "bagno", "scola", "sciacqu", "coccio", "pentola"]
+	const BAGNA := ["acqua", "ammollo", "bagno", "scola", "sciacqu", "coccio", "pentola", "lava"]
 	# nella pentola e nel vaso si mette quello che il passo nomina; se nomina solo odori («scolale, con l'alloro»)
 	# il grosso lo dice la ricetta, come per l'ammollo
 	if verso_che in [&"pentola", &"vaso"]:
@@ -287,6 +295,15 @@ func _riempi() -> void:
 		if not grosso.is_empty() or _di_carne() or _di_mare() != &"" or not ha_parola(BAGNA):
 			_gia_dentro()
 			return
+	# quello che si lava o si mette a strati si vede tutto nella terrina
+	var nel_passo := Cibo.quali(testo_passo(), DENTRO)
+	if not nel_passo.is_empty() and Cibo.dice(testo_passo(), "(lava|sciacqu|strato)"):
+		_dentro = nel_passo[0]
+		_gia_dentro()
+		return
+	if verso_che == &"ciotola" and ha_parola(["farin"]):  # la farina c'è già: ci si versa sopra
+		var bianca := Forme.materiale(Color("e4cc92"), 0.95)
+		Forme.pezzo(self, Forme.grumi(Forme.tornio(Forme.sagoma_palla(0.052, 0.024, 12), 28), 0.006), bianca, Vector3(0, 0.006, 0))
 	if not ha_parola(BAGNA):
 		return
 	const BAGNABILI := [&"frisa", &"uovo", &"arancia", &"lievito", &"fave", &"ceci", &"grano", &"carciofo", &"cicoria"]
@@ -336,7 +353,8 @@ func _di_carne() -> bool:
 ## Il pesce della ricetta («zuppa di pesce»): è in pentola anche quando il passo non lo nomina
 func _di_mare() -> StringName:
 	var q := Cibo.quali(ricetta_nome, Cibo.PESCI)
-	return q[0] if verso_che == &"pentola" and not q.is_empty() else &""
+	# facendo gli strati il pesce della ricetta arriva solo quando il passo lo nomina
+	return q[0] if verso_che == &"pentola" and not q.is_empty() and not ha_parola(["strato"]) else &""
 
 
 ## Nella pentola e nel vaso c'è già quello che il passo nomina («sulla carne», «nel coccio con le cipolle»)
@@ -359,7 +377,7 @@ func _gia_dentro() -> void:
 				n.multimesh.set_instance_color(i, Color(1.5, 1.3, 0.9))
 		for i in quanti:
 			k += 1
-			var r := (0.038 if verso_che == &"vaso" else 0.08) * sqrt(fmod(k * 0.618, 1.0))
+			var r: float = {&"vaso": 0.038, &"ciotola": 0.052}.get(verso_che, 0.08) * sqrt(fmod(k * 0.618, 1.0))
 			var a := k * 2.39996
 			var su := 0.018 + 0.007 * (k % 3) + (0.02 * (i % 4) if verso_che == &"vaso" else 0.0)
 			n.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, a * 1.7).scaled_local(Vector3.ONE * (0.7 if nome in [&"cicoria", &"arancia"] else 1.0)), Vector3(cos(a) * r, su, sin(a) * r)))

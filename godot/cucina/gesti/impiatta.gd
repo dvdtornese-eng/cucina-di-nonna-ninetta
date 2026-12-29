@@ -50,6 +50,9 @@ func prepara() -> void:
 	_pezzi = fatta.pezzi
 	var m: StandardMaterial3D = fatta.materiale
 	_porzione.visible = false
+	# il pane che il passo nomina si vede, accanto al piatto (se non sta già dentro)
+	if Cibo.dice(testo_passo(), "(pane\\b|crostin)") and not (p[2] as Array).any(func(c: Array) -> bool: return c[0] in [&"pane", &"crostino"]):
+		_pane_accanto()
 	add_child(_mestolo)
 	if _paletta:
 		_fai_paletta()
@@ -59,6 +62,14 @@ func prepara() -> void:
 	_mestolo.rotation.y = GIRO_MESTOLO
 	if sopra_cosa != "":
 		_prepara_sopra()
+
+
+## Due fette di pane di casa appoggiate all'orlo, davanti a destra
+func _pane_accanto() -> void:
+	for i in 2:
+		var f := Forme.pezzo(self, Cibo.maglia(&"pane"), Cibo.veste(&"pane"), Vector3(0.122 - 0.058 * i, 0.03 + 0.008 * i, 0.108 + 0.034 * i))
+		f.rotation = Vector3(0.1, -0.55 - 0.45 * i, 0.16 - 0.1 * i)
+		f.scale = Vector3.ONE * 0.66
 
 
 ## Il mestolo di legno con dentro quello che si serve

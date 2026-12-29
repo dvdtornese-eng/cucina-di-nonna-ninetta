@@ -5,6 +5,7 @@ const R := 0.14
 const GIRI := 6.0
 ## parole → colore fresco, colore addensato (vale la prima riga che combacia)
 const COLORI := [
+	["pastella", "e9cf8c", "dcb768"],
 	["(passata|pomodor|pelati|sugo)", "c4501f", "8e2a12"],
 	["(scalda latte|latte e panna)", "fbf7ea", "f6ecd2"],  # è ancora latte: la crema viene dopo
 	["(latte|crema si|besciamella|zucchero|tuorl|amido)", "f8e496", "eebc45"],
@@ -36,6 +37,7 @@ var _mucchi: Array[MultiMeshInstance3D] = []
 var _posa: Array = []  ## per ogni mucchio: [raggio, angolo] di ogni pezzo
 var _si_disfa := false  ## «riduci in crema»: i pezzi si sciolgono girando
 var _rosola: MultiMesh  ## la carne che prende colore mescolando, o null
+var _con_mano := false  ## «sbatti con la mano»: niente mestolo, le dita dentro la pastella
 
 
 ## La sagoma del tegame di coccio di raggio `r`
@@ -69,7 +71,8 @@ static func pezzi(g: GestoMani) -> Array[StringName]:
 
 
 func prepara() -> void:
-	istruzione = "Gira il mestolo in tondo"
+	_con_mano = ha_parola(["con la mano"])
+	istruzione = "Sbatti la pastella in tondo" if _con_mano else "Gira il mestolo in tondo"
 	raggio = 0.24
 	alto = 0.17
 	piano = 0.075
@@ -93,7 +96,7 @@ func prepara() -> void:
 	_liquido.set_shader_parameter(&"chiaro", tinte[0])
 	_liquido.set_shader_parameter(&"denso", tinte[1])
 	# creme, puree e besciamelle non sono brodi: coprenti, lisce, con le volute lasciate dal mestolo
-	var cremoso := Cibo.dice(testo_passo(), "(crema si|in crema|addens|besciamella|purè|purea)")
+	var cremoso := _con_mano or Cibo.dice(testo_passo(), "(crema si|in crema|addens|besciamella|purè|purea)")
 	_liquido.set_shader_parameter(&"vellutato", 1.0 if cremoso else 0.0)
 	_liquido.set_shader_parameter(&"scurisce", 0.0 if tinte[0].get_luminance() > 0.93 else 1.0)
 	var disco := PlaneMesh.new()
@@ -122,13 +125,14 @@ func prepara() -> void:
 	# il manico esce di lato, verso la mano destra, così si vede tutto
 	_manico_perno.rotation.y = deg_to_rad(65.0)
 	_mestolo.position = Vector3(0, 0, 0.06)
+	_mestolo.visible = not _con_mano
 	_mani_al_lavoro(1.0)
 	_metti_pezzi()
 	_vapore = Forme.nuvola(self, 9, 1.8, 0.042, Color(1, 0.97, 0.92, 0.09), Vector3(0, 0.02, 0), 0.07, 16.0, true)
 	_vapore.emission_sphere_radius = R * 0.6
 	_vapore.position = Vector3(0, 0.1, -0.02)
 	_vapore.emitting = not calmo and not a_freddo
-	_bolle = Forme.nuvola(self, 4 if cremoso else 14, 0.7, 0.014, Color(1.0, 0.85, 0.6, 0.35 if cremoso else 0.55), Vector3.ZERO, 0.004, 5.0)
+	_bolle = Forme.nuvola(self, 4 if cremoso and not _con_mano else 14, 0.7, 0.014, Color(1.0, 0.85, 0.6, 0.35 if cremoso else 0.55), Vector3.ZERO, 0.004, 5.0)
 	_bolle.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	_bolle.emission_ring_axis = Vector3.UP
 	_bolle.emission_ring_radius = R * 0.88
@@ -212,6 +216,13 @@ func muovi(p: Vector3) -> void:
 
 ## La destra gira il mestolo, la sinistra tiene fermo il tegame per l'ansa
 func _mani_al_lavoro(delta: float) -> void:
+	if _con_mano:
+		# le dita pescano nella pastella e la tirano su, dal basso in alto
+		var su := 0.022 * maxf(0.0, sin(_gira * 2.0)) if premuto else 0.03
+		porta_mano(1, &"artiglio", &"punta", _mestolo.position + Vector3(0.012, 0.052 + su, 0),
+			ManiNonna.base_mano(1, 58.0, 34.0, -8.0), delta, 24.0)
+		impugna(-1, Vector3(-R * 1.14 - 0.004, 0.092, 0.008), Vector3(0, 0, -1), Vector3(0.7, -0.25, -0.68), delta)  # regge l'orlo
+		return
 	impugna(1, _mestolo.position + _manico_perno.basis * Vector3(0, 0.232, 0.106), _manico_perno.basis * Vector3(0, 0.848, 0.53),
 		Vector3(-1.0, -0.3, -0.3), delta, 24.0)
 	impugna(-1, Vector3(-R * 1.16 - 0.03, 0.09, 0.008), Vector3(0, 0, -1), Vector3(0.7, -0.25, -0.68), delta)
@@ -226,7 +237,9 @@ func _process(delta: float) -> void:
 	_mestolo.position = _mestolo.position.lerp(meta, 1.0 - exp(-delta * 16.0))
 	_mani_al_lavoro(delta)
 	_veloce = lerpf(_veloce, 0.0, 1.0 - exp(-delta * 1.8))
-	continuo(&"mestolo", clampf(absf(_veloce) / 2.0, 0.0, 1.0) if premuto else 0.0)
+	continuo(&"mestolo", clampf(absf(_veloce) / 2.0, 0.0, 1.0) if premuto and not _con_mano else 0.0)
+	if _con_mano:  # «finché fa le bolle»
+		_bolle.emitting = not calmo and fatto > 0.25
 	_galleggia()
 	_liquido.set_shader_parameter(&"mestolo", Vector2(_mestolo.position.x, _mestolo.position.z))
 	_liquido.set_shader_parameter(&"gira", _gira)

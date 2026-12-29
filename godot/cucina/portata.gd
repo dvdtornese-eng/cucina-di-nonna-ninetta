@@ -13,7 +13,7 @@ const PIATTI := [
 	["(ciceri|tria\\b)", "a66a1a", [[&"tria", 15, 1.15], [&"ceci", 30, 1.35], [&"tria_fritta", 9, 1.3]], "olio", &"coccio"],
 	["fav.*pane", "d8c46c", [[&"pane", 1, 1.0], [&"cicoria", 6, 0.62]], "olio", &"coccio"],
 	["fav", "d8c46c", [[&"cicoria", 8, 0.62]], "olio", &"coccio"],
-	["sagn", "a8341a", [[&"sagne", 13, 0.92]], "formaggio", &"piatto"],
+	["sagn", "a8341a", [[&"sagna_lunga", 13, 1.0]], "formaggio", &"piatto"],
 	["gnocch", "a8341a", [[&"gnocchi", 20, 0.95]], "formaggio", &"piatto"],
 	# con le cime di rapa sono verdi e senza pomodoro: olio, niente formaggio
 	["orecchiett.*rapa", "", [[&"orecchietta", 24, 0.95], [&"cicoria", 24, 0.46]], "olio", &"piatto"],
@@ -248,6 +248,14 @@ static func _metti(padre: Node3D, riga: Array, nome: StringName, quanti: int, gr
 			&"tria_fritta":
 				# i riccioli croccanti stanno in cima, raccolti nel mezzo
 				dove = Vector3(cos(a) * 0.05 * k, su(riga, 0.05 * k) + 0.013 + 0.003 * (i % 2), sin(a) * 0.05 * k)
+			&"sagna_lunga":
+				# nastri girati, di giro largo e stretto, uno sull'altro come a nido
+				var ang := i * 2.39996
+				var giro: float = [1.2, 0.95, 0.68, 1.08, 0.82][i % 5]
+				var centro := Vector3(cos(i * 1.7), 0, sin(i * 1.7)) * 0.016
+				dove = centro + Vector3(sin(ang), 0, cos(ang)) * 0.052 * giro
+				dove.y = su(riga, 0.05 * giro) - 0.009 + 0.0034 * (i % 4)
+				base = Basis(Vector3.UP, ang + 0.6 * Cibo.caso(i, 25)).scaled_local(Vector3(giro, 1.0, giro))
 			&"frisa":
 				dove = Vector3(0, 0.022, 0)
 				base = Basis.IDENTITY
@@ -337,6 +345,8 @@ static func _metti(padre: Node3D, riga: Array, nome: StringName, quanti: int, gr
 		mm.set_instance_transform(i, Transform3D(base.scaled_local(Cibo.misura(i, 0.8) * grandezza), dove))
 		if nome == &"pomodoro" and riga[0] == "agnello":
 			mm.set_instance_color(i, Color(0.72, 0.6, 0.55))  # appassiti in forno
+		elif nome == &"sagna_lunga" and i % 3 != 1:  # velate di sugo
+			mm.set_instance_color(i, Color(1.0, 0.72, 0.55) if i % 3 == 0 else Color(0.96, 0.84, 0.68))
 		elif nome == &"carciofo":
 			# metà col taglio in su: si vedono le foglie una dentro l'altra
 			var rovescio := PI if i % 3 == 0 else 0.0

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## chiave: che cosa cercare (espressione regolare, sempre da inizio parola)
 const PAROLE := {
-	&"fave": "fav[ae]\\b", &"ceci": "cec[ei]\\b", &"cicoria": "(cicori|bietol|rape\\b|verdur)",
+	&"fave": "fav[ae]\\b", &"ceci": "cec[ei]\\b", &"cicoria": "(cicori|bietol|rape\\b|cime di rapa|verdur)",
 	&"pomodoro": "pomodor", &"cipolla": "cipoll", &"aglio": "(aglio\\b|spicchi d'aglio)", &"peperone": "peperon[ei]\\b",
 	&"carne": "(agnello|coniglio|carne\\b|pollo\\b)", &"patata": "patat", &"carciofo": "carciof", &"melanzana": "melanzan",
 	&"zucchina": "zucchin", &"sedano": "sedano", &"alloro": "alloro", &"basilico": "basilico", &"frisa": "fris(a|e|ell)",
@@ -127,7 +127,7 @@ static func ruvido(nome: StringName) -> float:
 		return 0.3
 	if nome in PESCI or nome in [&"pomodoro", &"peperone", &"melanzana", &"alloro", &"carciofo_cotto", &"cipolla_cotta"]:
 		return 0.32
-	return 0.72 if nome in [&"tria", &"sagne", &"gnocchi", &"orecchietta", &"frisa", &"pane", &"lievito"] else 0.5
+	return 0.72 if nome in [&"tria", &"sagne", &"sagna_lunga", &"gnocchi", &"orecchietta", &"frisa", &"pane", &"lievito"] else 0.5
 
 
 ## Un mucchio di `quanti` pezzi dello stesso cibo in un disegno solo; i posti li mette chi chiama
@@ -266,7 +266,7 @@ static func foglia(lungo: float, largo: float, verde: Color, costa: Color, denti
 ## La sagna 'ncannulata: un nastro di semola spesso tre millimetri che si attorciglia su se stesso (`giri`: 0 =
 ## ancora disteso, 3 = fatto, due spire larghe). `seme`: tagliata a mano, coi bordi che vanno e vengono e la
 ## sua sfumatura di semola
-static func sagna(giri: float, seme: int = 0) -> ArrayMesh:
+static func sagna(giri: float, seme: int = 0, lunga: float = 0.11, raggio: float = 0.0, stretta: float = 1.0) -> ArrayMesh:
 	var pasta := Color("e6c77f").darkened(0.09 * absf(caso(seme, 27)))
 	var ricciolo := 0.0026 * minf(1.0, giri)
 	var spire := giri * 0.65  # due giri larghi: con tre fitti, dall'alto, tornava una molla
@@ -274,11 +274,17 @@ static func sagna(giri: float, seme: int = 0) -> ArrayMesh:
 	var grana := _rumore(23 + seme, 190.0)
 	var asse := func(t: float) -> Vector3:
 		var a := (t + 0.025 * sin(t * 8.0 + seme)) * spire * TAU
-		return Vector3((t - 0.5) * 0.11 * (1.0 - giri * 0.04), 0.0024 + 0.0085 * minf(1.0, giri) + cos(a) * ricciolo, -sin(a) * ricciolo)
+		var x := (t - 0.5) * lunga * (1.0 - giri * 0.04)
+		var dove := Vector3(x, 0.0024 + 0.0085 * minf(1.0, giri) + cos(a) * ricciolo, -sin(a) * ricciolo)
+		if raggio > 0.0:  # nel piatto il nastro gira in tondo
+			var giro := x / raggio
+			dove = Vector3((raggio + dove.z) * sin(giro), dove.y, (raggio + dove.z) * cos(giro) - raggio)
+		return dove
 	var traverso := func(t: float) -> Vector3:
 		var a := (t + 0.025 * sin(t * 8.0 + seme)) * spire * TAU
-		var largo := lerpf(0.0128, 0.0116, fino) * (1.0 + 0.07 * sin(t * 11.0 + seme * 2.1) + 0.04 * sin(t * 23.0 + seme))
-		return Vector3(0, sin(a), cos(a)) * largo
+		var largo := stretta * lerpf(0.0128, 0.0116, fino) * (1.0 + 0.07 * sin(t * 11.0 + seme * 2.1) + 0.04 * sin(t * 23.0 + seme))
+		var giro := (t - 0.5) * lunga * (1.0 - giri * 0.04) / raggio if raggio > 0.0 else 0.0
+		return Vector3(cos(a) * sin(giro), sin(a), cos(a) * cos(giro)) * largo
 	var passi := 40 + int(giri * 6.0)  # più si attorciglia più anelli servono, sennò si vedono le facce
 	var lati := [-1.0, -0.62, 0.0, 0.62, 1.0]
 	var n := lati.size()
@@ -495,6 +501,8 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			return nastro(14, asse, traverso, c.lightened(0.28), c.darkened(0.14), 0.3)
 		&"sagne":
 			return sagna(2.5)
+		&"sagna_lunga":  # nel piatto: intere, attorcigliate e girate nel sugo
+			return sagna(5.0, 3, 0.19, 0.048, 0.6)
 		&"gnocchi":
 			return gnocco(1.0)
 		&"orecchietta":

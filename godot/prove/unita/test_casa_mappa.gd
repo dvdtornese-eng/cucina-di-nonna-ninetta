@@ -366,3 +366,17 @@ func test_nella_carta_i_tasti_non_si_coprono_coi_luoghi_veri() -> void:
 			for altro: Rect2 in presi:
 				assert_false(r.intersects(altro), "%s libero a %d (%s su %s, carta %s)" % [b.text, largo, r, altro, carta.size])
 			presi.append(r)
+
+
+func test_l_invito_alla_voce_si_ritira_da_solo() -> void:
+	var invito := InvitoVoce.new()
+	add_child_autofree(invito)
+	invito.altrove()
+	assert_false(invito.is_queued_for_deletion(), "appena comparso resta, anche se il primo tocco cambia pagina")
+	for i in 100:
+		invito._process(0.1)
+	assert_false(invito.is_queued_for_deletion(), "dieci secondi per rispondere ci sono")
+	for i in 60:
+		invito._process(0.1)
+	assert_true(invito.is_queued_for_deletion(), "senza risposta se ne va")
+	assert_false(invito.is_in_group(&"invito_voce"), "il fumetto non lo aspetta più")

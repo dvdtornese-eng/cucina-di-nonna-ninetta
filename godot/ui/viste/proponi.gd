@@ -21,6 +21,7 @@ func mostra(_argomento: String) -> void:
 	_rete = VBoxContainer.new()
 	add_child(_rete)
 	add_child(Pezzi.testo("Dimmi cosa hai in casa o che voglia hai: ti propongo solo ricette del ricettario.", &"Muto"))
+	_fai_idee()  # per prime: si toccano senza scrivere, e a telefono girato sotto il campo non si vedevano
 	_campo = Pezzi.campo("Es. ho dei ceci, un dolce")
 	_campo.accessibility_name = "Cosa vorresti cucinare"
 	_campo.max_length = 300
@@ -30,7 +31,6 @@ func mostra(_argomento: String) -> void:
 	_tasto = Pezzi.bottone("Proponi", proponi, &"Pieno")
 	_tasto.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_child(_tasto)
-	_fai_idee()
 	_risultati = VBoxContainer.new()
 	_risultati.add_theme_constant_override(&"separation", 10)
 	add_child(_risultati)
@@ -41,7 +41,7 @@ func mostra(_argomento: String) -> void:
 
 func _fai_idee() -> void:
 	_idee = VBoxContainer.new()
-	_idee.add_child(Pezzi.testo("Oppure tocca un'idea:", &"Muto"))
+	_idee.add_child(Pezzi.testo("Tocca un'idea:", &"Muto"))
 	var riga := Pezzi.riga()
 	for idea in IDEE:
 		# un'idea che non troverebbe niente («per una festa» senza ricette di festa) non si propone
@@ -98,6 +98,18 @@ func proponi() -> void:
 	_ultima = {"q": q, "frase": frase, "slug": d.ricette}
 	_disegna()
 	ViaRicette.nonna_dice(frase, {"stato": &"Interazione", "perche": "proponi"})
+	_porta_le_proposte_in_vista()
+
+
+## Appena arrivate, le proposte salgono in cima al foglio: a telefono girato restavano tutte sotto la piega
+func _porta_le_proposte_in_vista() -> void:
+	for i in 3:  # il tempo che le schede prendano le loro misure
+		await get_tree().process_frame
+	var n := get_parent()
+	while n and not n is ScrollContainer:
+		n = n.get_parent()
+	if n and _risultati.get_child_count() > 0:
+		(n as ScrollContainer).scroll_vertical += int(_risultati.global_position.y - (n as ScrollContainer).global_position.y)
 
 
 func _disegna() -> void:
