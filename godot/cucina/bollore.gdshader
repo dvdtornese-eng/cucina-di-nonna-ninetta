@@ -55,7 +55,7 @@ void vertex() {
 	// le bolle grosse gonfiano davvero il pelo dell'acqua
 	float dentro = 1.0 - smoothstep(0.7, 0.9, length(q) / raggio);
 	vec2 lento = q * 34.0 + vec2(TIME * mosso * 1.3, -TIME * mosso * 1.1);
-	VERTEX.y += (bolle(q, 0.046, TIME * mosso * 1.3).x * 0.007 + (rumore(lento) - 0.5) * 0.004) * dentro;
+	VERTEX.y += (bolle(q, 0.03, TIME * mosso * 1.3).x * 0.005 + (rumore(lento) - 0.5) * 0.004) * dentro;
 }
 
 void fragment() {
@@ -69,8 +69,8 @@ void fragment() {
 	float vena = 1.0 - abs(rumore((q + corrente * 0.05) * 40.0 + vec2(-t * 0.9, t * 0.6)) * 2.0 - 1.0);
 	c += vec3(0.11, 0.14, 0.15) * smoothstep(0.84, 1.0, vena);
 
-	vec4 grande = bolle(w, 0.046, t * 1.3);
-	vec4 piccola = bolle(w + vec2(0.0113), 0.018, t * 2.2);
+	vec4 grande = bolle(w, 0.03, t * 1.3);
+	vec4 piccola = bolle(w + vec2(0.0071), 0.012, t * 2.2);
 	float al_centro = 1.0 - smoothstep(0.7, 0.9, r);
 	float presso_orlo = mix(0.4, 1.0, smoothstep(0.35, 0.85, r));
 	float h1 = grande.x * al_centro;
@@ -81,10 +81,10 @@ void fragment() {
 	if (cupola > 0.0) {
 		// la bolla: un velo chiaro, l'orlo netto e il puntino di luce in alto a sinistra
 		// il bordo sfuma nell'acqua: netto pareva una goccia posata sopra
-		float dentro = 1.0 - smoothstep(0.82, 1.0, l);
-		c = mix(c, vec3(0.44, 0.63, 0.67), (0.18 + 0.36 * cupola) * dentro);
-		c = mix(c, vec3(0.8, 0.89, 0.9), smoothstep(0.55, 0.85, l) * dentro * (h1 >= h2 ? 0.55 : 0.4));
-		c = mix(c, vec3(1.0), (1.0 - smoothstep(0.08, 0.3, length(d - vec2(-0.3, -0.36)))) * 0.85);
+		float dentro = 1.0 - smoothstep(0.55, 1.0, l);
+		c = mix(c, vec3(0.44, 0.63, 0.67), (0.14 + 0.3 * cupola) * dentro);
+		c = mix(c, vec3(0.8, 0.89, 0.9), smoothstep(0.45, 0.75, l) * dentro * (h1 >= h2 ? 0.45 : 0.32));
+		c = mix(c, vec3(1.0), (1.0 - smoothstep(0.06, 0.34, length(d - vec2(-0.3, -0.36)))) * 0.4);
 	}
 	float bianco = max(grande.w * al_centro, piccola.w * presso_orlo * 0.6) * 0.75;
 	// due grane storte fra loro: una sola mostrava i suoi quadretti

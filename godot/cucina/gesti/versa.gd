@@ -55,7 +55,7 @@ func prepara() -> void:
 	alto = 0.19
 	piano = 0.05
 	elevazione = 46.0
-	centro = Vector3(0, 0.09, 0)
+	centro = Vector3(0.0 if modo == &"sprinkle" else 0.02, 0.09, 0)  # la mano della brocca arriva da destra
 	istruzione = "Tieni il dito giù e gira" if modo == &"sprinkle" else "Tieni premuto per versare"
 	var colore := Color("d6a520")
 	_acqua = modo == &"water" or ha_parola(["acqua"])
@@ -525,7 +525,8 @@ func _process(delta: float) -> void:
 	_china = move_toward(_china, 1.0 if premuto else 0.0, delta * 3.5)
 	var spruzzo := modo != &"sprinkle"
 	# il beccuccio (a sinistra della brocca) sta sopra il punto scelto
-	var meta := _dove + Vector3(0.075 if spruzzo else 0.035, (0.19 + float(misure[4])) if spruzzo else 0.16, 0)
+	# in attesa sta più sopra la pentola, sennò sul telefono il manico e la mano uscivano dallo schermo
+	var meta := _dove + Vector3(lerpf(0.04, 0.075, _china) if spruzzo else 0.035, (0.19 + float(misure[4])) if spruzzo else 0.16, 0)
 	_brocca.position = _brocca.position.lerp(meta, 1.0 - exp(-delta * 10.0))
 	_brocca.rotation.z = _china * deg_to_rad(68.0 if spruzzo else 62.0)
 	if not spruzzo and premuto and not calmo:

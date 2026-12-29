@@ -6,7 +6,7 @@ const R := 0.15
 const COLORI := [Color(1.12, 1.14, 1.22), Color(1.02, 0.98, 0.9), Color(0.82, 0.68, 0.5)]
 ## la tria parte color pasta e finisce color oro (la sua maglia è già dorata)
 const COLORI_TRIA := [Color(1.1, 1.36, 2.3), Color(1.13, 1.26, 1.85), Color(0.93, 0.76, 0.6)]
-const RIPOSO_SCHIUMA := Vector3(0.115, 0.074, 0.145)  ## appoggiata all'orlo, davanti a destra: ciò che cuoce resta in vista
+const RIPOSO_SCHIUMA := Vector3(0.1, 0.106, 0.128)  ## appoggiata all'orlo, davanti a destra: ciò che cuoce resta in vista
 const GIRO_SCHIUMA := 68.0  ## il manico esce di lato, verso la mano destra (gradi)
 const GIRO_CORICATO := 100.0  ## telefono coricato: il manico gira appena indietro, così il pugno resta nello schermo
 const ALTO_CORICATO := 0.22  ## e la camera si scosta: stretta in altezza stava addosso, restava sospesa la sola manica
@@ -93,14 +93,7 @@ func prepara() -> void:
 	_salto.resize(PEZZI)
 	add_child(_schiumarola)
 	var acciaio := Forme.acciaio()
-	var cerchio := TorusMesh.new()
-	cerchio.inner_radius = 0.036
-	cerchio.outer_radius = 0.043
-	cerchio.rings = 28
-	cerchio.ring_segments = 6
-	Forme.pezzo(_schiumarola, cerchio, acciaio)
-	for i in [-1, 0, 1]:
-		Forme.pezzo(_schiumarola, Forme.lastra(0.07, 0.004, 0.003, 0.0015, 0.0006), acciaio, Vector3(0, 0, i * 0.018))
+	_paletta_forata(acciaio)
 	# il manico lungo di una schiumarola vera: la mano resta fuori dal tegame, sopra ciò che cuoce passa solo il ferro
 	var manico := Forme.pezzo(_schiumarola, Forme.lastra(0.012, 0.21, 0.006, 0.005, 0.0015), acciaio, Vector3(0, 0.054, 0.135))
 	manico.rotation.x = deg_to_rad(-27.0)
@@ -117,6 +110,27 @@ func prepara() -> void:
 	_fumo.emission_sphere_radius = R * 0.55
 	_fumo.position = Vector3(0, 0.09, -0.03)
 	_mani_al_lavoro(1.0)
+
+
+## La schiumarola: il disco cavo di ferro con i suoi buchi
+func _paletta_forata(acciaio: StandardMaterial3D) -> void:
+	var ferro := acciaio.duplicate() as StandardMaterial3D
+	ferro.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var profilo := [Vector2(0.001, -0.009), Vector2(0.022, -0.0075), Vector2(0.036, -0.002), Vector2(0.043, 0.003), Vector2(0.046, 0.0035)]
+	Forme.pezzo(_schiumarola, Forme.tornio(profilo, 32), ferro)
+	var buco := CylinderMesh.new()
+	buco.top_radius = 0.0038
+	buco.bottom_radius = 0.0038
+	buco.height = 0.0012
+	buco.radial_segments = 8
+	var buchi := SurfaceTool.new()
+	for giro: Array in [[1, 0.0, -0.0082], [6, 0.0145, -0.0072], [11, 0.028, -0.004]]:
+		for k in int(giro[0]):
+			var a := TAU * k / int(giro[0])
+			var fuori := Vector3(cos(a), 0, sin(a))
+			var pendenza := Basis(fuori.cross(Vector3.UP), float(giro[1]) * 9.0)
+			buchi.append_from(buco, 0, Transform3D(pendenza, fuori * float(giro[1]) + Vector3(0, float(giro[2]) + 0.0012, 0)))
+	Forme.pezzo(_schiumarola, buchi.commit(), Forme.materiale(Color("26211d"), 0.8))
 
 
 ## La mano dalla parte del dito cala i pezzi uno alla volta; quando son tutti dentro la destra prende la schiumarola
