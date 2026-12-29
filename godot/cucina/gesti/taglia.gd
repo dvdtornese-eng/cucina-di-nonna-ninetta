@@ -51,7 +51,7 @@ func prepara() -> void:
 	_fondo = Cose.fondo(quale)
 	var intero := _forma in [Cose.TONDA, Cose.LUNGA]
 	_grattugia = intero and Cibo.dice(testo_passo(), "grattug")
-	_tocchetti = intero and Cibo.dice(testo_passo(), "(tocchett|a dadi|dadi\\b|cubett)")
+	_tocchetti = intero and Cibo.dice(testo_passo(), "(tocchett|a pezzett|a dadi|dadi\\b|cubett)")
 	if _grattugia:
 		istruzione = "Grattugia: avanti e indietro"
 	if _forma == Cose.MUCCHIO:
@@ -60,7 +60,7 @@ func prepara() -> void:
 		if _lunetta:
 			istruzione = "Trita con la lunetta: avanti e indietro"
 	elif _forma == Cose.RICCI:
-		istruzione = "Apri i ricci: coltello avanti e indietro"
+		istruzione = "Apri %s: coltello avanti e indietro" % ("le cozze" if quale == &"cozze" else "i ricci")
 	# la vista sta su quello che succede: la cosa intera e le fette che si coricano alla sua destra (fino a x = 0,19)
 	var da := -_lungo / 2.0 - 0.02
 	centro = Vector3((da + 0.2) / 2.0, 0.035, 0.0)
@@ -73,7 +73,7 @@ func prepara() -> void:
 	var passo_x := _lungo / FETTE
 	if _forma == Cose.RICCI:  # tre ricci: si aprono uno alla volta, da destra
 		for k in 3:
-			_fette.append(Forme.pezzo(self, Cose.riccio(false), mat, Vector3((k - 1) * 0.078, 0, 0.012 if k == 1 else -0.012)))
+			_fette.append(Forme.pezzo(self, Cose.da_aprire(quale, false), mat, Vector3((k - 1) * 0.078, 0, 0.012 if k == 1 else -0.012)))
 	else:
 		for i in FETTE:
 			_fette.append(Forme.pezzo(self, Cose.fetta(quale, i), mat, Vector3(-_lungo / 2.0 + passo_x * (i + 0.5), 0, 0)))
@@ -276,7 +276,7 @@ func taglia() -> void:
 	if _forma == Cose.RICCI:
 		if _tagliate % 6 == 5:  # sei colpi a riccio: al sesto giro si apre
 			var k := 2 - int(_tagliate / 6.0)
-			_fette[k].mesh = Cose.riccio(true)
+			_fette[k].mesh = Cose.da_aprire(quale, true)
 			_unisci()
 			pezzo_fatto(_fette[k].position + Vector3(0, _alto, 0))
 	else:

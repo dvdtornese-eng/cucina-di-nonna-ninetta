@@ -47,10 +47,13 @@ const SENZA := [
 var _mani: CucinaMani
 
 
-func _comincia(azione: String, testo: String, titolo: String = "") -> GestoMani:
+func _comincia(azione: String, testo: String, titolo: String = "", luogo: String = "", ingredienti: String = "") -> GestoMani:
 	_mani = (load("res://cucina/cucina.tscn") as PackedScene).instantiate()
 	add_child_autofree(_mani)
-	_mani.prova_gesto(azione, testo, titolo)
+	if ingredienti == "":
+		_mani.prova_gesto(azione, testo, titolo, luogo)
+	else:
+		_mani.comincia({"azione": azione, "testo": testo, "luogo": luogo, "ricetta": titolo, "ingredienti": ingredienti}, Callable())
 	return _mani.gesto
 
 
@@ -311,7 +314,7 @@ func test_il_taglio_che_il_passo_dice() -> void:
 ## L'insalata russa si mescola coi suoi dadini, asciutta finché non arriva la maionese; la composta ha le cotogne
 func test_i_piatti_finiti_hanno_il_loro_cibo() -> void:
 	var g := _comincia("stir", "Mescola ogni cosa insieme.", "insalata russa")
-	assert_not_null(g.get("_dadini"))
+	assert_not_null(g.get("_miscuglio"))
 	assert_false((g.get_node("Sugo") as Node3D).visible, "senza maionese è asciutta")
 	_gioca(g)
 	assert_eq(g.fatto, 1.0)
@@ -322,7 +325,37 @@ func test_i_piatti_finiti_hanno_il_loro_cibo() -> void:
 	assert_eq(CucinaMani.quale({"azione": "pour", "luogo": "focolare", "testo": "Mettile nella ciotola da portare in tavola e versa lo sciroppo."}, ["composta di cotogne", ""]), ["versa", &"knead"])
 	var riga := Portata.riga_di("composta di cotogne", "Servile fredde.", "")
 	assert_eq(riga[2][0][0], &"spicchio_cotogna")
+	var piatto: Node3D = add_child_autofree(Node3D.new())
+	assert_eq((Portata.porzione(piatto, riga).materiale as StandardMaterial3D).transparency, BaseMaterial3D.TRANSPARENCY_ALPHA, "sciroppo trasparente")
 	assert_gt(Cibo.maglia(&"spicchio_cotogna").get_surface_count(), 0)
+
+
+## Il secondo campione: le cozze si aprono, in pentola c'è il grosso, i solidi cadono senza filo, la teglia è bassa
+func test_il_secondo_campione() -> void:
+	var g := _comincia("cut", "Aprile col coltello sopra una ciotola.", "tiella riso, patate e cozze")
+	assert_eq(g.get("quale"), &"cozze")
+	_gioca(g)
+	assert_eq(g.fatto, 1.0, "cozze aperte")
+	_mani.lascia()
+	g = _comincia("pour", "Metti le seppie, poi le cozze e i gamberi.", "zuppa gallipolina", "focolare")
+	assert_true(g.get("_solidi"))
+	assert_null(g.get("_filo"))
+	_gioca(g)
+	assert_eq(g.fatto, 1.0, "tutto in pentola")
+	_mani.lascia()
+	g = _comincia("pour", "Scolali e mettili nella pignata con acqua nuova e cipolla.", "ciceri e tria", "focolare", "ceci secchi, cipolla")
+	assert_true((g.get_children().any(func(n: Node) -> bool: return n.name == &"ceci")), "i ceci ci sono")
+	_mani.lascia()
+	g = _comincia("pour", "Ungi la teglia e sistema le patate.", "agnello al forno", "tavola")
+	assert_true(g.get("_teglia"))
+	_mani.lascia()
+	g = _comincia("pour", "Metti la farina sulla spianatoia.", "purceddhruzzi", "tavola")
+	assert_eq(g.get("verso_che"), &"spianatoia")
+	_mani.lascia()
+	g = _comincia("stir", "Mescola pecorino, pangrattato, aglio e prezzemolo.", "agnello al forno")
+	assert_false((g.get_node("Sugo") as Node3D).visible, "asciutto, senza sugo")
+	_mani.lascia()
+	assert_eq(CucinaMani.quale({"azione": "stir", "luogo": "focolare", "testo": "Lessa le lenticchie e tieni la loro acqua. Trita la cipolla e soffriggila."}, ["zuppa di lenticchie", ""])[0], "mescola")
 
 
 ## Col telefono coricato il pugno sul manico cadeva fuori dallo schermo (restava la manica sospesa)

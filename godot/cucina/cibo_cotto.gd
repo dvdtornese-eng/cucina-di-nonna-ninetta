@@ -589,6 +589,20 @@ static func acciuga() -> ArrayMesh:
 	return Cibo._solido(11, 12, punto, tinta)
 
 
+## La cozza ancora chiusa: due gusci neri a goccia, con un filo chiaro sul bordo dove si aprono
+static func cozza_chiusa() -> ArrayMesh:
+	var punto := func(i: int, a: float) -> Vector3:
+		var t := i / 16.0
+		var r := 0.0128 * pow(maxf(0.0, sin(PI * pow(clampf(t * 0.98 + 0.01, 0.0, 1.0), 1.35))), 0.7) + 0.0004
+		return Vector3((t - 0.5) * 0.059, sin(a) * r * 0.66, cos(a) * r)
+	var tinta := func(p: Vector3) -> Color:
+		if absf(p.y) < 0.0011:
+			return Color("8a7a5a")
+		var righe := fposmod((p.x + absf(p.z) * 0.6) * 260.0, 1.0)
+		return Color("141826").lerp(Color("2c3552"), righe * 0.7)
+	return Cibo._solido(17, 20, punto, tinta)
+
+
 ## Un dadino di un centimetro, bianco: il colore lo dà chi lo mette nel mucchio
 static func dado() -> ArrayMesh:
 	var b := BoxMesh.new()

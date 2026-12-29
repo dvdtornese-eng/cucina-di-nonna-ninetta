@@ -106,6 +106,9 @@ static func scegli(testo: String) -> StringName:
 static func di_che_cosa(testo: String, nome: String, ingredienti: String) -> StringName:
 	var t := testo.to_lower()
 	var n := nome.to_lower()
+	# «aprile col coltello»: le cozze della tiella, che il passo non nomina
+	if Cibo.dice(t, "apri(le|tele)? [^.]*coltello") and Cibo.dice(n, "cozz"):
+		return &"cozze"
 	var cosa := scegli(t)
 	for altro: String in [n, ingredienti.to_lower()]:
 		if cosa == &"ortaggio":

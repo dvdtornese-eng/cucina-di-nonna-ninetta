@@ -8,9 +8,10 @@ const GIRATO := 1.134  ## 65°: il manico esce di lato, verso la mano destra
 ## parole → colore fresco, colore addensato (vale la prima riga che combacia)
 const COLORI := [
 	["pastella", "e9cf8c", "dcb768"],
+	["lenticch", "8a5a22", "6a4014"],
 	["maionese", "f7e49a", "eed170"],
 	["(passata|pomodor|pelati|sugo)", "c4501f", "8e2a12"],
-	["(scalda latte|latte e panna)", "fbf7ea", "f6ecd2"],  # è ancora latte: la crema viene dopo
+	["(scalda latte|latte e panna|nel latte|latte tiepido)", "fbf7ea", "f6ecd2"],  # è ancora latte: la crema viene dopo
 	["(latte|crema si|besciamella|zucchero|tuorl|amido)", "f8e496", "eebc45"],
 	["(fav[ae]\\b|purè|purea|legum)", "d8bd6a", "b9953c"],
 	["(cec[ei]\\b|cicerchi)", "b7873d", "8f6426"],
@@ -23,6 +24,9 @@ const COLORI := [
 ## quanti pezzi di ogni cibo stanno nel tegame
 ## i dadini dell'insalata russa: barbabietole, carote, fagiolini, patate, chiare, cetriolini
 const DADINI := [Color("96204e"), Color("ee7a14"), Color("5f8f22"), Color("ecc85e"), Color("fbf8ee"), Color("6a7a22"), Color("ecc85e")]
+## pangrattato, formaggio, prezzemolo e aglio mescolati asciutti; le lenticchie
+const BRICIOLE := [Color("c89650"), Color("eed9a0"), Color("b88440"), Color("5c7a2c"), Color("eed9a0"), Color("f6efd8")]
+const LENTICCHIE := [Color("8a6a32"), Color("6e4e22"), Color("9c7c40"), Color("7a5a2a")]
 const MAIONESE := Color("f7e7a0")
 const ROSOLATA := Color(0.88, 0.6, 0.38)  ## per cui si moltiplica la carne cruda quando è ben rosolata
 const NEL_TEGAME := {&"ceci": 72, &"fave": 18, &"cipolla": 18, &"aglio": 4, &"peperone": 11, &"carciofo": 9, &"carne": 6,
@@ -43,7 +47,9 @@ var _mucchi: Array[MultiMeshInstance3D] = []
 var _posa: Array = []  ## per ogni mucchio: [raggio, angolo] di ogni pezzo
 var _si_disfa := false  ## «riduci in crema»: i pezzi si sciolgono girando
 var _rosola: MultiMesh  ## la carne che prende colore mescolando, o null
-var _dadini: MultiMeshInstance3D  ## il miscuglio dell'insalata russa, o null
+var _miscuglio: MultiMeshInstance3D  ## dadini, briciole o lenticchie, o null
+var _tinte_miscuglio: Array = []
+var _copre := false
 var _con_mano := false  ## «sbatti con la mano»: niente mestolo, le dita dentro la pastella
 var _senza_manici := false
 
@@ -187,8 +193,14 @@ func _metti_pezzi() -> void:
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = 5
 	if Cibo.dice(ricetta_nome, "insalata russa"):
-		_metti_dadini(sorte)
+		var condito := Cibo.dice(testo_passo(), "(maionese|colla|composto)")
+		_metti_miscuglio(sorte, DADINI, 170, 1.0, condito, not condito)
 		quali = []
+	elif Cibo.dice(testo_passo(), "pangrattato") and not Cibo.dice(testo_passo(), "(olio|latte|uov|sugo|brodo|vino|acqua|burro)"):
+		_metti_miscuglio(sorte, BRICIOLE, 420, 0.4, false, true)
+		quali = []
+	elif Cibo.dice(testo_passo(), "lenticch"):
+		_metti_miscuglio(sorte, LENTICCHIE, 190, 0.55, false, false)
 	for nome in quali:
 		var quanti := int(NEL_TEGAME[nome] / (1.0 if quali.size() == 1 else 1.5))
 		# la carne entra cruda solo se il passo la mette a rosolare: allora si colora mescolando
@@ -206,25 +218,26 @@ func _metti_pezzi() -> void:
 	_galleggia()
 
 
-## Il miscuglio a dadini: asciutto finché non c'è la maionese (o la colla di pesce), poi sempre più coperto
-func _metti_dadini(sorte: RandomNumberGenerator) -> void:
-	var condito := Cibo.dice(testo_passo(), "(maionese|colla|composto)")
-	(get_node("Sugo") as Node3D).visible = condito
-	_dadini = Cibo.mucchio(self, &"dado", 170)
+## Un miscuglio fitto di pezzettini di più colori. `asciutto`: senza sugo; `copre`: girando si vela di maionese
+func _metti_miscuglio(sorte: RandomNumberGenerator, tinte: Array, quanti: int, grandezza: float, copre: bool, asciutto: bool) -> void:
+	(get_node("Sugo") as Node3D).visible = not asciutto
+	_copre = copre
+	_tinte_miscuglio = tinte
+	_miscuglio = Cibo.mucchio(self, &"dado", quanti)
 	var posa: Array = []
-	for k in _dadini.multimesh.instance_count:
+	for k in quanti:
 		var r := R * 0.86 * sqrt(sorte.randf() * 0.96 + 0.02)
 		var monte := sorte.randf() * (1.0 - r / R * 0.6)
-		posa.append([r, k * 2.39996 + sorte.randf_range(-0.9, 0.9), (0.004 if condito else -0.035) + monte * 0.022])
-	_mucchi.append(_dadini)
+		posa.append([r, k * 2.39996 + sorte.randf_range(-0.9, 0.9), (-0.035 if asciutto else 0.004) + monte * 0.022 * grandezza, grandezza])
+	_mucchi.append(_miscuglio)
 	_posa.append(posa)
-	_colora_dadini()
+	_colora_miscuglio()
 
 
-func _colora_dadini() -> void:
-	var coperti := 0.5 * fatto if (get_node("Sugo") as Node3D).visible else 0.0
-	for k in _dadini.multimesh.instance_count:
-		_dadini.multimesh.set_instance_color(k, (DADINI[k % DADINI.size()] as Color).lerp(MAIONESE, coperti))
+func _colora_miscuglio() -> void:
+	var coperti := 0.5 * fatto if _copre else 0.0
+	for k in _miscuglio.multimesh.instance_count:
+		_miscuglio.multimesh.set_instance_color(k, (_tinte_miscuglio[k % _tinte_miscuglio.size()] as Color).lerp(MAIONESE, coperti))
 
 
 ## I pezzi girano col sugo, si scansano dal mestolo e, se deve venire una crema, si disfano
@@ -245,9 +258,10 @@ func _galleggia() -> void:
 			p = p.limit_length(R * 0.9)
 			var base := Basis(Vector3.UP, -a + k * 1.7) * Basis(Vector3.RIGHT, sin(k * 5.3 + _gira * 0.7) * 0.35)
 			var su: float = _posa[n][k][2] if _posa[n][k].size() > 2 else 0.0
-			mm.set_instance_transform(k, Transform3D(base.scaled(Vector3.ONE * grandezza), Vector3(p.x, y + su + 0.0025 * sin(k * 3.1 + _gira), p.y)))
-	if _dadini:
-		_colora_dadini()
+			var quanto: float = grandezza * (float(_posa[n][k][3]) if _posa[n][k].size() > 3 else 1.0)
+			mm.set_instance_transform(k, Transform3D(base.scaled(Vector3.ONE * quanto), Vector3(p.x, y + su + 0.0025 * sin(k * 3.1 + _gira), p.y)))
+	if _miscuglio:
+		_colora_miscuglio()
 	if _rosola:
 		for k in _rosola.instance_count:
 			_rosola.set_instance_color(k, Cibo.tinta(k) * Color.WHITE.lerp(ROSOLATA, fatto))

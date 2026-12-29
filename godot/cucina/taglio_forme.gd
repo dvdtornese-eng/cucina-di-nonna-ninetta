@@ -71,6 +71,7 @@ const COSE := {
 	&"prezzemolo": [MUCCHIO, 0.18, 0.048, "2f6417", "4f8c25", "8cbf52"],
 	&"biscotti_secchi": [MUCCHIO, 0.2, 0.052, "b87a30", "dfae5a", "ecca84"],
 	&"ricci": [RICCI, 0.23, 0.045, "24121f", "ee8a1e", "59324f"],
+	&"cozze": [RICCI, 0.23, 0.045, "10131f", "f0a040", "333c5c"],
 }
 
 static var _fatte: Dictionary = {}  ## le fette già fatte, per cosa: rifarle costa un decimo di secondo
@@ -158,7 +159,7 @@ static func fetta(nome: StringName, i: int, trito: bool = false) -> ArrayMesh:
 			MUCCHIO:
 				fette[i] = _mucchietto(nome, i, trito)
 			RICCI:
-				fette[i] = riccio(i % 2 == 1)
+				fette[i] = da_aprire(nome, i % 2 == 1)
 			_:
 				fette[i] = _corpo(x, x + passo, nome)
 				if nome == &"pollo" and i == FETTE - 1:
@@ -988,6 +989,19 @@ static func _mucchietto(nome: StringName, i: int, trito: bool) -> ArrayMesh:
 
 
 # ------------------------------------------------------------------ ricci di mare
+
+
+## Ciò che si apre col coltello: il riccio, o la cozza nel suo mezzo guscio
+static func da_aprire(nome: StringName, aperto: bool) -> ArrayMesh:
+	if nome != &"cozze":
+		return riccio(aperto)
+	var chiave := "cozze%d" % int(aperto)
+	if not _pezzetti.has(chiave):
+		var st := SurfaceTool.new()
+		var grande := Basis(Vector3.UP, 1.2).scaled(Vector3.ONE * 1.9)
+		st.append_from(Cibo.maglia(&"cozza") if aperto else Cibo.maglia(&"cozza_chiusa"), 0, Transform3D(grande, Vector3(0, 0.008 if aperto else 0.016, 0)))
+		_pezzetti[chiave] = st.commit()
+	return _pezzetti[chiave]
 
 
 ## Un riccio chiuso, o aperto a metà con le lingue arancioni

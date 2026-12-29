@@ -15,7 +15,7 @@ const MISURE := {&"ciotola": [0.064, 0.112, 0.042, R * 0.6, 0.0], &"pentola": [0
 ## con uno di questi nel passo c'è qualcosa da versare davvero
 const LIQUIDI := "(acqua|olio|latte|vino|mosto|vincotto|salsa|passata|sugo|brodo|succo|liquor|sciroppo|caff|rosolio|alcol)"
 
-const DENTRO := [&"carne", &"uovo", &"arancia", &"pomodoro", &"cipolla", &"patata", &"carciofo", &"fave", &"ceci", &"grano", &"cicoria", &"peperone", &"aglio", &"sedano", &"alloro", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", &"cozza"]
+const DENTRO := [&"carne", &"uovo", &"arancia", &"pomodoro", &"cipolla", &"patata", &"carciofo", &"fave", &"ceci", &"grano", &"cicoria", &"peperone", &"aglio", &"sedano", &"alloro", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", &"cozza", &"orecchietta"]
 
 var verso_che: StringName = &"ciotola"
 var _colonna: MeshInstance3D  ## nei vasi e nelle bottiglie il liquido si vede di fianco
@@ -40,6 +40,10 @@ var _dove := Vector3.ZERO
 var _dentro: StringName = &""  ## che cosa c'è già nella terrina (fave a bagno, frisa, lievito…)
 var _ammollo: Array[MultiMeshInstance3D] = []
 var _farina: MeshInstance3D  ## il mucchio su cui si versa
+var _teglia := false  ## teglia o tiella: coccio basso e largo, non la pentola
+var _solidi := false  ## si mettono solo pezzi: cadono dalla ciotola, senza filo di liquido
+var _cade: Array = []  ## per ogni pezzo: [multimesh, indice, posto, quanto è sceso (-1 = non ancora), da dove]
+var _fondo_polvere := FONDO_POLVERE
 var _pronto: Array = []  ## il cibo che c'è già (riga di Condito)
 var _letto: Dictionary = {}  ## dove si posa il condimento: le forme di quel cibo
 
@@ -86,6 +90,13 @@ func prepara() -> void:
 	_pronto = Condito.per(passo, ricetta_nome, ingredienti)
 	if not _pronto.is_empty():
 		verso_che = _pronto[1]
+	# «sulla spianatoia»: la farina va sul tavolo, non in una terrina
+	if modo == &"sprinkle" and verso_che == &"ciotola" and ha_parola(["sulla spianatoia"]):
+		verso_che = &"spianatoia"
+		_fondo_polvere = 0.002
+	_teglia = verso_che == &"pentola" and Cibo.dice(testo_passo() + " " + ricetta_nome, "(teglia|tiella)")
+	_solidi = modo == &"pour" and verso_che == &"pentola" and _pronto.is_empty() \
+		and not Cibo.dice(testo_passo(), LIQUIDI + "|ungi|salamoia|sbatt") and not Cibo.quali(testo_passo(), DENTRO).is_empty()
 	var impasto := verso_che in [&"stampo", &"cassetta"] and not _acqua and not ha_parola(["olio", "vino", "latte", "sugo", "salsa", "liquore"])
 	if impasto:
 		colore = Color("e8bd6c")
@@ -105,9 +116,12 @@ func prepara() -> void:
 	if not _pronto.is_empty():
 		_letto = Condito.metti(self, _pronto, _fai_acqua.bind(Color(0.5, 0.74, 0.86), 0.62, true))
 	add_child(_brocca)
-	if modo == &"sprinkle":
+	if modo == &"sprinkle" or _solidi:
 		var ciotola := [Vector2(0.001, -0.02), Vector2(0.03, -0.018), Vector2(0.046, 0.012), Vector2(0.049, 0.018), Vector2(0.043, 0.017), Vector2(0.028, -0.008), Vector2(0.001, -0.01)]
 		Forme.pezzo(_brocca, Forme.tornio(ciotola, 28), Forme.coccio())
+	if _solidi:
+		_riempi()
+	elif modo == &"sprinkle":
 		# nella ciotolina un mucchietto granuloso, non un disco liscio
 		var mucchietto := Forme.materiale(Color.WHITE, 0.95)
 		mucchietto.albedo_texture = Forme.tessitura("polvere" + polvere.to_html(), polvere.darkened(0.2), polvere, Vector2.ONE, 0.3)
@@ -134,7 +148,7 @@ func prepara() -> void:
 			add_child(_cumulo)
 			var bianca := polvere.get_luminance() > 0.8
 			_cumulo.prepara(polvere.darkened(0.12) if bianca else polvere, 1.0 if ha_parola(["farin"]) else 0.35)
-			_cumulo.position.y = FONDO_POLVERE - 0.005
+			_cumulo.position.y = _fondo_polvere - 0.005
 			_da_posare = 0.000085 if ha_parola(["farin"]) else (0.000022 if bianca else 0.000009)
 			if ha_parola(["pizzico"]):
 				_da_posare = 0.000006
@@ -290,9 +304,13 @@ func _fai_recipiente() -> void:
 	orlo.rings = 48
 	orlo.ring_segments = 6
 	match verso_che:
+		&"spianatoia":
+			pass  # il piano è il tavolo
 		&"pentola":
-			Forme.pezzo(self, Forme.tornio(Mescola.tegame(R * 1.04), 48), Forme.coccio())
-			for lato: float in [-1.0, 1.0]:
+			var coccio := Forme.pezzo(self, Forme.tornio(Mescola.tegame(R * (1.2 if _teglia else 1.04)), 48), Forme.coccio())
+			if _teglia:
+				coccio.scale.y = 0.42
+			for lato: float in ([] if _teglia else [-1.0, 1.0]):
 				orlo.inner_radius = 0.02
 				orlo.outer_radius = 0.034
 				Forme.pezzo(self, orlo, Forme.coccio(), Vector3(lato * R * 1.2, 0.085, 0))
@@ -365,7 +383,7 @@ func _bottiglie(vetro: ShaderMaterial, vasetti: bool = false) -> void:
 func _mani_al_lavoro(delta: float) -> void:
 	var t := _brocca.transform
 	var china := _brocca.rotation.z
-	if modo == &"sprinkle":
+	if modo == &"sprinkle" or _solidi:
 		porta_mano(1, &"pizzico", &"pizzico", t * Vector3(0.046, 0.016, 0.004), ManiNonna.base_mano(1, 62.0, 14.0, -24.0 + rad_to_deg(china) * 0.3), delta, 24.0)
 		return
 	# il polso piega la metà di quanto piega la brocca, e il braccio arriva da chi versa
@@ -486,13 +504,18 @@ func _di_mare() -> StringName:
 func _gia_dentro() -> void:
 	var k := 0
 	var nomi := Cibo.quali(testo_passo(), DENTRO)
+	# «scolali», «metti tutto»: il grosso lo dice la ricetta (i ceci, le fave, il polpo)
+	if Cibo.dice(testo_passo(), "(^scola(li|le|teli|tele)?\\b|metti tutto)"):
+		var primo := Cibo.primo([ricetta_nome, ingredienti], DENTRO)
+		if primo != &"" and not primo in nomi:
+			nomi.push_front(primo)
 	if _di_carne() and not &"carne" in nomi:
 		nomi.push_front(&"carne")
 	var mare := _di_mare()
 	if mare != &"" and not nomi.any(func(n: StringName) -> bool: return n in Cibo.PESCI):
 		nomi.push_front(mare)
 	for nome: StringName in nomi.slice(0, 3):
-		var quanti: int = {&"carne": 5, &"uovo": 3, &"arancia": 2, &"fave": 24, &"ceci": 40, &"grano": 60, &"aglio": 3, &"alloro": 2, &"pesce": 4, &"triglia": 3, &"baccala": 5}.get(nome, 8)
+		var quanti: int = {&"carne": 5, &"uovo": 3, &"arancia": 2, &"fave": 30, &"ceci": 80, &"grano": 60, &"aglio": 3, &"alloro": 2, &"pesce": 4, &"triglia": 3, &"baccala": 5, &"polpo": 5, &"orecchietta": 26, &"sedano": 3}.get(nome, 8)
 		if verso_che == &"vaso":
 			quanti = mini(quanti, 5)
 		var n := Cibo.mucchio(self, nome, quanti)
@@ -505,7 +528,14 @@ func _gia_dentro() -> void:
 			var r: float = {&"vaso": 0.038, &"ciotola": 0.052}.get(verso_che, 0.08) * sqrt(fmod(k * 0.618, 1.0))
 			var a := k * 2.39996
 			var su := 0.018 + 0.007 * (k % 3) + (0.02 * (i % 4) if verso_che == &"vaso" else 0.0)
-			n.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, a * 1.7).scaled_local(Vector3.ONE * (0.7 if nome in [&"cicoria", &"arancia"] else 1.0)), Vector3(cos(a) * r, su, sin(a) * r)))
+			if nome in [&"ceci", &"fave", &"grano"] and verso_che != &"vaso":  # tanti e piccoli: a girasole, non in file
+				r = 0.084 * sqrt((i + 0.5) / quanti)
+				a = i * 2.39996
+			var posto := Transform3D(Basis(Vector3.UP, a * 1.7).scaled_local(Vector3.ONE * (0.7 if nome in [&"cicoria", &"arancia", &"sedano"] else 1.0)), Vector3(cos(a) * r, su, sin(a) * r))
+			if _solidi:  # ancora nella ciotola: fuori vista finché non cade
+				_cade.append([n.multimesh, i, posto, -1.0, Vector3.ZERO])
+				posto.origin.y = -5.0
+			n.multimesh.set_instance_transform(i, posto)
 
 
 func guida(t: float) -> Vector3:
@@ -521,9 +551,11 @@ func accenno(_t: float) -> Vector3:
 
 func _process(delta: float) -> void:
 	var misure: Array = MISURE[verso_che if modo != &"sprinkle" else &"ciotola"]
+	if _teglia:
+		misure = [0.1, 0.125, 0.012, R * 0.5, 0.0]
 	_dove = _dove.lerp(Vector3(dito.x, 0, dito.z).limit_length(misure[3]), 1.0 - exp(-delta * 9.0))
 	_china = move_toward(_china, 1.0 if premuto else 0.0, delta * 3.5)
-	var spruzzo := modo != &"sprinkle"
+	var spruzzo := modo != &"sprinkle" and not _solidi
 	# il beccuccio (a sinistra della brocca) sta sopra il punto scelto
 	# in attesa sta più sopra la pentola, sennò sul telefono il manico e la mano uscivano dallo schermo
 	var meta := _dove + Vector3(lerpf(0.04, 0.075, _china) if spruzzo else 0.035, (0.19 + float(misure[4])) if spruzzo else 0.16, 0)
@@ -569,14 +601,18 @@ func _process(delta: float) -> void:
 	continuo(&"versa", 0.8 if cola and spruzzo else 0.0)
 	continuo(&"spargi", 0.85 if cola and not spruzzo else 0.0)
 	if _polvere:
-		var sotto := FONDO_POLVERE if _letto.is_empty() else Condito.altezza(_letto, Vector2(bocca.x, bocca.z))
+		var sotto := _fondo_polvere if _letto.is_empty() else Condito.altezza(_letto, Vector2(bocca.x, bocca.z))
 		_polvere.scende(bocca, sotto, cola, delta)
+	if _solidi:
+		_cadi(delta, bocca, cola or fatto >= 1.0)
 	if not cola:
 		return
 	avanza(delta / 9.0)
 	vibra_piano()
 	if spruzzo:
 		_spruzza(Vector3(bocca.x, livello + 0.004, bocca.z))
+		return
+	if _solidi:
 		return
 	_scorta.scale = Vector3(1.0 - 0.3 * fatto, 1.0 - 0.7 * fatto, 1.0 - 0.3 * fatto)
 	if _cumulo:
@@ -593,6 +629,24 @@ func _process(delta: float) -> void:
 			t.origin = Vector3(qui.x, su, qui.y)
 			mm.set_instance_transform(i, t)
 		mm.visible_instance_count = maxi(0, voluti)
+
+
+## I pezzi lasciano la ciotola uno dopo l'altro, nell'ordine del passo («le seppie, poi le cozze»)
+func _cadi(delta: float, bocca: Vector3, escono: bool) -> void:
+	var voluti := int(ceil(fatto * 1.15 * _cade.size()))
+	for k in _cade.size():
+		var c: Array = _cade[k]
+		if c[3] < 0.0:
+			if not escono or k >= voluti:
+				continue
+			c[3] = 0.0
+			c[4] = bocca
+		elif c[3] >= 1.0:
+			continue
+		c[3] = minf(1.0, c[3] + delta * 3.0)
+		var posto: Transform3D = c[2]
+		var u: float = c[3]
+		(c[0] as MultiMesh).set_instance_transform(c[1], Transform3D(posto.basis, (c[4] as Vector3).lerp(posto.origin, u * u)))
 
 
 ## Due cerchi che si allargano e svaniscono uno dopo l'altro dove arriva il liquido

@@ -218,7 +218,12 @@ static func grana_fondo(esadecimale: String) -> Array:
 static func porzione(padre: Node3D, riga: Array) -> Dictionary:
 	var fondo: MeshInstance3D = null
 	var m: StandardMaterial3D = null
-	if str(riga[1]) != "":
+	if riga[0] == "composta":  # sciroppo: liscio, lucido e trasparente, non un fondo a grani
+		m = Forme.materiale(Color(0.8, 0.42, 0.06, 0.62), 0.04)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var piano: Array = [Vector2(0.134, 0.03), Vector2(0.128, 0.0345), Vector2(0.1, 0.035), Vector2(0.05, 0.0355), Vector2(0.001, 0.0355)]
+		fondo = Forme.pezzo(padre, Forme.tornio(piano, 56), m)
+	elif str(riga[1]) != "":
 		m = Forme.materiale(Color.WHITE, 0.25 if riga[4] == &"coccio" else 0.75)  # in scodella è brodo, nel piatto niente specchio
 		m.albedo_texture = Forme.tessitura.callv(grana_fondo(str(riga[1])))
 		m.uv1_triplanar = true

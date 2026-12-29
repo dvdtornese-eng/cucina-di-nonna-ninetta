@@ -459,7 +459,7 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 		&"carne", &"carne_cotta":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(&"carne", nome == &"carne_cotta")
 		&"bistecca", &"patata_rosolata", &"cipolla_cotta", &"spicchio_cotto", &"cozza", &"fetta_patata", &"fetta_zucchina", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", \
-		&"baccala_fritto", &"zeppola", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato", &"frittata", &"fungo", &"fettina", &"acciuga", &"bistecca_cruda", &"sfoglia_cipolla", &"dado", &"spicchio_cotogna":
+		&"baccala_fritto", &"zeppola", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato", &"frittata", &"fungo", &"fettina", &"acciuga", &"bistecca_cruda", &"sfoglia_cipolla", &"dado", &"spicchio_cotogna", &"cozza_chiusa":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(nome)
 		&"carciofo_cotto":
 			return maglia(&"spicchio_cotto", variante)

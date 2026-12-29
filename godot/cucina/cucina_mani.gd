@@ -118,7 +118,7 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	var tutto := testo + " " + str(contesto[0])
 	# mondando si tuffa solo se il passo comincia da lì: «pulisci e lava le cicorie, lessale» resta mondare
 	var si_tuffa := azione in [&"stir", &"pour", &"water"] or (azione == &"pick" and testo.begins_with("lessa"))
-	if si_tuffa and Cibo.dice(testo, NELL_ACQUA) and not Cibo.dice(testo, AMMOLLO) and not Lessa.acqua_fredda(testo):
+	if si_tuffa and Cibo.dice(testo, NELL_ACQUA) and not Cibo.dice(testo, "soffrigg") and not Cibo.dice(testo, AMMOLLO) and not Lessa.acqua_fredda(testo):
 		return ["lessa", &"fry"]
 	# dischi da ritagliare nella sfoglia: tagliapasta, non coltello
 	if azione == &"cut" and Cibo.dice(testo, "ritaglia[^.]*disc"):

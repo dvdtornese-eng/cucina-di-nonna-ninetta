@@ -50,6 +50,8 @@ func prepara() -> void:
 	cosa = che_cosa(testo, ricetta_nome, ingredienti)
 	if schiuma and Cibo.dice(testo, "(carne|gallina)"):
 		cosa = &"carne"
+	elif schiuma and Cibo.dice(testo, "odori"):
+		cosa = &"sedano"  # «prima di mettere il pesce»: per ora ci sono solo gli odori
 	super()
 	_gocce = Color("d6ecf2")
 	istruzione = "Tocca l'acqua: cala dentro"
