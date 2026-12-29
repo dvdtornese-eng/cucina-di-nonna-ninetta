@@ -25,8 +25,8 @@ const SERA := [
 	NOTTE,
 	[-0.6, "1c2a58", "344672", "5c3e64", "344672", "aebcdc", 0.66, 1.15, 1.02, "5c628c", "283058"],
 	[-0.3, "283470", "60508a", "ea7040", "524478", "a0aede", 0.5, 1.3, 1.08, "945888", "2e2a54"],
-	[-0.12, "303c7e", "84568e", "ff6e2c", "704e88", "b4b4e4", 0.2, 1.55, 1.15, "d0647a", "40306a"],
-	[-0.02, "344a8e", "a0669a", "ff6a2a", "7a5a92", "ff7a40", 0, 2.09, 1.2, "ff8456", "603e76"],
+	[-0.14, "303c7e", "84568e", "ff6e2c", "704e88", "ffc896", 0, 1.55, 1.15, "d0647a", "40306a"],
+	[-0.02, "344a8e", "a0669a", "ff6a2a", "7a5a92", "ffb878", 0.55, 2.09, 1.2, "ff8456", "603e76"],
 	[0.1, "3a66b0", "cc9ea0", "ff9840", "968abc", "ffa052", 1.15, 1.61, 1.1, "ffb068", "78608e"],
 	[0.3, "2c72c4", "bcd2ea", "f8c880", "a4c2ea", "ffd9a8", 1.43, 1.49, 1.0, "ffe8c4", "8c96be"],
 	[0.6, "1559bc", "9ccaf2", "bcd8ec", "9ccaf2", "fff0da", 1.43, 1.49, 1.0, "ffffff", "9ab0d2"],
@@ -41,9 +41,15 @@ const ALTEZZA_STAGIONE := {&"inverno": 0.8, &"autunno": 0.9, &"primavera": 1.0, 
 const FOSCHIA_STAGIONE := {&"inverno": 1.0, &"autunno": 0.8, &"primavera": 0.45, &"estate": 0.0}  ## nebbiolina del mattino
 const ALTEZZA_MINIMA_LUCE := 0.22  ## sotto, le ombre diventano lunghissime e sgranate
 const ALTEZZA_MINIMA_LUNA := 0.45  ## la luna bassa dà solo ombre a scalini: la luce la si tiene più alta
+const ALTEZZA_DORATA := 0.35  ## il sole dell'ora dorata, perché arrivi sul pozzo e su chi ci sta
+## A che altezza del sole la luce passa alla luna: la sera più tardi, così al tramonto qualcosa illumina ancora
+const CAMBIO_MATTINO := -0.04
+const CAMBIO_SERA := -0.14
 const SOLE_NETTO := 0.2  ## quanto in più dà il sole alto e sereno
-const RIEMPIMENTO_NETTO := 0.4  ## e quanto resta del riempimento del cielo (0,6 senza sole netto)
-const OMBRA_AZZURRA := Color("c4d6ff")  ## il riempimento delle ombre di giorno
+const RIEMPIMENTO_NETTO := 0.64  ## e quanto resta del riempimento del cielo (0,6 senza sole netto)
+const OMBRA_CHIARA := Color("d4d0d4")  ## il riempimento delle ombre di giorno: chiaro e quasi neutro
+const OMBRA_SERA := Color("96b0f0")  ## e quello dopo il tramonto: azzurro leggero, contro il rosso della terra
+const PIETRA_SOLE := Color("aea698")  ## il chiaro che la pietra al sole rimanda da sotto
 ## La notte fuori va letta anche da uno schermo piccolo, o il cortile e la nonna si perdono nel blu
 const NOTTE_RIEMPIMENTO := 1.2  ## quanto si alza il riempimento a notte fonda (di più, la nonna pareva un fantasma)
 const NOTTE_LUNA := 1.25  ## e la luce della luna
@@ -93,7 +99,7 @@ static func _tempo_e_stagione(d: Dictionary) -> void:
 	# inverno più limpido e freddo, estate un filo di foschia calda all'orizzonte
 	var tinta: Color = {&"inverno": Color(0.9, 0.96, 1.06), &"estate": Color(1.05, 1.0, 0.92), &"autunno": Color(1.08, 0.97, 0.86), &"primavera": Color(0.97, 1.02, 1.0)}.get(Ambiente.stagione, Color.WHITE)
 	d.orizzonte = d.orizzonte * tinta
-	d.luce = d.luce * tinta
+	d.luce = d.luce * tinta.lerp(Color.WHITE, 0.5)  # a metà, sennò d'inverno il sole è freddo
 	# il cielo alto: slavato d'estate, cobalto d'inverno e in primavera
 	var cielo: Color = {&"inverno": Color(0.86, 0.93, 1.04), &"estate": Color(1.14, 1.06, 0.97), &"autunno": Color(1.07, 0.98, 0.94), &"primavera": Color(0.92, 1.0, 1.05)}.get(Ambiente.stagione, Color.WHITE)
 	d.zenit = d.zenit * cielo
@@ -143,12 +149,15 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	var crepuscolo := Ambiente.crepuscolo_k
 	var buio := Ambiente.notte_k
 
-	var di_giorno := h > -0.04
+	var sera := Ambiente.ora >= 0.5
+	var cambio := CAMBIO_SERA if sera else CAMBIO_MATTINO
+	var di_giorno := h > cambio
 	var dir: Vector3 = d.sole_dir if di_giorno else d.luna_dir
-	dir.y = maxf(dir.y, ALTEZZA_MINIMA_LUCE if di_giorno else ALTEZZA_MINIMA_LUNA)
+	var minima := lerpf(ALTEZZA_MINIMA_LUCE, ALTEZZA_DORATA, crepuscolo) if sera else ALTEZZA_MINIMA_LUCE
+	dir.y = maxf(dir.y, minima if di_giorno else ALTEZZA_MINIMA_LUNA)
 	d.luce_dir = dir.normalized()
 	# al passaggio fra sole e luna la luce passa per lo zero, così il cambio di direzione non si vede
-	d.luce_energia = float(d.energia) * smoothstep(0.0, 0.05, absf(h + 0.04))
+	d.luce_energia = float(d.energia) * smoothstep(0.0, 0.05, absf(h - cambio))
 	# col sereno il sole comanda e il cielo riempie poco: senza questo stacco le ombre non si vedono e tutto pare
 	# appoggiato nel vuoto (il riempimento scende qui sotto, in `amb_energia`)
 	var netto := smoothstep(0.0, 0.3, h) * (1.0 - velo)
@@ -156,30 +165,31 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	d.ombra_opacita = lerpf(0.9, 0.84, Ambiente.notte_k) - 0.6 * velo  # sotto la luna il fondo non si chiude
 	# il disco e l'alone hanno il colore del sole, anche quando la luce accesa è la luna
 	d.sole_colore = Color("ff7a30").lerp(Color("fff0d0"), smoothstep(0.0, 0.35, h))
-	d.terra = Color("17181f").lerp(Color("8c7254"), Ambiente.giorno_k).lerp(Color("8a5c48"), crepuscolo * 0.5)
+	d.terra = Color("17181f").lerp(PIETRA_SOLE, Ambiente.giorno_k)
 
 	# l'ambiente è per la maggior parte il cielo, con un riempimento chiaro e azzurrino perché le ombre non si chiudano;
 	# al crepuscolo il riempimento si scalda di più: la calce in ombra prende il color pesca, non il grigio
 	var dorata := crepuscolo * (1.0 - velo)
+	d.terra = (d.terra as Color).lerp(Color("a09890"), dorata)
 	# lo schiarimento della notte vale per il cielo pulito: col coperto è già alzata dal velo, e sotto la pioggia
 	# non si tocca, perché il mezzogiorno è già smorto
 	var limpido := clampf(1.0 - 1.2 * velo, 0.0, 1.0)
-	var chiaro := Color("fff1dc").lerp(OMBRA_AZZURRA, netto).lerp(Color("ffb47a"), dorata)
-	var colore := (d.zenit as Color).lerp(d.orizzonte, 0.5).lerp(chiaro, 0.35 + 0.3 * dorata)
+	var chiaro := Color("fff1dc").lerp(OMBRA_CHIARA, netto).lerp(Color("ffb47a"), dorata)
+	# col sole netto comanda il riempimento chiaro: col solo colore del cielo le ombre vengono blu
+	var colore := (d.zenit as Color).lerp(d.orizzonte, 0.5).lerp(chiaro, minf(0.35 + 0.5 * netto + 0.3 * dorata, 0.85))
 	# col sole appena sotto la linea del mare resta solo il cielo: ombre fredde e chiare, non tutto arancio e viola
 	var senza_sole := crepuscolo * (1.0 - velo) * smoothstep(-0.1, 0.08, -h)
-	colore = colore.lerp(Color("949ab0"), 0.6 * senza_sole)
 	# di notte il riempimento è freddo ma poco saturo (la calce resta calce, non blu elettrico); al crepuscolo
 	# tiene il viola del cielo, poi si spegne piano fino alla notte fonda
 	var notturno := Color("6a5e86").lerp(Color("5f5f78"), smoothstep(0.25, 0.65, -h))
 	notturno = notturno.lerp(Color("737390"), limpido * smoothstep(0.25, 0.65, -h))
-	d.amb_colore = colore.lerp(notturno, buio)
-	d.amb_cielo = lerpf(0.55 - 0.25 * dorata, 0.3, buio)
+	d.amb_colore = colore.lerp(notturno, buio).lerp(OMBRA_SERA, senza_sole)
+	d.amb_cielo = lerpf(lerpf(0.55, 0.45, netto) - 0.45 * dorata, 0.3, buio)
 	# di giorno meno riempimento, così la calce tiene la grana; di notte di più, o fuori non si vede la nonna
 	d.amb_energia = float(d.ambiente) * lerpf(lerpf(lerpf(0.6, RIEMPIMENTO_NETTO, netto), 0.8, crepuscolo), 1.0 + NOTTE_COPERTO * velo, buio)
 	# nell'ora dorata il cielo è carico e rimanda meno: un poco in più, sennò la terra si spegne col sole basso
 	d.amb_energia *= 1.0 + 0.3 * crepuscolo * (1.0 - buio)
-	d.amb_energia *= 1.0 + 0.4 * senza_sole  # sennò il lastricato diventava quasi nero
+	d.amb_energia *= 1.0 + 0.25 * senza_sole  # sennò il lastricato diventava quasi nero
 	# il coperto il riempimento lo alza già: lo schiarimento non ci si somma, sennò col nuvolo lei sbiancava
 	d.amb_energia *= lerpf(1.0, maxf(1.0, NOTTE_RIEMPIMENTO / (1.0 + NOTTE_COPERTO * velo)), buio)
 	d.luce_energia *= lerpf(1.0, NOTTE_LUNA, buio * limpido)
@@ -197,16 +207,16 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	# sotto 1 la velatura sale presto e poi piano: gli ulivi a cento metri stanno già dietro quelli a dieci
 	d.nebbia_curva = lerpf(0.65, 0.85, velo)
 	d.nebbia_sole = 0.25 * crepuscolo * (1.0 - velo)
-	d.saturazione = 1.14 - 0.16 * velo - 0.12 * buio - 0.05 * crepuscolo - 0.14 * senza_sole
+	d.saturazione = 1.14 - 0.09 * netto - 0.16 * velo - 0.12 * buio - 0.05 * crepuscolo - 0.3 * senza_sole
 	d.bagliore = lerpf(0.4, 0.8, Ambiente.lampade_k)  # oltre 0,8 le luci si sciolgono in un alone
 	d.gradazione = _gradazione(netto, dorata, buio, velo)
 
 
 ## La correzione colore, una curva per canale a passi di un quarto (nero, ombre, mezzi toni, luci, bianco): ombre
-## fredde e luci calde col sole, viola e ambra al tramonto, blu di notte (le lampade restano calde), piatta e fredda
+## appena alzate e luci calde col sole, viola e ambra al tramonto, blu di notte (le lampade restano calde), piatta e fredda
 ## col cielo coperto. I mezzi toni non si toccano: l'esposizione resta quella.
 static func _gradazione(netto: float, dorata: float, buio: float, velo: float) -> PackedColorArray:
-	var scuri := Color(0.25, 0.25, 0.25).lerp(Color(0.228, 0.238, 0.264), netto).lerp(Color(0.252, 0.248, 0.276), dorata)
+	var scuri := Color(0.25, 0.25, 0.25).lerp(Color(0.262, 0.262, 0.266), netto).lerp(Color(0.262, 0.26, 0.278), dorata)
 	var chiari := Color(0.75, 0.75, 0.75).lerp(Color(0.774, 0.762, 0.736), netto).lerp(Color(0.79, 0.755, 0.71), dorata)
 	scuri = scuri.lerp(Color(0.33, 0.336, 0.37), buio)  # di notte si alzano le ombre (il lastricato), non i muri chiari
 	chiari = chiari.lerp(Color(0.772, 0.752, 0.735), buio)

@@ -199,7 +199,7 @@ void fragment() {
 		float mezza = 0.005 + 0.011 * storto.a;
 		float fuga = (1.0 - smoothstep(mezza - fw_m, mezza + fw_m, d)) * min(1.0, 2.0 * mezza / fw_m);
 		// tre cave: crema, grigia, ocra
-		vec3 pietra = vec3(0.47, 0.41, 0.29) * (id < 0.45 ? vec3(1.04, 1.03, 1.0) : (id < 0.72 ? vec3(0.93, 0.95, 0.99) : vec3(1.03, 0.97, 0.86)));
+		vec3 pietra = vec3(0.44, 0.41, 0.34) * (id < 0.45 ? vec3(1.04, 1.03, 1.0) : (id < 0.72 ? vec3(0.93, 0.95, 0.99) : vec3(1.03, 0.97, 0.86)));
 		pietra *= 0.9 + 0.2 * fract(id * 13.7);
 		// macchie larghe e pori del calcare: ogni lastra legge il rumore in un punto suo
 		vec4 grana = texture(rumore, xz / 1.45 + vec2(id * 7.3, id * 3.1));
@@ -245,7 +245,7 @@ void fragment() {
 		float fuga = 1.0 - smoothstep(0.3, 0.65, c2.a);
 		float portata = smoothstep(0.45, 0.8, texture(rumore, xz / 6.5 + 0.55).r * 0.7 + n_vicino * 0.3);
 		c *= mix(1.0, 0.9 + 0.2 * texture(rumore, xz / 5.7 + 0.21).g, b.z);
-		c = mix(c, vec3(0.23, 0.155, 0.09) * (0.7 + 0.6 * n2), b.z * clamp(fuga * 0.1 + portata * 0.2, 0.0, 0.3));
+		c = mix(c, vec3(0.22, 0.175, 0.125) * (0.7 + 0.6 * n2), b.z * clamp(fuga * 0.1 + portata * 0.2, 0.0, 0.3));
 		c *= mix(1.0, 0.82, polvere * b.z);
 	}
 
@@ -264,7 +264,7 @@ void fragment() {
 	c = mix(c, vec3(lumin(c)) * vec3(1.26, 1.05, 0.72), polvere * 0.3 * (b.x + b.w) * smoothstep(0.25, 0.8, n_medio.r));
 	// terra bagnata d'inverno: rosso bruno pieno (virata al grigio spegneva tutta la campagna)
 	c *= mix(vec3(1.0), vec3(0.88, 0.73, 0.62), terra_umida * (b.x + 0.6 * b.w));
-	c *= mix(vec3(1.0), vec3(0.84, 0.8, 0.74), terra_umida * b.z);
+	c *= mix(vec3(1.0), vec3(0.88, 0.87, 0.85), terra_umida * b.z);
 	// lontano i campi d'inverno sono seminati: un velo di verde fresco sull'arato
 	c = mix(c, vec3(0.07, 0.13, 0.022) * (0.7 + 0.7 * n2), terra_umida * fuori * smoothstep(0.3, 0.75, n_medio.g) * b.x * 0.65);
 	c = mix(c, vec3(0.05, 0.085, 0.018) * (0.6 + 1.2 * n2), terra_umida * smoothstep(0.56, 0.8, n_vicino) * (b.x + 0.5 * b.w) * 0.42);
