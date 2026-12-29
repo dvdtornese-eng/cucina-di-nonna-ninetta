@@ -185,7 +185,7 @@ func _mani_al_lavoro(delta: float) -> void:
 	if _mestolo.visible:
 		var b := _mestolo.basis
 		var presa := Vector3(0, 0.03, 0.17) if _paletta else Vector3(0, 0.06, 0.165)
-		impugna(-1, _mestolo.position + b * presa, b * -Vector3(0, 0.3 if _paletta else 0.41, 0.93), Vector3(1.0, -0.35, -0.15), delta, 24.0)
+		impugna_attrezzo(-1, _mestolo.position + b * presa, b * -Vector3(0, 0.3 if _paletta else 0.41, 0.93), delta)
 	elif _mani.has(-1):
 		(_mani[-1] as Node3D).visible = false
 	var serve := _goccia != null and _goccia.visible

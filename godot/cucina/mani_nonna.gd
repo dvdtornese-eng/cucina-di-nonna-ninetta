@@ -14,16 +14,19 @@ const POSE := {
 	&"piatta": {"Index": [-8, -8, -6, -6], "Middle": [-9, -8, -6, 0], "Ring": [-8, -7, -6, 6], "Pinky": [-8, -9, -6, 11], "Thumb": [0, 0, 0, 0], "pollice": 0, "opposto": 0},
 	&"conca": {"Index": [4, 8, 6, -7], "Middle": [6, 10, 8, 0], "Ring": [9, 12, 9, 7], "Pinky": [13, 14, 10, 13], "Thumb": [2, 4, 4, 0], "pollice": 2, "opposto": 8},
 	# la presa: ogni polpastrello sta a 1,1 cm dall'asse del pugno, attorno a un manico di un paio di centimetri
-	&"presa": {"Index": [40, 76, 72, -7], "Middle": [20, 67, 38, 0], "Ring": [27, 55, 31, 7], "Pinky": [22, 37, 22, 13], "Thumb": [21, 8, 4, 0], "pollice": -4, "opposto": 4},
+	&"presa": {"Index": [16, 72, 36, -7], "Middle": [14, 63, 33, 0], "Ring": [20, 52, 28, 7], "Pinky": [13, 36, 21, 13], "Thumb": [23, 7, 0, 0], "pollice": -3, "opposto": 0},
+	# coltello, schiumarola, spatola: il manico passa di sbieco nel palmo e il braccio gli va quasi dietro
+	&"utensile": {"Index": [1, 70, 46, -7], "Middle": [8, 68, 42, 0], "Ring": [30, 57, 35, 7], "Pinky": [39, 39, 28, 13], "Thumb": [24, -4, -5, 0], "pollice": -18, "opposto": -4,
+		"sbieco": 20, "polso": 20, "devia": 22, "pugno": Vector3(0, -0.0247, 0.003)},
 	&"pizzico": {"Index": [47, 18, 6, -6], "Middle": [55, 26, 10, 0], "Ring": [67, 34, 14, 6], "Pinky": [75, 36, 16, 11], "Thumb": [-1, -4, -6, 0], "pollice": -11, "opposto": 45},
 	&"artiglio": {"Index": [8, 42, 22, -7], "Middle": [10, 46, 24, 0], "Ring": [14, 46, 24, 7], "Pinky": [18, 42, 22, 13], "Thumb": [10, 24, 20, 0], "pollice": 4, "opposto": 22},
 }
 
 ## Quanto si chiudono in più le dita quando stringono, per posa: [gradi a ogni nocca, gradi del pollice].
 ## È la forma «stretta» della maglia: la mano in scena la sfuma da 0 (in posa) a 1 (stretta), e sotto zero si apre.
-const STRETTA := {&"piatta": [13.0, 6.0], &"conca": [13.0, 7.0], &"presa": [6.0, 4.0], &"pizzico": [9.0, 7.0], &"artiglio": [9.0, 5.0]}
+const STRETTA := {&"piatta": [13.0, 6.0], &"conca": [13.0, 7.0], &"presa": [6.0, 4.0], &"utensile": [5.0, 4.0], &"pizzico": [9.0, 7.0], &"artiglio": [9.0, 5.0]}
 
-const PUGNO := Vector3(0, -0.026, 0.004)  ## dal mezzo delle nocche al centro del pugno chiuso
+const PUGNO := Vector3(0, -0.0283, -0.0007)  ## dal mezzo delle nocche al centro del pugno chiuso
 
 static var _pezzi: Dictionary = {}  ## per lato: la mano in posa di riposo
 static var _maglie: Dictionary = {}  ## "lato posa polso" → [maglia, punti]
@@ -154,7 +157,8 @@ static func _piega(lato: int, d: Dictionary, posa: Dictionary, polso_gradi: int)
 	var t := _telaio(lato, d)
 	var spostati := {}
 	# l'avambraccio sale dietro la mano (la mano resta ferma, è il braccio che si alza)
-	var su := _attorno(t.origin, t.basis.x, deg_to_rad(-polso_gradi))
+	var su := (_attorno(t.origin, t.basis.x, deg_to_rad(-float(posa.get("polso", polso_gradi))))
+		* _attorno(t.origin, t.basis.y, deg_to_rad(float(posa.get("devia", 0.0)) * lato)))
 	spostati[o.avambraccio] = su
 	spostati[o.braccio] = su
 	spostati[o.mano] = Transform3D.IDENTITY
@@ -211,7 +215,7 @@ static func _fatta(lato: int, posa: StringName, polso: int) -> Array:
 	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
 	mesh.add_blend_shape(&"stretta")
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [forma])
-	var fatta := [mesh, _punti(lato, d, mezza.mosse, mezza.in_mano, mesh)]
+	var fatta := [mesh, _punti(lato, d, POSE[posa], mezza.mosse, mezza.in_mano, mesh)]
 	_maglie[chiave] = fatta
 	return fatta
 
@@ -305,7 +309,7 @@ static func _pelle(d: Dictionary, finali: Array[Transform3D], quali: PackedInt32
 	return arr
 
 
-static func _punti(lato: int, d: Dictionary, mosse: Dictionary, in_mano: Transform3D, mesh: ArrayMesh) -> Dictionary:
+static func _punti(lato: int, d: Dictionary, posa: Dictionary, mosse: Dictionary, in_mano: Transform3D, mesh: ArrayMesh) -> Dictionary:
 	var r: Dictionary = d.riposo
 	var o: Dictionary = d.nomi
 	var dove := func(nome: String) -> Vector3:
@@ -317,11 +321,11 @@ static func _punti(lato: int, d: Dictionary, mosse: Dictionary, in_mano: Transfo
 	var mignolo1: Vector3 = dove.call("Pinky1")
 	var nocche: Vector3 = (indice1 + medio1 + (dove.call("Ring1") as Vector3) + mignolo1) / 4.0
 	var lungo := indice1 - mignolo1
-	var asse := (Vector3(lungo.x, 0, lungo.z).normalized() + Vector3(0, 0, -0.14)).normalized()
+	var asse := (Vector3(lungo.x, 0, lungo.z).normalized() + Vector3(0, 0, -0.14)).normalized().rotated(Vector3.UP, -deg_to_rad(float(posa.get("sbieco", 0.0))) * lato)
 	var pizzico: Vector3 = (dove.call("Index4") as Vector3).lerp(dove.call("Thumb4"), 0.5)
 	return {
 		&"palmo": Vector3(medio1.x * 0.5, -0.024, medio1.z * 0.8),
-		&"presa": nocche + PUGNO,
+		&"presa": nocche + (posa.get("pugno", PUGNO) as Vector3),
 		&"asse": asse,
 		&"pizzico": pizzico,
 		&"punta": dove.call("Middle4"),

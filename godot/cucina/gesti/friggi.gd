@@ -135,7 +135,7 @@ func _mani_al_lavoro(delta: float) -> void:
 		return
 	scosta(-1, delta)
 	var b := _schiumarola.basis
-	impugna(1, _schiumarola.position + b * Vector3(0, 0.084, 0.193), b * -Vector3(0, 0.454, 0.891), Vector3(-1.0, -0.35, -0.15), delta, 22.0)
+	impugna_attrezzo(1, _schiumarola.position + b * Vector3(0, 0.084, 0.193), b * -Vector3(0, 0.454, 0.891), delta, 22.0)
 
 
 ## Il cucchiaio (cucchiaio.gd) ne vuole un numero suo

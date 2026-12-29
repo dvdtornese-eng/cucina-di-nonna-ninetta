@@ -52,7 +52,7 @@ func muovi(p: Vector3) -> void:
 ## La destra tiene il cucchiaio per il manico
 func _mani_al_lavoro(delta: float) -> void:
 	var b := _schiumarola.basis
-	impugna(1, _schiumarola.position + b * Vector3(0, 0.084, 0.212), b * -Vector3(0, 0.41, 0.91), Vector3(-1.0, -0.35, -0.15), delta, 22.0)
+	impugna_attrezzo(1, _schiumarola.position + b * Vector3(0, 0.084, 0.212), b * -Vector3(0, 0.41, 0.91), delta, 22.0)
 
 
 ## Il dito finto va in tondo, ora largo ora stretto, finché ha calato tutto

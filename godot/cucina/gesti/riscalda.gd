@@ -64,7 +64,7 @@ func accenno(t: float) -> Vector3:
 func _mani_al_lavoro(delta: float) -> void:
 	_in_mano.visible = false
 	var b := _schiumarola.basis
-	impugna(1, _schiumarola.position + b * Vector3(0, 0.012, 0.125), b * Vector3(0, 0, -1), Vector3(-0.8, -0.45, -0.4), delta, 22.0)
+	impugna_attrezzo(1, _schiumarola.position + b * Vector3(0, 0.012, 0.125), b * Vector3(0, 0, -1), delta, 22.0)
 
 
 func _process(delta: float) -> void:

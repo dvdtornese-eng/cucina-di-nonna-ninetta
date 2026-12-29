@@ -237,4 +237,4 @@ func _process(delta: float) -> void:
 		_spatola.visible = false
 		scosta(1, delta)
 		return
-	impugna(1, _spatola.position + Vector3(0, 0.055, 0.15), Vector3(0, -0.4, -1.0), Vector3(-1.0, -0.45, -0.2), delta, 24.0)
+	impugna_attrezzo(1, _spatola.position + Vector3(0, 0.055, 0.15), Vector3(0, -0.4, -1.0), delta)

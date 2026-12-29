@@ -162,7 +162,7 @@ func _mani_al_lavoro(delta: float) -> void:
 		impugna(1, _coltello.position + b * Vector3(0, 0.083, 0.07), b * Vector3.UP, Vector3(-0.8, -0.55, -0.4), delta, 30.0)
 		impugna(-1, _coltello.position + b * Vector3(0, 0.083, -0.1), b * Vector3.UP, Vector3(0.8, -0.55, 0.4), delta, 30.0)
 		return
-	impugna(1, _coltello.position + b * Vector3(0, 0.035, 0.138), b * Vector3.FORWARD, Vector3(-0.8, -0.35, -0.5), delta, 30.0)
+	impugna_attrezzo(1, _coltello.position + b * Vector3(0, 0.035, 0.138), b * Vector3.FORWARD, delta, 30.0)
 
 
 ## La x del prossimo taglio (si comincia dalla coda, a destra)

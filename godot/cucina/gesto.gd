@@ -213,13 +213,19 @@ func scosta(lato: int, delta: float) -> void:
 
 ## La mano chiusa attorno a un manico: `dove` sta dentro il pugno, `asse` va dal mignolo al pollice lungo il manico,
 ## `dita` è da che parte girano le nocche (il braccio arriva dalla parte opposta)
-func impugna(lato: int, dove: Vector3, asse: Vector3, dita: Vector3, delta: float, svelta: float = 18.0) -> void:
+func impugna(lato: int, dove: Vector3, asse: Vector3, dita: Vector3, delta: float, svelta: float = 18.0, posa: StringName = &"presa") -> void:
 	if not ManiNonna.ci_sono():
 		return
 	# il verso del pugno nella mano va sul verso del manico, le dita verso `dita`
-	var nel_pugno: Vector3 = ManiNonna.punto(mano(lato, &"presa"), &"asse")
+	var nel_pugno: Vector3 = ManiNonna.punto(mano(lato, posa), &"asse")
 	var a := asse.normalized()
-	porta_mano(lato, &"presa", &"presa", dove, _terna(a, dita) * _terna(nel_pugno, Vector3.FORWARD).transposed(), delta, svelta, -1.0, a)
+	porta_mano(lato, posa, &"presa", dove, _terna(a, dita) * _terna(nel_pugno, Vector3.FORWARD).transposed(), delta, svelta, -1.0, a)
+
+
+## Un attrezzo col manico verso chi guarda (coltello, schiumarola, spatola): pollice sopra, nocche di lato, e il braccio
+## arriva da dietro il manico. `asse` va dalla mano verso la lama
+func impugna_attrezzo(lato: int, dove: Vector3, asse: Vector3, delta: float, svelta: float = 24.0) -> void:
+	impugna(lato, dove, asse, Vector3(-0.3 * lato, -1.0, 0.0), delta, svelta, &"utensile")
 
 
 static func _terna(asse: Vector3, dita: Vector3) -> Basis:
