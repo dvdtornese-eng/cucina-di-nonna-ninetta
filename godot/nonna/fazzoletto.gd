@@ -8,7 +8,7 @@ const GRIGLIA_FONDO := 12  ## anelli dal bordo alla nuca
 const ARIA := 0.011  ## m fra i capelli e la stoffa (meno, e le ciocche bucano fra un vertice e l'altro)
 const CENTRO := Vector3(0.0, 1.565, -0.005)  ## il mezzo della testa nella posa di riposo (m del modello)
 const VISO := Vector3(0.0, -0.196, 0.981)  ## l'asse del viso: avanti e un poco in giù
-const FONDO := Color(0.30, 0.07, 0.09)  ## rosso vinaccia: si vede sui capelli neri e sul vestito grigio
+const FONDO := Color(0.17, 0.045, 0.065)  ## vinaccia scura: si vede sul vestito grigio e da lontano non pare una testa rossa
 const POIS := Color(0.80, 0.72, 0.58)
 
 var maglia: MeshInstance3D

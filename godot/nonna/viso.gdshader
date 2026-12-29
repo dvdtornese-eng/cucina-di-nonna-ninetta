@@ -22,6 +22,8 @@ uniform float stupore : hint_range(0.0, 1.0) = 0.0;  // occhi spalancati
 uniform vec2 occhi = vec2(0.0);  // m, di quanto l'iride è spostata
 uniform float riempi = 0.26;  // all'aperto, la luce calda che torna da terra e muri sul lato senza sole (vedi light())
 varying flat float all_aperto;
+// quanto qui la luce va schiarita del suo arancio (vedi fragment)
+varying float senza_arancio;
 global uniform float ora_notte;  // di notte lei, chiara di grembiule, spiccava come sotto un faro: si abbassa
 
 const vec2 ORIGINE = vec2(-0.06, 1.465);  // come in mappa_viso.gd
@@ -107,6 +109,7 @@ void fragment() {
 	float ruvido = r.g;
 	float liscia = 0.0;  // quanto sparisce il rilievo dell'immagine sotto ciò che si disegna
 	vec3 brillio = vec3(0.0);
+	float iridi = 0.0;
 	if (m.b > 0.99) {
 		vec2 p = ORIGINE + m.rg * AMPIEZZA;
 		// m coperti da un punto dello schermo: per bordi netti senza seghettature, a ogni distanza
@@ -194,6 +197,7 @@ void fragment() {
 			float dentro = smoothstep(basso - sfuma, basso + sfuma, y) * (1.0 - smoothstep(alto - sfuma, alto + sfuma, y))
 					* (1.0 - smoothstep(0.93, 1.01, abs(dx))) * (1.0 - smoothstep(0.93, 1.0, palpebre));
 			if (dentro > 0.0) {
+				iridi = dentro;
 				vec2 iride_in = vec2(x - occhi.x, y - occhi.y + 0.0003);
 				float d = length(iride_in);
 				vec3 bulbo = mix(vec3(0.79, 0.74, 0.70), vec3(0.58, 0.46, 0.41), smoothstep(0.4, 1.0, abs(dx)));
@@ -243,6 +247,12 @@ void fragment() {
 		vec2 piega = texture(normali, UV).rg * 2.0 - 1.0;
 		albedo *= mix(1.0, 0.8 + clamp(dot(piega, vec2(-0.7, 0.7)) * 1.3, -0.17, 0.1), bianco);
 	}
+	// di lampade e tramonto resta un riflesso caldo: poco meno sulla pelle, molto meno su grigi e bianchi (vestito,
+	// grembiule), quasi niente di arancio su ciò che è scuro (i capelli, anche dove tirano al bruno)
+	float chiaro = max(albedo.r, max(albedo.g, albedo.b));
+	float tinta = (chiaro - min(albedo.r, min(albedo.g, albedo.b))) / max(chiaro, 0.001);
+	float scuro = 1.0 - smoothstep(0.14, 0.34, chiaro);
+	senza_arancio = mix(max(0.25, max(0.5 * (1.0 - smoothstep(0.2, 0.42, tinta)), 0.9 * scuro)), 0.25, iridi);  // gli occhi restano bruni
 	ALBEDO = albedo * (1.0 - ora_notte * mix(0.14, 0.24, all_aperto));
 	NORMAL_MAP = mix(texture(normali, UV).rgb, vec3(0.5, 0.5, 1.0), liscia);
 	NORMAL_MAP_DEPTH = forza_normali;
@@ -256,6 +266,7 @@ void fragment() {
 // diventava un taglio netto a schegge intorno a naso, occhi e guance. Qui è la stessa luce di serie (Burley e GGX), che
 // però si spegne piano quando il sole arriva di striscio.
 void light() {
+	vec3 chiara = mix(LIGHT_COLOR, vec3(dot(LIGHT_COLOR, vec3(0.2126, 0.7152, 0.0722))), senza_arancio);
 	float nl = dot(NORMAL, LIGHT);
 	// la luce gira un poco oltre il bordo: con pochi triangoli intorno a naso e bocca l'ombra di striscio faceva schegge
 	float cnl = clamp((nl + avvolgi) / (1.0 + avvolgi), 0.0, 1.0);
@@ -265,7 +276,7 @@ void light() {
 	// luce calda, più dove guarda chi gioca. Segue colore e forza del sole, e dentro casa non c'è
 	if (LIGHT_IS_DIRECTIONAL) {
 		float ombra = 1.0 - clamp(cnl_netto * ATTENUATION * 2.0, 0.0, 1.0);
-		DIFFUSE_LIGHT += LIGHT_COLOR * vec3(1.0, 0.84, 0.68) * riempi * (1.0 - 0.5 * ora_notte) / PI * ombra * all_aperto * (0.35 + 0.65 * nv);
+		DIFFUSE_LIGHT += chiara * vec3(1.0, 0.84, 0.68) * riempi * (1.0 - 0.5 * ora_notte) / PI * ombra * all_aperto * (0.35 + 0.65 * nv);
 	}
 	vec3 h = normalize(VIEW + LIGHT);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
@@ -273,7 +284,7 @@ void light() {
 	float piano = smoothstep(0.0, 0.6, cnl);
 	float fd = 2.0 * lh * lh * ROUGHNESS - 0.5;
 	float burley = (1.0 + fd * pow(1.0 - nv, 5.0)) * (1.0 + fd * pow(1.0 - cnl, 5.0)) * cnl / PI;
-	DIFFUSE_LIGHT += LIGHT_COLOR * burley * piano * ATTENUATION;
+	DIFFUSE_LIGHT += chiara * burley * piano * ATTENUATION;
 	float a = ROUGHNESS * ROUGHNESS;
 	float k = a / max(1.0 - nh * nh + nh * nh * a * a, 0.000001);
 	float d = k * k / PI;
@@ -281,9 +292,9 @@ void light() {
 	vec3 f0 = mix(vec3(0.16 * 0.25), ALBEDO, METALLIC);
 	float f90 = clamp(dot(f0, vec3(50.0 * 0.33)), METALLIC, 1.0);
 	vec3 f = f0 + (f90 - f0) * pow(1.0 - lh, 5.0);
-	SPECULAR_LIGHT += LIGHT_COLOR * cnl_netto * d * g * f * smoothstep(0.0, 0.6, cnl_netto) * ATTENUATION * SPECULAR_AMOUNT;
+	SPECULAR_LIGHT += chiara * cnl_netto * d * g * f * smoothstep(0.0, 0.6, cnl_netto) * ATTENUATION * SPECULAR_AMOUNT;
 	// e un riflesso largo e morbido sulle cose quasi nere (i capelli)
 	float nero = 1.0 - smoothstep(0.1, 0.22, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)));
 	// (dalle lampade, che sono vicine, più tenue)
-	SPECULAR_LIGHT += LIGHT_COLOR * vec3(1.0, 0.9, 0.82) * (LIGHT_IS_DIRECTIONAL ? 0.09 : 0.05) * nero * pow(nh, 9.0) * cnl_netto * ATTENUATION;
+	SPECULAR_LIGHT += chiara * vec3(1.0, 0.9, 0.82) * (LIGHT_IS_DIRECTIONAL ? 0.09 : 0.05) * nero * pow(nh, 9.0) * cnl_netto * ATTENUATION;
 }
