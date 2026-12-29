@@ -30,6 +30,7 @@ const MODELLO := "res://modelli/nonna-ninetta.glb"
 const MODELLO_HD := "res://modelli/nonna-ninetta-hd.glb"  ## solo le immagini grandi, per la qualità piena
 
 const SCALA := 0.95
+const MANI := 0.89  ## le mani del modello erano grandi rispetto al viso (nessuna clip ne cambia la misura)
 const CURIOSA_M := 11.0  ## m: entro tanto si accorge di chi la guarda (la vista di partenza sta a 9,5 m)
 const CURIOSA_GIRO_S := 11.0  ## s: ogni tanto…
 const CURIOSA_DURA_S := 3.5  ## s: …per tanto
@@ -167,6 +168,8 @@ func _monta_modello() -> void:
 		# la scatola della maglia resta quella della posa di riposo: allargata, non sparisce quando si china o si allunga
 		m.custom_aabb = m.mesh.get_aabb().grow(0.8)
 	viso.prepara(_scheletro)
+	for lato: String in ["Left", "Right"]:
+		_scheletro.set_bone_pose_scale(_scheletro.find_bone("mixamorig_%sHand" % lato), Vector3.ONE * MANI)
 	if not Preferenze.leggera():
 		Pacchi.appena(&"nitido", _veste_hd)
 	_anim.prepara(_modello, _scheletro)

@@ -10,6 +10,9 @@ const T_SCALA := 2
 ## clip che si ripetono; le altre si fermano sull'ultimo istante
 const UNA_VOLTA := [&"GiraS45", &"GiraS90", &"GiraS135", &"GiraD45", &"GiraD90", &"GiraD135", &"Gira180", &"SalutoD", &"SalutoS", &"SalutoT", &"Cenno", &"Serve",
 	&"PausaGrembiule", &"PausaCiocca", &"PausaReni", &"PausaFianco", &"PausaMento", &"PausaAnnusa"]
+## camminando e raccontando le clip aprono le dita a ventaglio: tornano un poco verso il riposo
+const DITA_LARGHE: Array[StringName] = [&"Walking", &"Dice1", &"Dice2", &"Dice3", &"DiceS1", &"DiceS2"]
+const DITA_CHIUSE := 0.4
 
 var scheletro: Skeleton3D
 var clip: Dictionary = {}  ## StringName → Animation
@@ -43,10 +46,11 @@ func prepara(modello: Node3D, sk: Skeleton3D) -> void:
 			var chiave := "%s#%d" % [via, tipo]
 			if not per_chiave.has(chiave):
 				var t := {"tipo": tipo, "osso": -1, "nodo": null, "idx": {}, "mossa": {}, "nome": String(via), "gambe": false,
-					"sinistra": false, "capo": false}
+					"sinistra": false, "capo": false, "dita": false}
 				if via.get_subname_count() > 0:
 					t.osso = sk.find_bone(via.get_subname(0))
 					t.gambe = _di_gamba(String(via.get_subname(0)))
+					t.dita = tipo == T_ROT and String(via.get_subname(0)).contains("Hand") and not String(via.get_subname(0)).ends_with("Hand")
 					t.sinistra = not t.gambe and String(via.get_subname(0)).contains("Left")
 					t.capo = tipo == T_ROT and (String(via.get_subname(0)).ends_with("Neck") or String(via.get_subname(0)).ends_with("Head"))
 					var r := sk.get_bone_rest(t.osso)
@@ -161,7 +165,9 @@ func _leggi(t: Dictionary, nome: StringName, tempo: float) -> Variant:
 	var a: Animation = clip[nome]
 	match t.tipo:
 		T_POS: return a.position_track_interpolate(t.idx[nome], tempo)
-		T_ROT: return a.rotation_track_interpolate(t.idx[nome], tempo)
+		T_ROT:
+			var q := a.rotation_track_interpolate(t.idx[nome], tempo)
+			return q.slerp(t.riposo, DITA_CHIUSE) if t.dita and nome in DITA_LARGHE else q
 	return a.scale_track_interpolate(t.idx[nome], tempo)
 
 
