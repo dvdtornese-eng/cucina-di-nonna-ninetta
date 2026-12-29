@@ -121,13 +121,15 @@ static func veste(nome: StringName) -> StandardMaterial3D:
 
 
 static func ruvido(nome: StringName) -> float:
-	if nome in [&"carne", &"carne_cotta", &"bistecca", &"baccala_fritto"]:  # umida e lucida di sugo, non laccata
+	if nome in [&"sagna_arco", &"sagna_cappio", &"maccherone", &"cima", &"foglia_cotta", &"carne_cotta"]:
+		return 0.68
+	if nome in [&"carne", &"bistecca", &"baccala_fritto"]:  # umida e lucida di sugo, non laccata
 		return 0.45
 	if nome in [&"rustico", &"pomodoro_scoppiato"]:  # lucidi d'uovo e d'olio
 		return 0.3
 	if nome in PESCI or nome in [&"pomodoro", &"peperone", &"melanzana", &"alloro", &"carciofo_cotto", &"cipolla_cotta"]:
 		return 0.32
-	return 0.72 if nome in [&"tria", &"sagne", &"sagna_lunga", &"gnocchi", &"orecchietta", &"frisa", &"pane", &"lievito"] else 0.5
+	return 0.72 if nome in [&"ragu", &"tria", &"sagne", &"sagna_lunga", &"gnocchi", &"orecchietta", &"frisa", &"pane", &"lievito"] else 0.5
 
 
 ## Un mucchio di `quanti` pezzi dello stesso cibo in un disegno solo; i posti li mette chi chiama
@@ -461,6 +463,12 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(nome)
 		&"carciofo_cotto":
 			return maglia(&"spicchio_cotto", variante)
+		&"sagna_arco", &"sagna_cappio":  # nel piatto finito (vedi cibo_tavola.gd)
+			return (load("res://cucina/cibo_tavola.gd") as GDScript).call(&"sagna", 0 if nome == &"sagna_arco" else 1)
+		&"maccherone", &"cima", &"ragu", &"peperoncino":
+			return (load("res://cucina/cibo_tavola.gd") as GDScript).call(nome)
+		&"foglia_cotta":
+			return (load("res://cucina/cibo_tavola.gd") as GDScript).call(&"foglia_cotta", variante)
 		&"polpetta":  # tonda, rosolata, macchiata di prezzemolo e velata di sugo
 			return _palla(Vector3(0.0185, 0.017, 0.0185), Color("5c230e"), Color("b05a24"), 0.2, 47, 24, 0.08)
 		&"patata":

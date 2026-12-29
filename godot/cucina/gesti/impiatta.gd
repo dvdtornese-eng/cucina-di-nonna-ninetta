@@ -96,7 +96,8 @@ func _fai_mestolo(m: StandardMaterial3D) -> void:
 		var nome: StringName = Portata.COTTI.get(_riga[2][j][0], _riga[2][j][0])
 		var misure := Cibo.maglia(nome).get_aabb().size
 		var lungo := maxf(misure.x, misure.z)
-		var grande := minf(float(_riga[2][j][2]), 0.03 / lungo)
+		# i nastri lunghi si raccolgono nella coppa: rimpiccioliti come il resto parevano briciole
+		var grande := minf(float(_riga[2][j][2]), (0.052 if nome in [&"sagna_arco", &"sagna_cappio"] else 0.03) / lungo)
 		var quanti := (12 if j == 0 else 7) if lungo * grande < 0.032 else (6 if j == 0 else 3)
 		var n := Cibo.mucchio(_nel_mestolo, nome, quanti)
 		for i in quanti:
