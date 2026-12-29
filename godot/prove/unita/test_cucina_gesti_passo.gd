@@ -238,6 +238,30 @@ func test_i_difetti_del_giro_14() -> void:
 	assert_eq(frigge.get("quale"), &"cipolla", "non una pittula")
 
 
+## In padella va ciò che il passo cala, non quello che le sue parole nominano di passaggio
+func test_in_padella_va_la_cosa_del_passo() -> void:
+	var friggi: GDScript = load("res://cucina/gesti/friggi.gd")
+	for c: Array in [["bistecca alla fiorentina", "metti la bistecca sulla griglia a fuoco ardente.", &"bistecca"],
+			["baccalà alla fiorentina", "quando l'aglio prende colore, metti giù il baccalà.", &"baccala"],
+			["funghi in umido", "quando l'olio sfrigola, metti giù i funghi.", &"fungo"],
+			["pollo alla cacciatora", "spezzetta il pollastro e friggilo nel grasso rimasto.", &"pollo"],
+			["cavolo nero per contorno", "se non hai sugo di carne, fai un battutino di prosciutto e cipolla.", &"soffritto"],
+			["frittata di spinaci", "quando è rosolata da una parte, rivoltala con un piatto.", &"frittata"],
+			["pittule salentine", "friggi la pastella sbattuta a cucchiaiate.", &""]]:
+		assert_eq(friggi.call(&"in_padella", c[1], c[0]), c[2], c[0])
+	for c: Array in [["bistecca alla fiorentina", "Metti la bistecca sulla griglia a fuoco ardente.", 1, true],
+			["frittata di spinaci", "Quando è rosolata da una parte, rivoltala con un piatto.", 1, false],
+			["cardi in teglia", "Quando l'olio comincia a bollire, buttali giù.", 9, false],
+			["funghi in umido", "Metti giù i funghi senza infarinarli.", 10, false]]:
+		var g := _comincia("fry", c[1], c[0])
+		assert_eq([g.get("PEZZI"), g.get("griglia")], [c[2], c[3]], c[0])
+		_gioca(g)
+		assert_eq(g.fatto, 1.0, c[0] + " si finisce")
+		_mani.lascia()
+	assert_eq(CucinaMani.quale({"azione": "fry", "testo": "Fai bollire la zucca nel latte fino a cottura."}, ["torta di zucca", ""]), ["lessa", &"fry"])
+	assert_eq(CucinaMani.quale({"azione": "stir", "testo": "Agitalo ogni giorno.", "luogo": "cantina"}, ["rosolio", ""]), ["mescola", &"knead"])
+
+
 ## Col telefono coricato il pugno sul manico cadeva fuori dallo schermo (restava la manica sospesa)
 func test_friggere_col_telefono_coricato() -> void:
 	for caso: Array in [[Vector2i(750, 342), true], [Vector2i(390, 844), false], [Vector2i(1280, 800), false]]:

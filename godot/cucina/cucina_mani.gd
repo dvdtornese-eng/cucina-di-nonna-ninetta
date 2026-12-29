@@ -52,6 +52,7 @@ const ALTA_PILA := 0.72
 const COL_MOUSE := [["col pollice", "col mouse"], ["col dito", "col mouse"], ["Passa le dita", "Passa il mouse"],
 	["passa il dito", "passa il mouse"], ["Passa il dito", "Passa il mouse"], ["Tieni il dito giù", "Tieni premuto il mouse"],
 	["Tocca l'olio", "Fai clic sull'olio"], ["Tocca l'acqua", "Fai clic sull'acqua"],
+	["Tocca il latte", "Fai clic sul latte"], ["Tocca la griglia", "Fai clic sulla griglia"], ["Tocca la padella", "Fai clic nella padella"],
 	["ogni tocco", "ogni clic"]]
 const DA_TASTIERA := "Va bene anche Spazio tenuto giù."
 const CAMPO := 38.0
@@ -119,6 +120,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	var si_tuffa := azione in [&"stir", &"pour", &"water"] or (azione == &"pick" and testo.begins_with("lessa"))
 	if si_tuffa and Cibo.dice(testo, NELL_ACQUA) and not Cibo.dice(testo, AMMOLLO) and not Lessa.acqua_fredda(testo):
 		return ["lessa", &"fry"]
+	# bollire nel latte non è friggere: pentola e schiumarola
+	if azione == &"fry" and Cibo.dice(testo, "boll\\w+ [^.]*latte"):
+		return ["lessa", &"fry"]
 	# scaldare l'olio e basta: non si gira niente
 	if azione in [&"stir", &"pour", &"fry"] and Cibo.dice(testo, "scald\\w+ [^.]*olio") and not Cibo.dice(testo, "(aggiung|unisc|con |coi |poi |pomodor|aglio|cipoll)"):
 		return ["riscalda", &"fry"]
@@ -151,7 +155,7 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 		if Cibo.dice(testo, "(disco di|stampin)") or Cibo.dice(tutto, "pasticciott"):
 			return ["stampini", azione]
 	# quello che si gira in tavola si gira al tavolo: la ciotola finiva sopra la brace
-	if azione == &"stir" and str(passo.get("luogo", "")) == "tavola":
+	if azione == &"stir" and str(passo.get("luogo", "")) in ["tavola", "cantina", "sala"]:
 		return ["mescola", &"knead"]
 	return [str(GESTI[azione]), azione]
 

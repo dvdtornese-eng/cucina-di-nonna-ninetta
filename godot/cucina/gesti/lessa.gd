@@ -17,12 +17,12 @@ const COSE := [
 	[&"pesce", "pesc[ei]\\b|cernia|trigli|baccal"],
 	[&"carne", "carne|gallina|pollo|vitell|lesso\\b"], [&"cipollina", "cipolline"], [&"fagiolino", "fagiolin"],
 	[&"carciofo", "carciof"], [&"cardo", "cardon"], [&"foglie", "spinac|cavol|cicori|bietol|rap[ae]\\b|verdur|lattug|zangun"],
-	[&"patata", "patat"], [&"pasta", "pasta\\b|tria\\b|sagn"], [&"sedano", "odori|sedano"],
+	[&"zucca", "zucca"], [&"patata", "patat"], [&"pasta", "pasta\\b|tria\\b|sagn"], [&"sedano", "odori|sedano"],
 ]
 ## [quanti, grandezza]
 const MISURE := {&"tarallo": [6, 1.0], &"spaghetti": [6, 1.0], &"maccheroni": [10, 1.0], &"tagliatelle": [9, 1.2], &"frisa": [3, 0.52],
 	&"uovo": [6, 1.0], &"polpo": [1, 1.6], &"carne": [6, 1.3], &"cipollina": [9, 1.0], &"fagiolino": [9, 1.0], &"carciofo": [8, 1.2],
-	&"cardo": [9, 1.0], &"foglie": [9, 0.62], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3]}
+	&"cardo": [9, 1.0], &"foglie": [9, 0.62], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3], &"zucca": [10, 1.0]}
 
 
 static func che_cosa(testo: String, nome: String, ingredienti_ricetta: String) -> StringName:
@@ -56,6 +56,8 @@ func prepara() -> void:
 	raggio = 0.25
 	centro.x = 0.0 if schiuma else 0.035
 	_bolli()
+	if Cibo.dice(testo, "nel latte"):
+		_nel_latte()
 	PEZZI = MISURE[cosa][0]
 	_forma = Vector3.ONE * float(MISURE[cosa][1])
 	_giri.resize(PEZZI)
@@ -83,6 +85,16 @@ func _bolli() -> void:
 	(get_node(^"Pelo") as MeshInstance3D).mesh = Forme.tornio(giri, 56)
 	((_bolle.mesh as QuadMesh).material as StandardMaterial3D).albedo_color = Color(0.93, 0.97, 1.0, 0.8)
 	_fumo.emitting = not calmo
+
+
+## Nella pentola c'è latte: bianco caldo invece dell'acqua
+func _nel_latte() -> void:
+	istruzione = "Tocca il latte: cala dentro"
+	_gocce = Color("f6efdc")
+	_olio.set_shader_parameter(&"fondo", Vector3(0.82, 0.77, 0.64))
+	_olio.set_shader_parameter(&"orlo", Vector3(0.9, 0.86, 0.75))
+	_olio.set_shader_parameter(&"tinta_bolle", Vector3(0.92, 0.88, 0.77))
+	_olio.set_shader_parameter(&"luce_bolle", Vector3(0.99, 0.97, 0.9))
 
 
 ## Le foglie di spinaci e le tagliatelle verdi hanno il loro colore
@@ -126,6 +138,8 @@ static func _maglia(quale_cosa: StringName) -> ArrayMesh:
 			return Cibo.maglia(&"cicoria")
 		&"sedano":
 			return Cibo.maglia(&"sedano")
+		&"zucca":
+			return _fascio(1, 0.026, 0.011, Color("e28a22"))
 	return Cibo.maglia(&"patata")
 
 

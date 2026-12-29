@@ -9,6 +9,8 @@ uniform int quanti = 0;
 uniform float mosso = 1.0; // 0 col movimento ridotto: le bolle stanno ferme
 uniform vec3 fondo = vec3(0.075, 0.175, 0.2);
 uniform vec3 orlo = vec3(0.24, 0.41, 0.45);
+uniform vec3 tinta_bolle = vec3(0.44, 0.63, 0.67); // il latte le vuole crema
+uniform vec3 luce_bolle = vec3(0.8, 0.89, 0.9);
 
 varying vec2 q;
 
@@ -82,8 +84,8 @@ void fragment() {
 		// la bolla: un velo chiaro, l'orlo netto e il puntino di luce in alto a sinistra
 		// il bordo sfuma nell'acqua: netto pareva una goccia posata sopra
 		float dentro = 1.0 - smoothstep(0.55, 1.0, l);
-		c = mix(c, vec3(0.44, 0.63, 0.67), (0.14 + 0.3 * cupola) * dentro);
-		c = mix(c, vec3(0.8, 0.89, 0.9), smoothstep(0.45, 0.75, l) * dentro * (h1 >= h2 ? 0.45 : 0.32));
+		c = mix(c, tinta_bolle, (0.14 + 0.3 * cupola) * dentro);
+		c = mix(c, luce_bolle, smoothstep(0.45, 0.75, l) * dentro * (h1 >= h2 ? 0.45 : 0.32));
 		c = mix(c, vec3(1.0), (1.0 - smoothstep(0.06, 0.34, length(d - vec2(-0.3, -0.36)))) * 0.4);
 	}
 	float bianco = max(grande.w * al_centro, piccola.w * presso_orlo * 0.6) * 0.75;

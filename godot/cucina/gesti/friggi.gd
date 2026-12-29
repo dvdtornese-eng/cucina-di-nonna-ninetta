@@ -10,9 +10,35 @@ const RIPOSO_SCHIUMA := Vector3(0.1, 0.106, 0.128)  ## appoggiata all'orlo, dava
 const GIRO_SCHIUMA := 68.0  ## il manico esce di lato, verso la mano destra (gradi)
 const GIRO_CORICATO := 100.0  ## telefono coricato: il manico gira appena indietro, così il pugno resta nello schermo
 const ALTO_CORICATO := 0.22  ## e la camera si scosta: stretta in altezza stava addosso, restava sospesa la sola manica
+## Che cosa va in padella quando le parole non bastano o ingannano («un battutino di prosciutto» non è carne a tocchi,
+## «quando l'aglio prende colore metti giù il baccalà» non è aglio): [parola del titolo, parola del passo, cibo].
+## Vale la prima riga che torna; parola vuota = tutti
+const IN_PADELLA := [
+	["bistecca", "", &"bistecca"], ["baccal", "baccal", &"baccala"], ["card(i|oni)\\b", "", &"cardo"],
+	["crocchette", "friggil", &"crocchetta"], ["frittata di spinaci", "rivolt\\w+ con un piatto", &"frittata"],
+	["frittata di spinaci", "", &"spinaci"], ["funghi in umido", "fungh", &"fungo"], ["cacciatora", "pollastro", &"pollo"],
+	["scaloppine", "", &"fettina"], ["acciugh", "olio buono", &"acciuga"],
+	["maccheroni alla napoletana", "battuto", &"arrosto"], ["sugo di carne", "rivolta la carne", &"arrosto"],
+	["", "(battut|trito\\b)", &"soffritto"],
+]
+## cibo della tabella → [maglia, forma, quanti pezzi, tinte da crudo a dorato]
+const FATTI := {
+	&"bistecca": [&"bistecca_cruda", Vector3(2.0, 1.7, 2.0), 1, [Color.WHITE, Color.WHITE, Color.WHITE]],
+	&"cardo": [&"cardo", Vector3(1.1, 1.1, 1.1), 9, []],
+	&"crocchetta": [&"patata", Vector3(1.7, 1.1, 0.9), 6, [Color(1.05, 1.08, 1.2), Color(1.0, 0.86, 0.66), Color(0.86, 0.62, 0.4)]],
+	&"frittata": [&"frittata", Vector3.ONE, 1, [Color(1.06, 1.05, 1.0), Color(0.96, 0.9, 0.82), Color(0.86, 0.74, 0.62)]],
+	&"spinaci": [&"foglia_cotta", Vector3(1.15, 1.15, 1.15), 12, [Color(1.3, 1.45, 1.1), Color(1.05, 1.1, 0.95), Color(0.9, 0.9, 0.85)]],
+	&"fungo": [&"fungo", Vector3(1.15, 1.15, 1.15), 10, []],
+	&"pollo": [&"carne", Vector3(1.3, 1.3, 1.3), 6, [Color(1.45, 1.75, 1.7), Color(1.5, 1.45, 1.05), Color(1.35, 1.1, 0.7)]],
+	&"fettina": [&"fettina", Vector3(1.25, 1.25, 1.25), 5, []],
+	&"acciuga": [&"acciuga", Vector3.ONE, 8, [Color(1.0, 1.0, 1.0), Color(0.9, 0.84, 0.74), Color(0.74, 0.62, 0.48)]],
+	&"arrosto": [&"carne", Vector3(2.7, 2.5, 2.7), 1, [Color(1.0, 1.0, 1.0), Color(0.85, 0.66, 0.55), Color(0.72, 0.5, 0.36)]],
+	&"soffritto": [&"cipolla", Vector3.ONE, 18, []],
+}
 
 var PEZZI := 7
 var quale: StringName = &"pittula"
+var griglia := false  ## niente olio: la griglia sulle braci e il forchettone
 var _forma := Vector3.ONE
 var _mm: MultiMesh
 var _schiumarola := Node3D.new()
@@ -37,6 +63,14 @@ func _coricato() -> bool:
 	return s.y < 500.0 and s.x > s.y * 1.5
 
 
+## La riga di IN_PADELLA che vale per questo passo, o &"" se decidono le parole
+static func in_padella(testo: String, nome: String) -> StringName:
+	for c: Array in IN_PADELLA:
+		if (c[0] == "" or Cibo.dice(nome, c[0])) and (c[1] == "" or Cibo.dice(testo, c[1])):
+			return c[2]
+	return &""
+
+
 func prepara() -> void:
 	istruzione = "Tocca l'olio: cala i pezzi"
 	raggio = 0.22
@@ -44,25 +78,13 @@ func prepara() -> void:
 	piano = 0.055
 	elevazione = 58.0
 	Forme.ombra(self, 0.46, 0.46, Vector3(0, -0.012, 0), 0.6)
-	var ferro := Forme.materiale(Color("3b342f"), 0.35, 0.75)
-	Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 0.9, -0.006), Vector2(R * 1.1, 0.06), Vector2(R * 1.14, 0.07), Vector2(R * 1.06, 0.068), Vector2(R * 0.92, 0.012), Vector2(0.001, 0.01)], 44), ferro)
-	# il filo dell'orlo consumato dall'uso: senza, il bordo nero pareva un anello disegnato
-	var orlo := TorusMesh.new()
-	orlo.inner_radius = R * 1.075
-	orlo.outer_radius = R * 1.15
-	orlo.rings = 48
-	orlo.ring_segments = 8
-	var lucido := Forme.materiale(Color("9a8b7e"), 0.4, 0.35)
-	lucido.emission_enabled = true
-	lucido.emission = Color("2c170c")  # il riflesso della brace: nel browser il ferro pieno restava nero
-	Forme.pezzo(self, orlo, lucido, Vector3(0, 0.069, 0))
-	# il manico a sinistra: la destra ha da fare con la schiumarola
-	Forme.pezzo(self, Forme.lastra(0.14, 0.032, 0.018, 0.012), Forme.legno(false), Vector3(-R * 1.55, 0.062, 0))
-	_olio.shader = load("res://cucina/olio.gdshader")
-	_olio.set_shader_parameter(&"raggio", R)
-	_olio.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
 	_schiuma.resize(12)
-	Forme.pezzo(self, Forme.tornio([Vector2(R * 1.0, 0.038), Vector2(R * 0.5, 0.039), Vector2(0.001, 0.039)], 40), _olio).name = "Pelo"
+	var fatto_apposta := in_padella(testo_passo(), ricetta_nome)
+	griglia = fatto_apposta != &"" and ha_parola(["griglia", "gratella"])
+	if griglia:
+		_fai_griglia()
+	else:
+		_fai_padella()
 	# che cosa si frigge lo dicono le parole del passo
 	quale = cibo([&"patata", &"tria", &"pittula", &"melanzana", &"zucchina", &"peperone", &"carne", &"cipolla", &"aglio", &"carciofo",
 		&"pesce", &"triglia", &"baccala", &"gambero", &"seppia", &"polpo"], &"pittula")
@@ -84,8 +106,29 @@ func prepara() -> void:
 	elif quale in Cibo.PESCI:
 		_forma = Vector3.ONE * 1.2
 		PEZZI = 5
+	var maglia := &"tria_fritta" if quale == &"tria" else quale
+	if FATTI.has(fatto_apposta):
+		var f: Array = FATTI[fatto_apposta]
+		quale = fatto_apposta
+		maglia = f[0]
+		_forma = f[1]
+		PEZZI = f[2]
+		_tinte = f[3] if not (f[3] as Array).is_empty() else COLORI
+	elif fatto_apposta != &"":
+		quale = fatto_apposta  # un pesce: stessa misura e numero degli altri
+		maglia = fatto_apposta
+		_forma = Vector3.ONE * 1.2
+		PEZZI = 5
 	_quanti()
-	var tutti := Cibo.mucchio(self, &"tria_fritta" if quale == &"tria" else quale, PEZZI)
+	var tutti: MultiMeshInstance3D
+	if maglia == &"cardo":
+		tutti = Cibo.mucchio(self, &"sedano", PEZZI)
+		tutti.multimesh.instance_count = 0
+		tutti.multimesh.mesh = (load("res://cucina/gesti/lessa.gd") as GDScript).call(&"_maglia", &"cardo")
+		tutti.multimesh.instance_count = PEZZI
+		tutti.material_override = Cibo.materiale(0.6)
+	else:
+		tutti = Cibo.mucchio(self, maglia, PEZZI)
 	tutti.name = "Pezzi"
 	_mm = tutti.multimesh
 	_mm.visible_instance_count = 0
@@ -93,7 +136,10 @@ func prepara() -> void:
 	_salto.resize(PEZZI)
 	add_child(_schiumarola)
 	var acciaio := Forme.acciaio()
-	_paletta_forata(acciaio)
+	if griglia:
+		_forchettone(acciaio)
+	else:
+		_paletta_forata(acciaio)
 	# il manico lungo di una schiumarola vera: la mano resta fuori dal tegame, sopra ciò che cuoce passa solo il ferro
 	var manico := Forme.pezzo(_schiumarola, Forme.lastra(0.012, 0.21, 0.006, 0.005, 0.0015), acciaio, Vector3(0, 0.054, 0.135))
 	manico.rotation.x = deg_to_rad(-27.0)
@@ -110,7 +156,53 @@ func prepara() -> void:
 	_fumo = Forme.nuvola(self, 10, 1.6, 0.07, Color(1, 0.96, 0.88, 0.13), Vector3(0, 0.02, 0), 0.07, 18.0, true)
 	_fumo.emission_sphere_radius = R * 0.55
 	_fumo.position = Vector3(0, 0.09, -0.03)
+	if PEZZI == 1:
+		istruzione = "Tocca la griglia: mettila sopra" if griglia else "Tocca la padella: mettila dentro"
 	_mani_al_lavoro(1.0)
+
+
+## Il tegame di ferro col suo olio
+func _fai_padella() -> void:
+	var ferro := Forme.materiale(Color("3b342f"), 0.35, 0.75)
+	Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 0.9, -0.006), Vector2(R * 1.1, 0.06), Vector2(R * 1.14, 0.07), Vector2(R * 1.06, 0.068), Vector2(R * 0.92, 0.012), Vector2(0.001, 0.01)], 44), ferro)
+	# il filo dell'orlo consumato dall'uso: senza, il bordo nero pareva un anello disegnato
+	var orlo := TorusMesh.new()
+	orlo.inner_radius = R * 1.075
+	orlo.outer_radius = R * 1.15
+	orlo.rings = 48
+	orlo.ring_segments = 8
+	var lucido := Forme.materiale(Color("9a8b7e"), 0.4, 0.35)
+	lucido.emission_enabled = true
+	lucido.emission = Color("2c170c")  # il riflesso della brace: nel browser il ferro pieno restava nero
+	Forme.pezzo(self, orlo, lucido, Vector3(0, 0.069, 0))
+	# il manico a sinistra: la destra ha da fare con la schiumarola
+	Forme.pezzo(self, Forme.lastra(0.14, 0.032, 0.018, 0.012), Forme.legno(false), Vector3(-R * 1.55, 0.062, 0))
+	_olio.shader = load("res://cucina/olio.gdshader")
+	_olio.set_shader_parameter(&"raggio", R)
+	_olio.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
+	Forme.pezzo(self, Forme.tornio([Vector2(R * 1.0, 0.038), Vector2(R * 0.5, 0.039), Vector2(0.001, 0.039)], 40), _olio).name = "Pelo"
+
+
+## La griglia di ferro sulle braci: il telaio, le sbarre e quattro piedi
+func _fai_griglia() -> void:
+	var ferro := Forme.materiale(Color("342e2a"), 0.45, 0.7)
+	ferro.emission_enabled = true
+	ferro.emission = Color("2c170c")
+	for i in 9:
+		var x := lerpf(-0.132, 0.132, i / 8.0)
+		Forme.pezzo(self, Forme.lastra(0.009, 0.25, 0.008, 0.004, 0.0015), ferro, Vector3(x, 0.033, 0))
+	for z: float in [-0.125, 0.125]:
+		Forme.pezzo(self, Forme.lastra(0.3, 0.013, 0.012, 0.005, 0.002), ferro, Vector3(0, 0.032, z))
+		for x: float in [-0.14, 0.14]:
+			Forme.pezzo(self, Forme.lastra(0.012, 0.012, 0.04, 0.004, 0.001), ferro, Vector3(x, 0.008, z))
+
+
+## Il forchettone a due punte: sulla griglia la carne si volta con quello
+func _forchettone(acciaio: StandardMaterial3D) -> void:
+	for x: float in [-0.011, 0.011]:
+		var punta := Forme.pezzo(_schiumarola, Forme.lastra(0.005, 0.07, 0.004, 0.0022, 0.001), acciaio, Vector3(x, 0.0, 0.004))
+		punta.rotation.x = deg_to_rad(-6.0)
+	Forme.pezzo(_schiumarola, Forme.lastra(0.03, 0.012, 0.005, 0.004, 0.001), acciaio, Vector3(0, 0.005, 0.042))
 
 
 ## La schiumarola: il disco cavo di ferro con i suoi buchi
@@ -165,6 +257,8 @@ func _cala(p: Vector3) -> void:
 	for altro in _posti:
 		if altro.distance_to(q) < _spazio():
 			return
+	if PEZZI == 1:
+		q = Vector3(0, 0.045, 0)  # il pezzo grosso sta nel mezzo, ovunque si tocchi
 	var i := _posti.size()
 	_posti.append(q)
 	_mm.visible_instance_count = i + 1
@@ -178,6 +272,8 @@ func _cala(p: Vector3) -> void:
 	fatto = 0.3 * _posti.size() / PEZZI
 	if _posti.size() == PEZZI and fatto < 1.0:
 		istruzione = "Girali due volte con la schiumarola"
+		if PEZZI == 1:
+			istruzione = "Girala due volte " + ("col forchettone" if griglia else "con la schiumarola")
 
 
 ## Le bolle stanno tutt'attorno ai pezzi
@@ -187,7 +283,7 @@ func _punti_bolle() -> void:
 		for k in 10:
 			punti.append(Vector3(p.x + cos(TAU * k / 10.0) * 0.033, 0.042, p.z + sin(TAU * k / 10.0) * 0.033))
 	_bolle.emission_points = punti
-	_bolle.emitting = not calmo
+	_bolle.emitting = not calmo and not griglia
 
 
 func _metti(i: int) -> void:
@@ -211,15 +307,17 @@ func muovi(p: Vector3) -> void:
 		return
 	var sotto := -1
 	for i in PEZZI:
-		if Vector2(p.x - _posti[i].x, p.z - _posti[i].z).length() < 0.034:
+		if Vector2(p.x - _posti[i].x, p.z - _posti[i].z).length() < (0.08 if PEZZI == 1 else 0.034):
 			sotto = i
 	if sotto >= 0 and sotto != _sopra and _giri[sotto] < 2 and _salto[sotto] <= 0.0:
 		_giri[sotto] += 1
 		_salto[sotto] = 0.35
 		_mm.set_instance_color(sotto, _tinte[_giri[sotto]])
+		if quale == &"bistecca":  # voltata, mostra la faccia rosolata con le righe della griglia
+			_mm.mesh = Cibo.maglia(&"bistecca")
 		momento(&"posa", p, 200)
 		vibra(12)
-		sbuffo(&"gocce", _posti[sotto], _gocce)
+		sbuffo(&"gocce", _posti[sotto], Color("ff9a3c") if griglia else _gocce)
 		if _giri[sotto] >= 2:
 			pezzo_fatto(_posti[sotto])
 		var tutti := 0
@@ -288,8 +386,9 @@ func _passo_schiuma(delta: float) -> void:
 		var voluta := 1.0 if _salto[i] > 0.0 else (0.62 if _giri[i] < 2 else 0.45)
 		var f := maxf(voluta, _schiuma[i].z - delta * 0.25) if _schiuma[i].z > 0.0 else 1.35
 		_schiuma[i] = Vector4(_posti[i].x, _posti[i].z, f, 0.0)
-	_olio.set_shader_parameter(&"pezzi", _schiuma)
-	_olio.set_shader_parameter(&"quanti", _posti.size())
+	if _olio.shader:
+		_olio.set_shader_parameter(&"pezzi", _schiuma)
+		_olio.set_shader_parameter(&"quanti", _posti.size())
 
 
 func _exit_tree() -> void:

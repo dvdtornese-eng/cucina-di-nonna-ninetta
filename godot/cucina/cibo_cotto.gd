@@ -211,23 +211,77 @@ static func spicchio_cotto() -> ArrayMesh:
 	return st.commit()
 
 
-## La fiorentina: una fetta alta col suo filo di grasso, i segni della brace e l'osso a T appoggiato sopra
-static func bistecca() -> ArrayMesh:
+## Un tondo schiacciato fatto a griglia (non a spicchi: al centro i colori facevano la stella).
+## `bordo` dà il contorno secondo l'angolo, `tinta` il colore delle due facce e del fianco
+static func _disco(rx: float, rz: float, alto: float, bordo: Callable, tinta: Callable) -> ArrayMesh:
+	const N := 36
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var punto := func(i: int, j: int, su: float) -> Vector3:
+		var u := 2.0 * i / N - 1.0
+		var v := 2.0 * j / N - 1.0
+		var q := Vector2(u * sqrt(1.0 - v * v * 0.5), v * sqrt(1.0 - u * u * 0.5))
+		var k: float = bordo.call(q.angle())
+		var spalla := smoothstep(0.82, 1.0, q.length())  # l'orlo un poco smussato
+		return Vector3(q.x * rx * k, su * alto * (0.5 - 0.22 * spalla), q.y * rz * k)
+	for su: float in [1.0, -1.0]:
+		var base := 0 if su > 0.0 else (N + 1) * (N + 1)
+		for j in N + 1:
+			for i in N + 1:
+				var p: Vector3 = punto.call(i, j, su)
+				st.set_color(tinta.call(p))
+				st.add_vertex(p)
+		for j in N:
+			for i in N:
+				var q := base + j * (N + 1) + i
+				var giro := [q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1]
+				if su < 0.0:
+					giro.reverse()
+				for k: int in giro:
+					st.add_index(k)
+	# il fianco: le due facce si uniscono lungo il contorno
+	var contorno: Array[Vector2i] = []
+	for i in N:
+		contorno.append(Vector2i(i, 0))
+	for j in N:
+		contorno.append(Vector2i(N, j))
+	for i in N:
+		contorno.append(Vector2i(N - i, N))
+	for j in N:
+		contorno.append(Vector2i(0, N - j))
+	var primo := 2 * (N + 1) * (N + 1)
+	for c in contorno:
+		for su: float in [1.0, -1.0]:
+			var p: Vector3 = punto.call(c.x, c.y, su)
+			st.set_color(tinta.call(p * Vector3(1.0, 0.0, 1.0)))
+			st.add_vertex(p)
+	for n in contorno.size():
+		var q := primo + n * 2
+		var r := primo + (n + 1) % contorno.size() * 2
+		for k: int in [q, q + 1, r, r, q + 1, r + 1]:
+			st.add_index(k)
+	st.generate_normals()
+	return st.commit()
+
+
+## La fiorentina: una fetta alta col suo filo di grasso e l'osso a T; `cotta` ha i segni della brace,
+## cruda è rossa venata di bianco
+static func bistecca(cotta: bool = true) -> ArrayMesh:
 	var orlo := func(a: float) -> float: return 1.0 + 0.12 * sin(a * 2.0 + 0.7) + 0.06 * sin(a * 3.0)
-	var punto := func(i: int, a: float) -> Vector3:
-		# giri fitti fino in mezzo alla faccia di sopra: con un giro solo i colori si spalmavano a spicchi (pareva una crostata)
-		var q := i / 3.0 * 0.95 if i < 4 else (1.0 if i < 6 else 0.96 * (1.0 - (i - 6) / 19.0))
-		var y := -0.009 if i < 4 else (-0.004 if i == 4 else (0.005 if i == 5 else 0.009))
-		var k: float = q * orlo.call(a)
-		return Vector3(cos(a) * k * 0.06, y, sin(a) * k * 0.045)
+	var vene := Cibo._rumore(65, 90.0)
 	var tinta := func(p: Vector3) -> Color:
 		var piatto := Vector2(p.x / 0.06, p.z / 0.045)
-		if piatto.length() / float(orlo.call(piatto.angle())) > 0.88:
-			return Color("e2c394")
-		var riga := fposmod(p.x + p.z * 0.7, 0.022)
-		return Color("3a190b") if riga < 0.006 else Color("8a4020").lerp(Color("6c2c14"), clampf(sin(p.x * 300.0) * sin(p.z * 380.0), 0.0, 1.0))
+		var fuori := piatto.length() / float(orlo.call(piatto.angle()))
+		if fuori > 0.86 and piatto.y > -0.2:
+			return Color("e2c394") if cotta else Color("f1dcc4")
+		if cotta:
+			var riga := fposmod(p.x + p.z * 0.7, 0.024)
+			var c := Color("8a4020").lerp(Color("6c2c14"), clampf(vene.get_noise_3dv(p) * 3.0, 0.0, 1.0))
+			return c.lerp(Color("2e1308"), 1.0 - smoothstep(0.004, 0.008, riga))
+		var rosso := Color("a3322c").lerp(Color("c0524a"), clampf(vene.get_noise_3dv(p * 0.6) * 2.0 + 0.5, 0.0, 1.0))
+		return rosso.lerp(Color("eccfc0"), clampf(vene.get_noise_3dv(p * 1.3 + Vector3(5, 0, 2)) * 5.0 - 0.9, 0.0, 0.8))
 	var st := SurfaceTool.new()
-	st.append_from(Cibo._solido(26, 60, punto, tinta), 0, Transform3D.IDENTITY)
+	st.append_from(_disco(0.06, 0.045, 0.018, orlo, tinta), 0, Transform3D.IDENTITY)
 	# l'osso: il gambo lungo e la testa di traverso, pezzi a parte coi bordi netti
 	var osso := Color("efe5cd")
 	var gambo := func(t: float) -> Vector3: return Vector3(-0.008, 0.0099, lerpf(-0.027, 0.026, t))
@@ -237,6 +291,10 @@ static func bistecca() -> ArrayMesh:
 	var largo_testa := func(t: float) -> Vector3: return Vector3(0, 0, 0.0044 - 0.0014 * sin(PI * t))
 	st.append_from(Cibo.nastro(8, testa, largo_testa, osso, osso.darkened(0.16)), 0, Transform3D.IDENTITY)
 	return st.commit()
+
+
+static func bistecca_cruda() -> ArrayMesh:
+	return bistecca(false)
 
 
 # ---------------------------------------------------------------- il mare
@@ -470,3 +528,62 @@ static func seppia() -> ArrayMesh:
 	var asse := func(t: float) -> Vector3: return Vector3((t - 0.5) * 0.046, 0.003 + sin(PI * t) * 0.006, sin(t * 4.0) * 0.004)
 	var traverso := func(_t: float) -> Vector3: return Vector3(0, 0, 0.0062)
 	return Cibo.nastro(10, asse, traverso, Color("f8f3ea"), Color("ddcdb6"), 0.3)
+
+
+# ---------------------------------------------------------------- quello che va in padella
+
+
+## La frittata di spinaci: un tondo dorato con l'orlo più cotto e le foglie che affiorano
+static func frittata() -> ArrayMesh:
+	var macchie := Cibo._rumore(61, 55.0)
+	var orlo := func(a: float) -> float: return 1.0 + 0.035 * sin(a * 5.0 + 1.0)
+	var tinta := func(p: Vector3) -> Color:
+		var c := Color("e8b43a").lerp(Color("c9801f"), clampf(macchie.get_noise_3dv(p * 1.6) * 2.2, 0.0, 1.0))
+		c = c.lerp(Color("4d6a22"), clampf(macchie.get_noise_3dv(p * 2.6 + Vector3(9, 0, 4)) * 6.0 - 1.1, 0.0, 0.85))
+		return c.lerp(Color("9c5a16"), smoothstep(0.074, 0.088, Vector2(p.x, p.z).length()))
+	return _disco(0.088, 0.088, 0.013, orlo, tinta)
+
+
+## Una fetta di fungo: il cappello a mezza luna e il gambo corto e largo, piatti
+static func fungo() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	var cappello := func(i: int, a: float) -> Vector3:
+		var q := PI * i / 8.0
+		var v := Vector3(cos(a) * sin(q) * 0.019, sin(a) * sin(q) * 0.0042, -cos(q) * 0.013)
+		if v.z > 0.0:
+			v.z *= 0.25  # sotto il cappello è quasi dritto
+		return v + Vector3(0, 0, -0.006)
+	var bruno := func(p: Vector3) -> Color:
+		return Color("7a4a26") if p.z < -0.012 or absf(p.x) > 0.015 else Color("e9d8b4")
+	st.append_from(Cibo._solido(9, 18, cappello, bruno), 0, Transform3D.IDENTITY)
+	var gambo := func(i: int, a: float) -> Vector3:
+		var r: float = [0.0004, 0.0062, 0.0058, 0.0066, 0.0004][i]
+		return Vector3(cos(a) * r, sin(a) * minf(r, 0.0038), [-0.007, -0.006, 0.006, 0.016, 0.0165][i])
+	var chiaro := func(_p: Vector3) -> Color: return Color("efe2c2")
+	st.append_from(Cibo._solido(5, 12, gambo, chiaro), 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## Una scaloppina: la fettina sottile, rosa chiaro, col suo filo di grasso
+static func fettina() -> ArrayMesh:
+	var venature := Cibo._rumore(63, 70.0)
+	var punto := func(i: int, a: float) -> Vector3:
+		var q: float = [0.02, 0.55, 0.9, 1.0, 0.9, 0.55, 0.02][i]
+		var k := q * (1.0 + 0.1 * sin(a * 3.0 + 0.6) + 0.05 * sin(a * 5.0))
+		return Vector3(cos(a) * k * 0.033, [-0.0032, -0.003, -0.0024, 0.0, 0.0028, 0.0036, 0.004][i], sin(a) * k * 0.024)
+	var tinta := func(p: Vector3) -> Color:
+		var c := Color("c97f72").lerp(Color("dfa294"), clampf(0.5 + venature.get_noise_3dv(p) * 1.6, 0.0, 1.0))
+		return c.lerp(Color("f1ddc9"), clampf(Vector2(p.x / 0.033, p.z / 0.024).length() * 7.0 - 6.0, 0.0, 1.0))
+	return Cibo._solido(7, 26, punto, tinta)
+
+
+## Un'acciuga diliscata: il filetto stretto, argento sui fianchi e scuro sul dorso
+static func acciuga() -> ArrayMesh:
+	var punto := func(i: int, a: float) -> Vector3:
+		var t := i / 10.0
+		var grosso := maxf(0.0004, sin(PI * clampf(t * 0.94 + 0.03, 0.0, 1.0)))
+		return Vector3((t - 0.5) * 0.058, sin(a) * 0.0032 * grosso, cos(a) * 0.0075 * grosso + sin(t * PI) * 0.005)
+	var tinta := func(p: Vector3) -> Color:
+		var dorso := clampf((p.z - sin((p.x / 0.058 + 0.5) * PI) * 0.005) * 260.0, 0.0, 1.0)
+		return Color("b9b2a4").lerp(Color("5d4a3a"), dorso)
+	return Cibo._solido(11, 12, punto, tinta)
