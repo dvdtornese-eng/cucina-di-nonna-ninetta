@@ -3,6 +3,8 @@ extends GestoMani
 
 const R := 0.14
 const GIRI := 6.0
+const COPPA := Vector2(0.034, 0.048)  ## mezza larghezza e mezza lunghezza della coppa del mestolo
+const GIRATO := 1.134  ## 65°: il manico esce di lato, verso la mano destra
 ## parole → colore fresco, colore addensato (vale la prima riga che combacia)
 const COLORI := [
 	["pastella", "e9cf8c", "dcb768"],
@@ -105,27 +107,46 @@ func prepara() -> void:
 	disco.subdivide_depth = 56 if cremoso else 40
 	Forme.pezzo(self, disco, _liquido, Vector3(0, 0.062, 0)).name = "Sugo"
 	add_child(_mestolo)
-	# mestolo di legno: una paletta ovale piena e un poco bombata, lunga nel verso del manico e sopra il pelo del sugo
-	# (con l'orlo chiaro e il centro scuro, da sopra pareva una ciambella)
-	var conca := [Vector2(0.001, -0.012), Vector2(0.024, -0.009), Vector2(0.036, 0.002), Vector2(0.03, 0.008), Vector2(0.018, 0.0105), Vector2(0.001, 0.0115)]
+	# mestolo di legno: la coppa affonda nel sugo (di lei esce l'orlo dalla parte del manico, il resto si vede
+	# in trasparenza: lo disegna il sugo) e il manico le entra nell'orlo
 	var legno := Forme.legno().duplicate() as StandardMaterial3D
-	legno.vertex_color_use_as_albedo = true
+	legno.albedo_color = Color(0.8, 0.73, 0.66)
 	legno.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var paletta := Forme.pezzo(_mestolo, Forme.tornio(conca, 24, func(i: int, _a: float) -> Color: return Color.WHITE.darkened(0.06 if i == 2 else 0.0)), legno, Vector3(0, 0.069, 0))
-	paletta.scale = Vector3(0.78, 1.0, 1.6)
-	paletta.rotation = Vector3(deg_to_rad(6.0), deg_to_rad(65.0), 0)
-	var manico := CylinderMesh.new()
-	manico.top_radius = 0.011
-	manico.bottom_radius = 0.008
-	manico.height = 0.23
-	manico.radial_segments = 12
 	_mestolo.add_child(_manico_perno)
-	var m := Forme.pezzo(_manico_perno, manico, Forme.legno(), Vector3(0, 0.158, 0.06))
-	m.rotation.x = deg_to_rad(32.0)
+	var profilo := [Vector2(0.001, -0.022), Vector2(0.024, -0.018), Vector2(0.036, -0.008), Vector2(0.04, 0.003), Vector2(0.038, 0.007),
+		Vector2(0.032, 0.005), Vector2(0.026, -0.001), Vector2(0.015, -0.004), Vector2(0.001, -0.005)]
+	var coppa := Forme.pezzo(_manico_perno, Forme.tornio(profilo, 32), legno, Vector3(0, 0.065, 0))
+	coppa.scale = Vector3(COPPA.x / 0.04, 1.0, COPPA.y / 0.04)
+	coppa.rotation.x = deg_to_rad(-13.0)
+	coppa.name = "Coppa"
+	var da := Vector3(0, 0.07, 0.043)  # sull'orlo, dalla parte di chi tiene
+	var a := Vector3(0, 0.25, 0.115)
+	var piega := atan2(a.z - da.z, a.y - da.y)
+	var manico := CylinderMesh.new()
+	manico.top_radius = 0.0095
+	manico.bottom_radius = 0.0085
+	manico.height = da.distance_to(a)
+	manico.radial_segments = 12
+	Forme.pezzo(_manico_perno, manico, legno, (da + a) / 2.0).rotation.x = piega
+	var collo := CylinderMesh.new()  # si allarga dove entra nella coppa
+	collo.top_radius = 0.0088
+	collo.bottom_radius = 0.016
+	collo.height = 0.036
+	collo.radial_segments = 12
+	Forme.pezzo(_manico_perno, collo, legno, da.lerp(a, 0.07)).rotation.x = piega
+	var pomo := SphereMesh.new()
+	pomo.radius = 0.0095
+	pomo.height = 0.019
+	pomo.radial_segments = 12
+	pomo.rings = 6
+	Forme.pezzo(_manico_perno, pomo, legno, a)
 	# il manico esce di lato, verso la mano destra, così si vede tutto
-	_manico_perno.rotation.y = deg_to_rad(65.0)
+	_manico_perno.rotation.y = GIRATO
 	_mestolo.position = Vector3(0, 0, 0.06)
 	_mestolo.visible = not _con_mano
+	_liquido.set_shader_parameter(&"coppa_misure", COPPA)
+	_liquido.set_shader_parameter(&"coppa_giro", GIRATO)
+	_vela_coppa()
 	_mani_al_lavoro(1.0)
 	_metti_pezzi()
 	_vapore = Forme.nuvola(self, 9, 1.8, 0.042, Color(1, 0.97, 0.92, 0.09), Vector3(0, 0.02, 0), 0.07, 16.0, true)
@@ -147,10 +168,17 @@ func prepara() -> void:
 	_tinta = tinte[0]
 
 
+## Il sugo disegna in trasparenza la coppa che ci sta dentro
+func _vela_coppa() -> void:
+	_liquido.set_shader_parameter(&"coppa", Vector3(_mestolo.position.x, _mestolo.position.z, 0.0 if _con_mano else 1.0))
+
+
 func _metti_pezzi() -> void:
 	_si_disfa = Cibo.dice(testo_passo(), "(crema|frulla|riduci|disf|schiaccia)")
 	var quali := pezzi(self)
 	var i := 0
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 5
 	for nome in quali:
 		var quanti := int(NEL_TEGAME[nome] / (1.0 if quali.size() == 1 else 1.5))
 		# la carne entra cruda solo se il passo la mette a rosolare: allora si colora mescolando
@@ -161,8 +189,8 @@ func _metti_pezzi() -> void:
 		var posa: Array = []
 		for k in n.multimesh.instance_count:
 			i += 1
-			# due passi diversi per distanza e angolo, sennò i pezzi si mettevano in cerchi
-			posa.append([R * 0.88 * sqrt(fmod(i * 0.7548777, 1.0) * 0.94 + 0.03), i * 2.39996])
+			# sparsi a caso: con due passi regolari i pezzi si mettevano in file
+			posa.append([R * 0.88 * sqrt(sorte.randf() * 0.94 + 0.03), i * 2.39996 + sorte.randf_range(-0.9, 0.9)])
 		_mucchi.append(n)
 		_posa.append(posa)
 	_galleggia()
@@ -181,8 +209,8 @@ func _galleggia() -> void:
 			var a: float = _posa[n][k][1] + _gira * (1.0 - r / R * 0.18)
 			var p := Vector2(cos(a), sin(a)) * r
 			var via := p - m
-			if via.length() < 0.042:
-				p = m + (via.normalized() if via.length() > 0.001 else Vector2.RIGHT) * 0.042
+			if via.length() < COPPA.y:
+				p = m + (via.normalized() if via.length() > 0.001 else Vector2.RIGHT) * COPPA.y
 			p = p.limit_length(R * 0.9)
 			var base := Basis(Vector3.UP, -a + k * 1.7) * Basis(Vector3.RIGHT, sin(k * 5.3 + _gira * 0.7) * 0.35)
 			mm.set_instance_transform(k, Transform3D(base.scaled(Vector3.ONE * grandezza), Vector3(p.x, y + 0.0025 * sin(k * 3.1 + _gira), p.y)))
@@ -223,7 +251,7 @@ func _mani_al_lavoro(delta: float) -> void:
 			ManiNonna.base_mano(1, 58.0, 34.0, -8.0), delta, 24.0)
 		impugna(-1, Vector3(-R * 1.14 - 0.004, 0.092, 0.008), Vector3(0, 0, -1), Vector3(0.7, -0.25, -0.68), delta)  # regge l'orlo
 		return
-	impugna(1, _mestolo.position + _manico_perno.basis * Vector3(0, 0.232, 0.106), _manico_perno.basis * Vector3(0, 0.848, 0.53),
+	impugna(1, _mestolo.position + _manico_perno.basis * Vector3(0, 0.232, 0.108), _manico_perno.basis * Vector3(0, 0.928, 0.371),
 		Vector3(-1.0, -0.3, -0.3), delta, 24.0)
 	impugna(-1, Vector3(-R * 1.16 - 0.03, 0.09, 0.008), Vector3(0, 0, -1), Vector3(0.7, -0.25, -0.68), delta)
 
@@ -235,6 +263,8 @@ func guida(t: float) -> Vector3:
 func _process(delta: float) -> void:
 	var meta := Vector3(dito.x, 0, dito.z).limit_length(R * 0.7) if premuto else _mestolo.position
 	_mestolo.position = _mestolo.position.lerp(meta, 1.0 - exp(-delta * 16.0))
+	_mestolo.position.y = -0.012 * fatto  # segue il sugo che cala
+	_vela_coppa()
 	_mani_al_lavoro(delta)
 	_veloce = lerpf(_veloce, 0.0, 1.0 - exp(-delta * 1.8))
 	continuo(&"mestolo", clampf(absf(_veloce) / 2.0, 0.0, 1.0) if premuto and not _con_mano else 0.0)

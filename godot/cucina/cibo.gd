@@ -506,13 +506,17 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 		&"gnocchi":
 			return gnocco(1.0)
 		&"orecchietta":
-			# una cupoletta con la schiena ruvida e il bordo più liscio
+			# l'orecchio: centro sottile e ruvido, orlo spesso e liscio che si alza tutto attorno
 			var r := _rumore(19, 260.0)
 			var punto := func(i: int, a: float) -> Vector3:
 				var t := i / 8.0
-				var su := 0.011 * (1.0 - t * t)
-				return Vector3(cos(a) * t * 0.017, su + r.get_noise_2d(cos(a) * t * 0.017, sin(a) * t * 0.017) * 0.0016, sin(a) * t * 0.017)
-			var tinta := func(p: Vector3) -> Color: return Color("e6d19a").darkened(clampf(r.get_noise_3dv(p) * 0.3, 0.0, 0.2))
+				var x := cos(a) * t * 0.017
+				var z := sin(a) * t * 0.015
+				var su := 0.0045 + 0.0055 * smoothstep(0.35, 0.85, t) - 0.003 * smoothstep(0.88, 1.0, t)
+				return Vector3(x, su + r.get_noise_2d(x, z) * 0.0018 * (1.0 - t), z)
+			var tinta := func(p: Vector3) -> Color:
+				var fuori := smoothstep(0.45, 0.85, Vector2(p.x / 0.017, p.z / 0.015).length())
+				return Color("b98c42").lerp(Color("dcc07a"), fuori).darkened(clampf(r.get_noise_3dv(p) * 0.3, 0.0, 0.2))
 			return _solido(9, 16, punto, tinta)
 		&"pittula":
 			return _palla(Vector3(0.029, 0.022, 0.026), Color("a35f18"), Color("efc063"), 0.46, 23, 26, 0.2)

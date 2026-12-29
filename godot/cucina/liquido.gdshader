@@ -12,6 +12,10 @@ uniform float vellutato = 0.0; // creme e puree: coprenti e lisce, con le volute
 uniform float scurisce = 1.0; // 0 per il latte, che scaldandosi non cambia colore
 uniform vec3 chiaro : source_color;
 uniform vec3 denso : source_color;
+uniform vec3 coppa = vec3(0.0); // la coppa del mestolo immersa: centro (x, z) e 1 se c'è
+uniform vec2 coppa_misure = vec2(0.034, 0.048);
+uniform float coppa_giro = 0.0;
+uniform vec3 legno : source_color = vec3(0.66, 0.46, 0.25);
 
 varying vec2 q;
 
@@ -63,6 +67,13 @@ void fragment() {
 	c *= mix(1.0, 0.7, addensato * (1.0 - vellutato) * scurisce);
 	// la crema non scurisce: le volute la segnano appena
 	c *= 1.0 + voluta(q) * 0.06 * vellutato * (0.3 + 0.7 * addensato);
+	if (coppa.z > 0.5) {
+		// il legno visto attraverso il sugo: l'orlo più chiaro, il fondo in ombra
+		vec2 p = q - coppa.xy;
+		float cs = cos(coppa_giro), sn = sin(coppa_giro);
+		float e = length(vec2(p.x * cs - p.y * sn, p.x * sn + p.y * cs) / coppa_misure);
+		c = mix(c, legno * mix(0.9, 1.2, smoothstep(0.45, 0.9, e)), (1.0 - smoothstep(0.95, 1.08, e)) * 0.72);
+	}
 	ALBEDO = c;
 	ROUGHNESS = mix(mix(0.14, 0.34, addensato), 0.27, vellutato);
 	SPECULAR = 0.45;

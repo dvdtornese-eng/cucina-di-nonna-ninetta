@@ -162,6 +162,37 @@ func test_il_pasticciotto_si_posa_con_la_paletta() -> void:
 	_mani.lascia()
 
 
+## la paletta è per i pezzi grossi: la pasta arriva in un mestolo pieno, che si vuota nel piatto
+func test_la_pasta_si_serve_col_mestolo_pieno() -> void:
+	_apri(Vector2i(390, 844))
+	_mani.prova_gesto("plate", "Servi le orecchiette con le cime di rapa.", "Orecchiette con cime di rapa")
+	var g := _mani.gesto
+	assert_false(g.get(&"_paletta"), "mestolo, non paletta")
+	var dentro := (g.get(&"_nel_mestolo") as Node3D).get_children().filter(func(n: Node) -> bool: return n is MultiMeshInstance3D)
+	assert_eq(dentro.size(), 2, "orecchiette e cime nel mestolo")
+	g.premi(Vector3(0, g.piano, 0))
+	for i in 80:
+		g.call(&"_process", 0.05)
+	for n: MultiMeshInstance3D in g.get(&"_pezzi"):
+		assert_eq(n.multimesh.visible_instance_count, n.multimesh.instance_count, "%s: tutti nel piatto" % n.name)
+	for n: MultiMeshInstance3D in dentro:
+		assert_eq(n.multimesh.visible_instance_count, 0, "%s: il mestolo resta vuoto" % n.name)
+	_mani.lascia()
+
+
+## girando, la coppa del mestolo sta nel sugo e il sugo la disegna in trasparenza
+func test_il_mestolo_affonda_nel_sugo() -> void:
+	_apri(Vector2i(390, 844))
+	_mani.prova_gesto("stir", "Gira il sugo di pomodoro.")
+	var g := _mani.gesto
+	var coppa := g.find_child("Coppa", true, false) as Node3D
+	assert_not_null(coppa)
+	assert_lt(coppa.global_position.y - (g.get_node("Sugo") as Node3D).global_position.y, 0.006, "l'orlo è appena sopra il sugo")
+	var sugo: ShaderMaterial = g.get(&"_liquido")
+	assert_eq((sugo.get_shader_parameter(&"coppa") as Vector3).z, 1.0)
+	_mani.lascia()
+
+
 ## un piatto senza condimento, col dito ancora giù: niente errore, e il mestolo non resta appeso in aria
 func test_senza_condimento_nessun_errore_e_l_attrezzo_se_ne_va() -> void:
 	for testo: String in ["Impiatta il pasticciotto", "Servi le pittule"]:
