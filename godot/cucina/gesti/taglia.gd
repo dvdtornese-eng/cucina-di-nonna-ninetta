@@ -79,6 +79,8 @@ func prepara() -> void:
 			var f := Forme.pezzo(self, Cibo.foglia(0.11, 0.085, Color("3f6e30"), Color("d8e8b0"), 0.16, 3 + k), Cibo.materiale(0.6),
 				Vector3(-0.03, 0.004, 0.072 * lato))
 			f.rotation.y = (0.35 if k == 0 else PI + 0.45)
+	if quale != &"cotognata":
+		_fai_dadini()
 	if quale == &"aglio":  # due spicchi già staccati dietro la testa: così si capisce che cos'è
 		for k in 2:
 			var spicchio := Forme.pezzo(self, Cibo.maglia(&"aglio"), Cibo.materiale(0.5), Vector3(-0.022 + k * 0.042, 0.01, 0.058 + k * 0.008))
@@ -100,9 +102,9 @@ func _fai_coltello() -> void:
 	var lama := Forme.pezzo(_coltello, Forme.lastra(0.19, 0.05, 0.0035, 0.018, 0.0012), Forme.acciaio(), Vector3(0, 0.025, -0.015))
 	lama.rotation = Vector3(deg_to_rad(90.0), deg_to_rad(90.0), 0)
 	Forme.pezzo(_coltello, Forme.lastra(0.026, 0.11, 0.022, 0.011), Forme.legno(false), Vector3(0, 0.035, 0.13))
-	_coltello.position = Vector3(_lungo / 2.0, _alto * 1.1, 0.03)
-	# un filo inclinato, così si vede il piatto della lama
-	_coltello.rotation.z = -0.5
+	_coltello.position = Vector3(_taglio_x(), _sotto_lama(), 0.03)
+	# appena inclinato: coricato di più, il piatto della lama finiva accanto alla cosa
+	_coltello.rotation.z = -0.14
 
 
 ## La mezzaluna: una lama curva con un pomolo di legno a ciascun capo
@@ -124,8 +126,28 @@ func _fai_lunetta() -> void:
 	var pomolo := Forme.tornio([Vector2(0.001, -0.026), Vector2(0.01, -0.024), Vector2(0.012, 0.0), Vector2(0.015, 0.02), Vector2(0.001, 0.028)], 16)
 	for capo: float in [-1.0, 1.0]:
 		Forme.pezzo(_coltello, pomolo, Forme.legno(false), Vector3(0, 0.085, -0.015 + capo * MEZZA))
-	_coltello.position = Vector3(_lungo / 2.0, _alto * 1.1, 0.03)
+	_coltello.position = Vector3(_taglio_x(), _sotto_lama(), 0.03)
 	_coltello.rotation.z = -1.05  # coricata quasi di piatto: da sopra si vede la mezzaluna, non il dorso
+
+
+## La cotognata e il candito «a dadini», se il passo li nomina insieme a ciò che si taglia: già pronti davanti
+func _fai_dadini() -> void:
+	if not Cibo.dice(testo_passo(), "dadin"):
+		return
+	var da := -_lungo / 2.0 + 0.01
+	if Cibo.dice(testo_passo(), "cotognata"):
+		var cotognata := Forme.materiale(Color("8f3410"), 0.7)
+		Forme.pezzo(self, Forme.lastra(0.042, 0.032, 0.02, 0.003), cotognata, Vector3(da, 0.01, _fondo + 0.05)).rotation.y = 0.2
+		for k in 7:
+			var dado := Forme.pezzo(self, Forme.lastra(0.011, 0.011, 0.011, 0.0015), cotognata,
+				Vector3(da + 0.034 + 0.011 * (k % 3) + 0.003 * Cibo.caso(k, 61), 0.0055, _fondo + 0.036 + 0.013 * (k / 3) + 0.003 * Cibo.caso(k, 62)))
+			dado.rotation.y = 1.4 * Cibo.caso(k, 63)
+	if Cibo.dice(testo_passo(), "candit"):
+		for k in 7:
+			var candito := Forme.materiale(Color(["d9861a", "7d9a2c", "d9a21c"][k % 3]), 0.45)
+			var dado := Forme.pezzo(self, Forme.lastra(0.01, 0.01, 0.01, 0.0015), candito,
+				Vector3(da + 0.082 + 0.012 * (k % 3) + 0.003 * Cibo.caso(k, 64), 0.005, _fondo + 0.04 + 0.012 * (k / 3) + 0.003 * Cibo.caso(k, 65)))
+			dado.rotation.y = 1.4 * Cibo.caso(k, 66)
 
 
 ## Il picciolo con le sue foglioline, in punta: è quello che fa di una palla rossa un pomodoro
@@ -163,6 +185,20 @@ func _mani_al_lavoro(delta: float) -> void:
 		impugna(-1, _coltello.position + b * Vector3(0, 0.083, -0.1), b * Vector3.UP, Vector3(0.8, -0.55, 0.4), delta, 30.0)
 		return
 	impugna_attrezzo(1, _coltello.position + b * Vector3(0, 0.035, 0.138), b * Vector3.FORWARD, delta, 30.0)
+
+
+## La quota a cui il filo sta appoggiato sulla cosa, lì dove taglierà: non per aria
+func _sotto_lama() -> float:
+	var alta := 0.0
+	if _forma == Cose.RICCI:
+		alta = _alto
+	else:
+		for i in [FETTE - 2 - _tagliate, FETTE - 1 - _tagliate]:
+			var f := _fette[clampi(i, 0, FETTE - 1)]
+			if f.mesh.get_surface_count() > 0:
+				var scatola := f.transform * f.mesh.get_aabb()
+				alta = maxf(alta, scatola.end.y)
+	return maxf(0.004, alta - 0.004)
 
 
 ## La x del prossimo taglio (si comincia dalla coda, a destra)
@@ -284,7 +320,7 @@ func guida(t: float) -> Vector3:
 
 func _process(delta: float) -> void:
 	_colpo = maxf(0.0, _colpo - delta * 5.0)
-	var su := _alto + 0.008
+	var su := _sotto_lama()
 	var meta := Vector3(clampf(dito.x, _taglio_x() - 0.015, _taglio_x() + 0.015) if premuto else _taglio_x(), su, 0.03)
 	if premuto:
 		# il filo scende quando il dito ci passa sopra

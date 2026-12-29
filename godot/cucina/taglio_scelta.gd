@@ -84,6 +84,15 @@ static func scegli(testo: String) -> StringName:
 	if trovati.is_empty():
 		return &"ortaggio"
 	trovati.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	# «sbuccia le mandorle, tagliale a metà»: se il primo taglio ha il pronome attaccato e nella frase prima c'è una
+	# cosa sola, si taglia quella
+	var tagli := _ogni(t, VERBI[0].trim_prefix("\\b"))
+	var pronomi := _ogni(t, "(taglia|trita|affetta|spezza|pesta)(te)?(le|li)\\b")
+	if not tagli.is_empty() and tagli[0] in pronomi:
+		var frase := t.rfind(".", tagli[0])
+		var prima := trovati.filter(func(c: Array) -> bool: return c[0] < tagli[0] and c[0] > frase)
+		if not prima.is_empty() and prima.all(func(c: Array) -> bool: return c[0] == prima[0][0]):
+			return prima[0][2]
 	for verbo: String in VERBI:
 		for i in _ogni(t, verbo):
 			var punto := t.find(".", i)

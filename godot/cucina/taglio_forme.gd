@@ -58,7 +58,7 @@ const COSE := {
 	&"sfoglia": [ROTOLO, 0.2, 0.038, "f0d996", "efd385", "c99f48", 1.4, 0.62],
 	&"sfoglia_verde": [ROTOLO, 0.2, 0.038, "9dba62", "86a846", "486c22", 1.4, 0.62],
 	&"pasta_cruda": [STRATI, 0.22, 0.055, "e8cd8c", "f2dfaa", "f5e6bc", 1.25, 0.013],
-	&"cotognata": [STRATI, 0.2, 0.05, "8a2f12", "a9431a", "bb561f", 1.2, 0.022],
+	&"cotognata": [STRATI, 0.2, 0.05, "7a2c10", "9c4218", "b05a20", 1.2, 0.022],
 	&"cialda": [STRATI, 0.2, 0.048, "e6d6b0", "f5ecd4", "f9f3e0", 1.2, 0.009],
 	&"biscotto": [STRATI, 0.22, 0.042, "ac6c2a", "efd596", "c98c3c", 1.2, 0.046],
 	&"torta": [STRATI, 0.2, 0.1, "b9772c", "f2e2b6", "cb8b38", 1.0, 0.044],
@@ -92,13 +92,15 @@ static func _caso(i: int, sale: int) -> float:
 	return Cibo.caso(i, sale) * 0.5 + 0.5
 
 
-## Il materiale giusto: impasti e dolci opachi con la grana, agrumi e cotogne coi pori, melanzana e cotognata lucide
+## Il materiale giusto: impasti e dolci opachi con la grana, agrumi e cotogne coi pori, melanzana lucida
 static func veste(nome: StringName) -> StandardMaterial3D:
 	if nome in [&"torta", &"biscotto", &"cialda", &"pasta_cruda"]:
 		return Cibo.granoso()
 	if nome in [&"arancia", &"limone", &"cotogna"]:
 		return Cibo.bucciato()
-	return Cibo.materiale(0.22 if nome in [&"melanzana", &"cotognata"] else 0.42)
+	if nome == &"cotognata":  # soda e opaca: lucida pareva gomma
+		return Cibo.materiale(0.75)
+	return Cibo.materiale(0.22 if nome == &"melanzana" else 0.42)
 
 
 static func forma(nome: StringName) -> int:
