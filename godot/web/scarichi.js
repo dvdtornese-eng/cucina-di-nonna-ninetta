@@ -20,18 +20,18 @@
 
   const fuori = window.NinettaScarichi = { partito: false, motore: [], base: "", prendi };
 
-  /* ---- rete lenta o risparmio dati: si parte in leggera e lo si dice al gioco (?rete=lenta).
-     Una qualità scelta a mano, in pagina o nelle impostazioni, vince. ---- */
+  /* ---- rete lenta o risparmio dati: lo si dice al gioco (?rete=lenta), e piante, casa e voci si scaricano solo quando
+     servono. La qualità non cambia: fino alla masseria piena e leggera pesano quasi uguale, e un computer su una rete
+     occupata per un momento si ritroverebbe la grafica povera. ---- */
   const q = new URLSearchParams(location.search), rete = navigator.connection;
   let scelte = {};
   try { scelte = JSON.parse(localStorage.getItem("ninetta-pref") || "{}") || {}; } catch (_) { /* memoria negata */ }
-  // c'è «rete=lenta»: la qualità l'avevamo messa noi la volta prima. La rete può essere migliorata, si decide di nuovo
-  if (q.get("rete") === "lenta") { q.delete("rete"); q.delete("qualita"); history.replaceState(null, "", location.pathname + (String(q) ? "?" + q : "") + location.hash); }
   const lenta = !!rete && (rete.saveData || /(^|-)[23]g$/.test(rete.effectiveType || ""));
-  if (lenta && !q.has("qualita") && scelte.qualita !== "piena") {
-    q.set("qualita", "leggera");
-    q.set("rete", "lenta");
-    history.replaceState(null, "", location.pathname + "?" + q + location.hash);
+  const segnata = q.get("rete") === "lenta"; // dalla volta prima, quando insieme si metteva anche la qualità
+  if (lenta || segnata) {
+    if (segnata) q.delete("qualita");
+    if (lenta) q.set("rete", "lenta"); else q.delete("rete");
+    history.replaceState(null, "", location.pathname + (String(q) ? "?" + q : "") + location.hash);
   }
   if (!document.createElement("canvas").getContext("webgl2")) return; // avvio.js lo dice: inutile scaricare
 
