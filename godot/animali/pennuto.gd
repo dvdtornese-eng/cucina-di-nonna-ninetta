@@ -9,8 +9,9 @@ const PASSO_CLIP := {&"gallina": 0.52, &"gallo": 0.56, &"pulcino": 0.2}  ## m/s 
 const COLLO := {&"gallina": {"Bone_018": 0.3, "Bone_017": 0.3, "Bone_016": 0.3}, &"gallo": {"testa": 0.45, "Backbone_002": 0.5},
 	&"pulcino": {"testa": 0.6}}
 const BECCO_GIU := {&"gallina": 0.55, &"gallo": 0.55, &"pulcino": 0.35}  ## rad
-## di quanto scende il corpo accovacciandosi (m, alla misura 1): il gallo ha le gambe lunghe e restava in piedi
-const SI_ABBASSA := {&"gallina": 0.14, &"gallo": 0.25, &"pulcino": 0.03}
+## di quanto scende il corpo accovacciandosi (m, alla misura 1), fino a poggiare il petto per terra: le zampe
+## intanto si ritirano sotto le piume
+const SI_ABBASSA := {&"gallina": 0.16, &"gallo": 0.3, &"pulcino": 0.03}
 
 var chioccia: Pennuto
 var posto := Vector2.ZERO  ## del pulcino attorno alla chioccia
@@ -21,6 +22,9 @@ var _anim: AnimationPlayer
 var _modello: Node3D
 var _clip := ""
 var _salto := 0.0
+var _vicino := INF  ## del pulcino di notte: quanto è arrivato vicino al suo posto
+var _vicino_da := 0.0  ## s (di _t) dell'ultimo passo avanti
+var _si_accontenta := false  ## il posto è preso (da un'altra chioccia): dorme dove è arrivato
 var _giro_base := 0.0
 var _giu := 0.0
 var zampette: Zampette  ## gallina e gallo: piedi piantati sopra la clip
@@ -28,6 +32,7 @@ var _sk: Skeleton3D
 var _testa := -1
 var _testa_riposo := Quaternion.IDENTITY
 var _collo := {}  ## osso → quanto resta lungo nel sonno
+var _zampe_su: PackedInt32Array = []  ## l'attaccatura delle zampe: accovacciati si ritirano sotto le piume
 var _incassata := false
 var _guarda_t := 0.0
 var _gira_testa := Vector2.ZERO  ## (di lato, piegata) voluti
@@ -49,6 +54,10 @@ func prepara(che: StringName, modello: Node3D, s: float) -> void:
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_sk = _modello.find_children("*", "Skeleton3D", true, false)[0]
 	_testa = _sk.find_bone("testa")
+	for nome: String in ["gamba_L", "gamba_R", "Leg_L", "Leg_R"]:
+		var k := _sk.find_bone(nome)
+		if k >= 0:
+			_zampe_su.append(k)
 	_testa_riposo = _sk.get_bone_rest(_testa).basis.get_rotation_quaternion()
 	for nome: String in COLLO[che]:
 		var k := _sk.find_bone(nome)
@@ -252,6 +261,8 @@ func _incassa() -> void:
 	if _giu <= 0.0 and not _incassata:
 		return
 	_incassata = _giu > 0.0
+	for k in _zampe_su:
+		_sk.set_bone_pose_scale(k, Vector3.ONE * lerpf(1.0, 0.02, _giu))
 	for k: int in _collo:
 		_sk.set_bone_pose_position(k, _sk.get_bone_rest(k).origin * lerpf(1.0, _collo[k], _giu))
 
@@ -293,7 +304,16 @@ func _segui() -> void:
 	var c := chioccia
 	var dove := accanto(c) if c.stato == &"dorme" else c.piano() + posto.rotated(-c.rotation.y)
 	var d := dove.distance_to(piano())
-	if d > (0.06 if c.stato == &"dorme" else 0.18):
+	if c.stato != &"dorme":
+		_vicino = INF
+		_si_accontenta = false
+	elif d < _vicino - 0.01:
+		_vicino = d
+		_vicino_da = _t
+	elif d < 0.2 and _t - _vicino_da > 2.0 and not _si_accontenta:
+		_si_accontenta = true
+		fermati()
+	if d > (0.18 if c.stato != &"dorme" else (0.2 if _si_accontenta else 0.06)):
 		if not in_cammino() or fmod(_t, 0.4) < 0.034:
 			vai(dove, clampf(d * 1.6, 0.14, 0.7))
 	elif not in_cammino():

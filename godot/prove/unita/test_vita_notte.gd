@@ -94,6 +94,82 @@ func test_la_sera_vanno_al_riparo_e_ci_restano() -> void:
 		nonna.free()
 
 
+## Il 30 del mese due chiocce si accovacciano a un palmo l'una dall'altra: il posto dei loro pulcini è lo stesso, e
+## si spingevano tutta la notte
+func test_fra_due_chiocce_vicine_i_pulcini_si_addormentano() -> void:
+	var giorno: int = Ambiente.data.day
+	Ambiente.data.day = 30
+	_apri(0.45)
+	seed(103)
+	_passa(40.0)
+	Ambiente.imposta_ora(DUE_DI_NOTTE)
+	_passa(60.0)
+	_controlla(_svegli(30.0), "il 30")
+	_al_riparo()
+	Ambiente.data.day = giorno
+
+
+## Accovacciato, il pennuto poggia col petto per terra e le zampe spariscono sotto le piume. Si misura sulla maglia vestita.
+func test_chi_dorme_tocca_terra_e_ritira_le_zampe() -> void:
+	_apri(DUE_DI_NOTTE)
+	_passa(3.0)
+	for b: Pennuto in _pennuti():
+		var basso := INF
+		var fuori := 0.0  ## quanto sporge dall'attaccatura il punto più lontano di una zampa
+		var sk: Skeleton3D = b.get("_sk")
+		for m: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+			if not m.skin:
+				continue
+			for punto: Array in _vestiti(sk, m):
+				var zampa := _zampa(sk, punto[0])
+				if zampa >= 0:
+					var anca := sk.global_transform * sk.get_bone_global_pose(zampa).origin
+					fuori = maxf(fuori, anca.distance_to(punto[1]))
+				else:
+					basso = minf(basso, (punto[1] as Vector3).y - b.global_position.y)
+		assert_between(basso, -0.06, -0.012, "%s: il petto poggia per terra" % b.specie)
+		assert_lt(fuori, 0.045, "%s: zampe ritirate" % b.specie)  # resta la pelle sfumata con la pancia
+
+
+## [osso che lo porta di più, punto nel mondo] per ogni vertice, come si vede sullo schermo
+func _vestiti(sk: Skeleton3D, m: MeshInstance3D) -> Array:
+	var pose: Array[Transform3D] = []
+	var ossa: PackedInt32Array = []
+	for i in m.skin.get_bind_count():
+		var nome := m.skin.get_bind_name(i)
+		var k := sk.find_bone(nome) if nome != &"" else m.skin.get_bind_bone(i)
+		ossa.append(k)
+		pose.append(sk.global_transform * sk.get_bone_global_pose(k) * m.skin.get_bind_pose(i))
+	var punti := []
+	for s in m.mesh.get_surface_count():
+		var a := m.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ib: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		var per := ib.size() / v.size()
+		for i in v.size():
+			var q := Vector3.ZERO
+			var meglio := 0
+			for j in per:
+				var p := i * per + j
+				if w[p] > 0.0:
+					q += (pose[ib[p]] * v[i]) * w[p]
+				if w[p] > w[i * per + meglio]:
+					meglio = j
+			punti.append([ossa[ib[i * per + meglio]], q])
+	return punti
+
+
+## L'attaccatura della zampa di cui l'osso fa parte, oppure -1.
+func _zampa(sk: Skeleton3D, osso: int) -> int:
+	while osso >= 0:
+		var nome := sk.get_bone_name(osso)
+		if nome in ["Leg_L", "Leg_R", "gamba_L", "gamba_R"]:
+			return osso
+		osso = sk.get_bone_parent(osso)
+	return -1
+
+
 ## Il passo corto rasente uno spigolo finiva nella casella piena e la strada veniva buttata, per sempre
 func test_il_pulcino_allo_spigolo_non_resta_inchiodato() -> void:
 	_apri(0.45)
