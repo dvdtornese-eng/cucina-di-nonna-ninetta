@@ -40,6 +40,7 @@ var _posa: Array = []  ## per ogni mucchio: [raggio, angolo] di ogni pezzo
 var _si_disfa := false  ## «riduci in crema»: i pezzi si sciolgono girando
 var _rosola: MultiMesh  ## la carne che prende colore mescolando, o null
 var _con_mano := false  ## «sbatti con la mano»: niente mestolo, le dita dentro la pastella
+var _senza_manici := false
 
 
 ## La sagoma del tegame di coccio di raggio `r`
@@ -83,6 +84,7 @@ func prepara() -> void:
 	Forme.ombra(self, 0.46, 0.46, Vector3(0, -0.012, 0), 0.6)
 	# in tavola si lavora in una ciotola chiara, senza manici, vapore e bolle: le uova montate non stanno sul fuoco
 	var a_freddo := str(passo.get("luogo", "")) == "tavola"
+	_senza_manici = a_freddo
 	Forme.pezzo(self, Forme.tornio(tegame(R), 48), Forme.materiale(Color("ede3cf"), 0.25) if a_freddo else Forme.coccio()).name = "Tegame"
 	for lato: float in ([] if a_freddo else [-1.0, 1.0]):
 		var ansa := TorusMesh.new()
@@ -253,7 +255,9 @@ func _mani_al_lavoro(delta: float) -> void:
 		return
 	impugna(1, _mestolo.position + _manico_perno.basis * Vector3(0, 0.232, 0.108), _manico_perno.basis * Vector3(0, 0.928, 0.371),
 		Vector3(-1.0, -0.3, -0.3), delta, 24.0)
-	impugna(-1, Vector3(-R * 1.16 - 0.03, 0.09, 0.008), Vector3(0, 0, -1), Vector3(0.7, -0.25, -0.68), delta)
+	# il coccio si tiene per il manico; la ciotola, che non ne ha, per l'orlo: più in fuori la mano restava per aria
+	var presa := Vector3(-R * 1.14 - 0.004, 0.092, 0.008) if _senza_manici else Vector3(-R * 1.16 - 0.03, 0.09, 0.008)
+	impugna(-1, presa, Vector3(0, 0, -1), Vector3(0.7, -0.25, -0.68), delta)
 
 
 func guida(t: float) -> Vector3:
