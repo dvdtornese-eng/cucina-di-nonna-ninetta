@@ -77,6 +77,20 @@ float intonaco(vec2 p) {
 	return macchia(p * 2.3) * 0.022 + macchia(p * 6.5 + 7.0) * 0.007 + passate * 0.0022;
 }
 
+// Le crepe sottili della calce: in qualche riquadro un filo che sale, storto e spezzettato, e sfuma alle punte
+float crepe(vec2 p, float aa) {
+	vec2 riquadro = vec2(0.7, 1.0);
+	vec2 c = floor(p / riquadro);
+	if (h21(c + 3.7) < 0.85) return 0.0;
+	vec2 piede = (c + vec2(0.25 + 0.5 * h21(c + 11.0), 0.1 + 0.3 * h21(c + 23.0))) * riquadro;
+	float t = (p.y - piede.y) / (0.22 + 0.34 * h21(c + 5.0));
+	if (t < 0.0 || t > 1.0) return 0.0;
+	float x = piede.x + (h21(c) - 0.5) * 0.6 * (p.y - piede.y) + (rum2(vec2(p.y * 11.0, c.x * 7.0)) - 0.5) * 0.07
+		+ (rum2(vec2(p.y * 37.0, c.y * 5.0)) - 0.5) * 0.022;
+	float spessa = 0.0022 * (1.0 - 0.75 * abs(t * 2.0 - 1.0));
+	return 1.0 - smoothstep(spessa * 0.4, spessa + aa, abs(p.x - x));
+}
+
 // Le cementine salentine della sala: quattro piastrelle fanno un fiore. `aa` è quanto è largo un pixel (m)
 vec3 cementina(vec2 p, float aa) {
 	vec2 t = p / 0.2;
@@ -249,13 +263,21 @@ void muratura(float tipo, vec3 l, vec3 n, float alto, float cotta, float aa, ino
 			col *= mix(vec3(0.55, 0.47, 0.36), vec3(1.0), smoothstep(0.0, 0.2, alto + (macchia(p * 6.0) - 0.5) * 0.2));
 			col *= clamp(cotta / 0.42, 0.5, 1.15);
 		} else {
-			// la calce: tinta calda, mani date a pezze, il rilievo tirato a mano, qualche crepa, la terra e le
-			// sbucciature al piede
-			col *= vec3(1.0, 0.95, 0.87);
+			// la calce bianca e lo zoccolo tinto dal bordo netto. Dalla tessitura cotta restano le ombre in alto e ciò
+			// che è molto scuro (mattonelle, angoli dietro i mobili): il resto lì sopra era sfocato
+			float bordo_z = 0.95 + (macchia(vec2(p.x * 6.0, 4.0)) - 0.5) * 0.022;
+			float zoccolo = volta ? 0.0 : 1.0 - smoothstep(-aa, aa, alto - bordo_z);
+			vec3 liscio = lin(vec3(0.945, 0.915, 0.845)) * mix(1.0, clamp(cotta / 0.84, 0.72, 1.02), smoothstep(1.05, 1.4, alto));
+			liscio = mix(liscio, lin(vec3(0.74, 0.76, 0.73)), zoccolo);
+			col = mix(liscio, col, 1.0 - smoothstep(0.05, 0.11, dot(col, vec3(0.299, 0.587, 0.114))));
+			// il filo di pennello che chiude lo zoccolo
+			if (!volta) col *= 1.0 - 0.3 * (1.0 - smoothstep(0.005, 0.005 + aa * 2.0, abs(alto - bordo_z)));
 			float m = macchia(p * 1.3) * 0.45 + macchia(p.yx * 3.7 + 11.0) * 0.35 + macchia(p * 11.0) * 0.2;
-			col *= 0.89 + 0.21 * m;
-			float pezza = smoothstep(0.6, 0.63, macchia(p * 1.15 + 60.0) * 0.82 + macchia(p * 6.0) * 0.18);
-			col *= mix(vec3(1.0), vec3(1.06, 1.065, 1.06), pezza);
+			col *= 0.965 + 0.07 * m;
+			// ritocchi di scialbo, dati a pennellate dai bordi netti: qualcuno più bianco, qualcuno ingiallito
+			float mano = macchia(p * vec2(1.7, 3.4) + 60.0) * 0.8 + macchia(p * vec2(9.0, 23.0)) * 0.2;
+			col *= mix(vec3(1.0), vec3(1.055, 1.06, 1.06), smoothstep(0.61, 0.62 + aa, mano));
+			col *= mix(vec3(1.0), vec3(0.972, 0.96, 0.935), smoothstep(0.69, 0.7 + aa, macchia(p * vec2(2.8, 1.6) + 23.0) * 0.82 + macchia(p * 17.0) * 0.18));
 			if (grana_muri > 0.0) {
 				float h0 = intonaco(p);
 				vec2 pendio = (vec2(intonaco(p + vec2(0.018, 0.0)), intonaco(p + vec2(0.0, 0.018))) - h0) / 0.018;
@@ -265,10 +287,11 @@ void muratura(float tipo, vec3 l, vec3 n, float alto, float cotta, float aa, ino
 			}
 			if (fine > 0.0) {
 				col *= 1.0 + (macchia(p * 14.0) - macchia((p + vec2(0.0, 0.012)) * 14.0)) * 0.26 * fine;
+				// la grana della sabbia e le righe delle setole
+				col *= 1.0 + ((macchia(p * 85.0) - 0.5) * 0.11 + (macchia(p * vec2(11.0, 130.0)) - 0.5) * 0.05) * fine;
 				// crepe sottili e frastagliate, a tratti corti
-				float crepa = (1.0 - smoothstep(0.0, 0.0025 + aa, abs(macchia(p * 1.7 + 40.0) + (macchia(p * 19.0) - 0.5) * 0.09 - 0.5)))
-					* smoothstep(0.76, 0.86, macchia(p * 2.4 + 3.0));
-				col *= 1.0 - 0.16 * crepa * fine;
+				float crepa = crepe(p, aa);
+				col *= 1.0 - 0.27 * crepa * fine;
 			}
 			if (!volta && alto < 0.62) {
 				float orlo = macchia(p * vec2(4.0, 6.0));
