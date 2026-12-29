@@ -158,6 +158,8 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	d.luce_dir = dir.normalized()
 	# al passaggio fra sole e luna la luce passa per lo zero, così il cambio di direzione non si vede
 	d.luce_energia = float(d.energia) * smoothstep(0.0, 0.05, absf(h - cambio))
+	if sera:  # il sole dorato dopo il tramonto c'è solo a cielo aperto: sotto le nuvole farebbe lampi sulle pozze
+		d.luce_energia *= lerpf(1.0, maxf(0.0, 1.0 - 1.2 * velo), smoothstep(0.1, -0.04, h) * smoothstep(-0.3, -0.14, h))
 	# col sereno il sole comanda e il cielo riempie poco: senza questo stacco le ombre non si vedono e tutto pare
 	# appoggiato nel vuoto (il riempimento scende qui sotto, in `amb_energia`)
 	var netto := smoothstep(0.0, 0.3, h) * (1.0 - velo)
@@ -190,6 +192,9 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	# nell'ora dorata il cielo è carico e rimanda meno: un poco in più, sennò la terra si spegne col sole basso
 	d.amb_energia *= 1.0 + 0.3 * crepuscolo * (1.0 - buio)
 	d.amb_energia *= 1.0 + 0.25 * senza_sole  # sennò il lastricato diventava quasi nero
+	if Ambiente.ora >= 0.5:  # la sera col brutto tempo non c'è altro a rischiarare il cortile
+		d.amb_energia *= 1.0 + 0.4 * velo * crepuscolo * (1.0 - buio)
+		d.esposizione = minf(float(d.esposizione) * (1.0 + 0.14 * velo * crepuscolo * (1.0 - buio)), 1.25)
 	# il coperto il riempimento lo alza già: lo schiarimento non ci si somma, sennò col nuvolo lei sbiancava
 	d.amb_energia *= lerpf(1.0, maxf(1.0, NOTTE_RIEMPIMENTO / (1.0 + NOTTE_COPERTO * velo)), buio)
 	d.luce_energia *= lerpf(1.0, NOTTE_LUNA, buio * limpido)

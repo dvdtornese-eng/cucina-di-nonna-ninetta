@@ -196,8 +196,9 @@ void fragment() {
 		vec2 verso;
 		float id;
 		float d = chianca(xz + (storto.ga - 0.5) * 0.06 + (storto.b - 0.5) * 0.014, verso, id);
-		float mezza = 0.005 + 0.011 * storto.a;
-		float fuga = (1.0 - smoothstep(mezza - fw_m, mezza + fw_m, d)) * min(1.0, 2.0 * mezza / fw_m);
+		float mezza = 0.004 + 0.008 * storto.a;
+		// da lontano la fuga sfuma nella pietra, sennò l'aia pare una griglia
+		float fuga = (1.0 - smoothstep(mezza - fw_m, mezza + fw_m, d)) * min(1.0, 2.0 * mezza / fw_m) * (1.0 - 0.55 * smoothstep(0.006, 0.025, fw_m));
 		// tre cave: crema, grigia, ocra
 		vec3 pietra = vec3(0.44, 0.41, 0.34) * (id < 0.45 ? vec3(1.04, 1.03, 1.0) : (id < 0.72 ? vec3(0.93, 0.95, 0.99) : vec3(1.03, 0.97, 0.86)));
 		pietra *= 0.9 + 0.2 * fract(id * 13.7);
@@ -206,10 +207,10 @@ void fragment() {
 		pietra *= 0.9 + 0.2 * grana.g;
 		pietra = mix(pietra, pietra * vec3(0.78, 0.74, 0.65), smoothstep(0.68, 0.95, grana.r) * 0.45);
 		pietra *= 1.0 - 0.18 * smoothstep(0.86, 0.97, texture(rumore, xz / 0.8 + id).b);
-		pietra *= 1.0 - 0.24 * (1.0 - smoothstep(mezza, mezza + 0.07, d)) * (0.35 + storto.g);
-		vec3 nel_solco = vec3(0.16, 0.11, 0.063) * (0.6 + 0.9 * storto.b);
+		pietra *= 1.0 - 0.12 * (1.0 - smoothstep(mezza, mezza + 0.05, d)) * (0.35 + storto.g);
+		vec3 nel_solco = vec3(0.25, 0.19, 0.12) * (0.75 + 0.5 * storto.b);
 		float muschio = smoothstep(0.5, 0.72, texture(rumore, xz / 6.1 + 0.37).g) * terra_umida;
-		vec3 verde = vec3(0.062, 0.105, 0.018) * (0.5 + 1.3 * storto.b);
+		vec3 verde = vec3(0.09, 0.13, 0.03) * (0.6 + 1.0 * storto.b);
 		c2.rgb = mix(pietra, nel_solco, fuga);
 		c2.rgb = mix(c2.rgb, verde, muschio * (1.0 - smoothstep(mezza, mezza + 0.012 + 0.04 * storto.b, d)) * min(1.0, 3.0 * mezza / fw_m));
 		c2.a = mix(0.72 + 0.2 * fract(id * 5.3), 0.2, fuga);
@@ -437,6 +438,27 @@ void fragment() {
 	paese *= mix(vec3(1.0), vec3(0.8, 0.68, 0.6), terra_umida * 0.6);
 	c = mix(c, paese * (0.75 + 0.5 * n2), lontananza * 0.42);
 
+	// la terra battuta non è un foglio: chiazze compatte e polverose, ciuffi bassi e sassi che si vedono da qualche metro
+	float battuta = clamp(b.x + b.w, 0.0, 1.0) * kp * (1.0 - riva);
+	if (battuta > 0.01) {
+		vec4 t1 = texture(rumore, xz / 4.3 + 0.13);
+		vec4 t2 = texture(rumore, xz / 1.15 + 0.61);
+		c *= 1.0 + battuta * ((t1.g - 0.5) * 0.24 + (t2.r - 0.5) * 0.1);
+		float ciuffo = smoothstep(0.7, 0.9, t2.g) * smoothstep(0.55, 0.8, t1.r);
+		c = mix(c, vec3(0.11, 0.14, 0.04) * (0.7 + 0.6 * t2.b), ciuffo * battuta * 0.5 * (1.0 - 0.6 * erba_secca));
+		vec2 g = xz / 0.34;
+		vec2 id = floor(g);
+		if (caso(id + 41.0) < 0.07) {
+			vec2 q = (fract(g) - 0.5 - (vec2(caso(id + 42.0), caso(id + 43.0)) - 0.5) * 0.5) * vec2(1.0, 1.35);
+			float r = 0.07 + 0.11 * caso(id + 44.0);
+			float fc = fw_m / 0.34;
+			float sasso = 1.0 - smoothstep(r - fc, r + fc, length(q));
+			float si_vede = battuta * (1.0 - smoothstep(0.035, 0.08, fw_m));
+			c *= 1.0 - 0.18 * si_vede * (1.0 - smoothstep(r, r * 1.8, length(q - vec2(0.05, 0.09)))) * (1.0 - sasso);
+			c = mix(c, vec3(0.44, 0.39, 0.3) * (0.7 + 0.5 * caso(id + 45.0)), sasso * si_vede);
+		}
+	}
+
 	// piede scuro sotto edifici, muretti e pozzo (solo dentro la mappa)
 	vec2 um = uv_mappa(xz);
 	float dentro_mappa = step(0.0, um.x) * step(um.x, 1.0) * step(0.0, um.y) * step(um.y, 1.0);
@@ -493,6 +515,11 @@ void fragment() {
 		nx += b.y * (texture(n_01, uv1).ba * 2.0 - 1.0);
 		nx += b.z * (n_lastra + (texture(n_23, xz / 1.3).ba * 2.0 - 1.0) * 0.55);
 		nx += b.w * (texture(n_23, uv3).ba * 2.0 - 1.0);
+		// dossi e solchi della terra battuta, perché la luce bassa li prenda
+		if (battuta > 0.01) {
+			float h0 = texture(rumore, xz / 1.7 + 0.29).g;
+			nx += battuta * 0.5 * vec2(texture(rumore, (xz + vec2(0.14, 0.0)) / 1.7 + 0.29).g - h0, texture(rumore, (xz + vec2(0.0, 0.14)) / 1.7 + 0.29).g - h0);
+		}
 		// solchi dell'arato anche nella luce
 		float onda_solco = cos(asse * passo_s + tipo * 40.0) * 0.22 * arato * (1.0 - smoothstep(0.4, 1.4, fq));
 		nx += onda_solco * vec2(traverso, 1.0 - traverso);
