@@ -5,7 +5,6 @@ extends Node3D
 ## «ricetta» delle ossa. Il nodo si muove nel mondo (posizione e rotazione y), la posa sta nello spazio del nodo
 ## (y in su, z in avanti).
 
-const GRATTA_DISTESA := 0.92  ## volte la gamba (coscia e stinco): quanto al massimo si allunga per grattarsi
 
 ## La posa che il comportamento chiede: ogni voce si raggiunge con dolcezza
 var voglio := {
@@ -26,7 +25,6 @@ var voglio := {
 	"orecchie": 0.0,  ## positivo = indietro
 	"occhi": 1.0,  ## 1 aperti, 0 chiusi (solo chi ha le palpebre)
 	"inarca": 0.0,  ## stiracchiata: schiena giù davanti
-	"gratta": 0.0,  ## una zampa dietro gratta il fianco
 	"bruca": 0.0,  ## la bocca mastica
 	"bocca": 0.0,  ## 1 spalancata (solo chi ha la mandibola: l'asino)
 	"pompa": 0.0,  ## i fianchi che si gonfiano (il raglio)
@@ -294,8 +292,8 @@ func _posa() -> void:
 					+ beccheggio * parti * 0.7 + (sin(andatura.fase * TAU * 2.0 + 0.8) * 0.035 if velocita > 0.01 else 0.0))
 			R_TESTA:
 				var mastica: float = _adesso.bruca * sin(_t * 9.0) * 0.05 + _adesso.bruca * sin(_t * 2.1) * 0.08
-				var scuote: float = _adesso.gratta * sin(_t * 22.0) * 0.18 + _adesso.scrolla * sin(_t * 19.0) * 0.45
-				locale = Basis(Vector3.UP, _adesso.testa_gira) * Basis(Vector3.RIGHT, _adesso.testa + mastica) * Basis(Vector3.BACK, scuote + _adesso.testa_inclina)
+				var scuote: float = _adesso.scrolla * sin(_t * 19.0) * 0.45
+				locale = Basis(Vector3.UP, _adesso.testa_gira) * Basis(Vector3.RIGHT, _adesso.testa + mastica + sed * float(_cfg.get("seduta_testa", 0.0))) * Basis(Vector3.BACK, scuote + _adesso.testa_inclina)
 			R_MASCELLA:
 				var mastica: float = _adesso.bruca * maxf(0.0, sin(_t * 9.0)) * 0.14
 				locale = Basis(Vector3.RIGHT, _adesso.bocca * 0.45 + mastica)
@@ -381,19 +379,6 @@ func _gamba(g: Dictionary, sdr: float, sed: float) -> void:
 		var giro := Basis(Vector3.UP, _adesso.curva * float(_cfg.curva) * 2.0)
 		var girato := perno + giro * (piede - perno)
 		piede = Vector3(girato.x, piede.y, girato.z)
-	# una zampa dietro si gratta dietro l'orecchio
-	var gratta: float = _adesso.gratta
-	if gratta > 0.01 and not davanti and fine.x > 0.0:
-		var testa_p: Vector3 = _p[_nomi[StringName(_cfg.testa)]]
-		# dietro l'orecchio, non davanti al petto: la zampa ci arriva tutta (e la testa le va incontro)
-		var bersaglio := testa_p + Vector3(fine.x * 1.1, -0.01 + sin(_t * 24.0) * 0.035, -0.07)
-		# e non ci arriva tirandosi: si ferma prima, con la gamba ancora piegata
-		var anca_g: Vector3 = _p[ossa[0]]
-		var lontano: float = (bersaglio - anca_g).length()
-		var arriva: float = lun * GRATTA_DISTESA
-		if lontano > arriva:
-			bersaglio = anca_g + (bersaglio - anca_g) * (arriva / lontano)
-		piede = piede.lerp(bersaglio, gratta)
 	# saluta con la zampa davanti sinistra
 	var zampa: float = _adesso.zampa if davanti and fine.x > 0.0 else 0.0
 	if zampa > 0.001:
@@ -406,8 +391,6 @@ func _gamba(g: Dictionary, sdr: float, sed: float) -> void:
 		# a riposo il cannone si stende per terra in avanti, col garretto dietro (col segno opposto il piede finiva
 		# dietro il garretto: zampe al contrario); in volo il piede si ripiega all'indietro
 		var piega: float = -maxf(sdr, sed) * float(_cfg.get("piega_a_terra", 1.2)) + (0.45 * sin(PI * float(g.s)) if g.in_volo else 0.0)
-		if gratta > 0.01 and fine.x > 0.0:
-			piega = lerpf(piega, -1.3, gratta)
 		cannone = Basis(Vector3.RIGHT, piega) * riposo
 		meta = piede - cannone
 	var d := meta - anca
@@ -425,7 +408,7 @@ func _gamba(g: Dictionary, sdr: float, sed: float) -> void:
 		for o in [ossa[1], ossa[2]]:
 			scheletro.set_bone_pose_position(o, scheletro.get_bone_rest(o).origin * s)
 	# zampa tirata al limite: al prossimo fotogramma fa un passetto invece di strisciare
-	g.urgente = sdr < 0.02 and sed < 0.02 and gratta < 0.02 and zampa < 0.02 and lecca < 0.02 and inchino < 0.02 and not g.in_volo and d.length() > l1 + l2 + 0.004
+	g.urgente = sdr < 0.02 and sed < 0.02 and zampa < 0.02 and lecca < 0.02 and inchino < 0.02 and not g.in_volo and d.length() > l1 + l2 + 0.004
 	var dist := clampf(d.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
 	var verso := d.normalized()
 	var polo := Vector3(0, 0, g.polo)
@@ -434,9 +417,6 @@ func _gamba(g: Dictionary, sdr: float, sed: float) -> void:
 	if a_terra > 0.3 and _cfg.has("polo_sdraiato_davanti"):
 		var q: Vector3 = _cfg.polo_sdraiato_davanti if davanti else _cfg.polo_sdraiato_dietro
 		polo = Vector3(signf(fine.x) * q.x, q.y, q.z).normalized()
-	# grattandosi il ginocchio va in fuori, piegato: teso fino all'orecchio pareva un tubo di gomma
-	if not davanti and fine.x > 0.0 and gratta > 0.01:
-		polo = polo.lerp(Vector3(1.0, -0.3, 0.2), gratta).normalized()
 	polo = (polo - verso * polo.dot(verso)).normalized()
 	var a := (dist * dist + l1 * l1 - l2 * l2) / (2.0 * dist)
 	var h := sqrt(maxf(0.0, l1 * l1 - a * a))

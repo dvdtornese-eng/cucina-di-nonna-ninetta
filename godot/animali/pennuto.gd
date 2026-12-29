@@ -10,7 +10,7 @@ const COLLO := {&"gallina": {"Bone_018": 0.3, "Bone_017": 0.3, "Bone_016": 0.3},
 	&"pulcino": {"testa": 0.6}}
 const BECCO_GIU := {&"gallina": 0.55, &"gallo": 0.55, &"pulcino": 0.35}  ## rad
 ## di quanto scende il corpo accovacciandosi (m, alla misura 1): il gallo ha le gambe lunghe e restava in piedi
-const SI_ABBASSA := {&"gallina": 0.14, &"gallo": 0.19, &"pulcino": 0.03}
+const SI_ABBASSA := {&"gallina": 0.14, &"gallo": 0.25, &"pulcino": 0.03}
 
 var chioccia: Pennuto
 var posto := Vector2.ZERO  ## del pulcino attorno alla chioccia

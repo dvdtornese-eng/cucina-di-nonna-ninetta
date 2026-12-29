@@ -397,9 +397,9 @@ func _vezzo(dt: float) -> void:
 		&"coda":
 			posa = {"coda_onda": 0.65, "coda_ritmo": 6.0}
 		&"sbadiglio":
-			posa = {"collo": -0.35, "testa": -0.85, "occhi": 0.05, "orecchie": 0.7, "testa_inclina": 0.2 * lato}
+			posa = {"collo": -0.15, "testa": -0.45, "occhi": 0.05, "orecchie": 0.7, "testa_inclina": 0.2 * lato}
 		&"fianco":
-			posa = {"collo_gira": 1.3 * lato, "testa_gira": 0.8 * lato, "collo": 0.55, "testa": 0.45, "occhi": 0.3}
+			posa = {"collo_gira": 0.8 * lato, "testa_gira": 0.5 * lato, "collo": 0.3, "testa": 0.25, "occhi": 0.3}
 			colpi = {"testa": sin(k * 9.0) * 0.18}
 		&"ammicca":
 			posa = {"occhi": 0.1, "testa_inclina": 0.35 * lato, "testa": -0.1}

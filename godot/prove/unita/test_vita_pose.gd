@@ -120,7 +120,7 @@ func _coda(b: Bestia) -> float:
 
 
 func test_la_coda_non_passa_sotto_terra() -> void:
-	var casi := {&"gatto": [&"dorme", &"sveglio", &"stira", &"lava"], &"cane": [&"guardia", &"gratta", &"dorme", &"annusa"]}
+	var casi := {&"gatto": [&"dorme", &"sveglio", &"stira", &"lava"], &"cane": [&"guardia", &"dorme", &"annusa"]}
 	for specie: StringName in casi:
 		var b := _prima(specie)
 		_spiana(b)

@@ -46,7 +46,7 @@ static func cane() -> Dictionary:
 	return {"bacino": "Back", "schiena": ["Torso", "Torso3"], "collo": ["Neck1", "Neck2", "Neck3"], "testa": "testa",
 		"coda": ["Tail1", "Tail2", "Tail3"], "orecchie": ["Ear1.L", "Ear1.R"], "gambe": gambe, "coda_min": 0.07,
 		"centro": Vector3(0, 0.38, 0), "corpo_h": 0.38, "perno_z": 0.22, "sdraio": 0.72, "sdraio_becco": 0.13,
-		"seduta": 0.82, "seduta_giu": 0.05,
+		"seduta": 0.82, "seduta_giu": 0.05, "seduta_testa": 0.6,  # seduto il muso non punta il cielo
 		# steso da sfinge: le zampe davanti lunghe sul selciato (il piede si piega al polso, «polso_a_terra»), quelle
 		# dietro ripiegate di fianco alle cosce
 		"sdraiato_davanti": Vector3(1.05, 0.03, 0.1), "sdraiato_dietro": Vector3(1.3, 0.01, 0.18), "polso_a_terra": 1.4,

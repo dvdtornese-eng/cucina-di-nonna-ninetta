@@ -202,7 +202,7 @@ func test_l_asino_che_bruca_arriva_a_terra() -> void:
 func test_la_nonna_non_si_attraversa() -> void:
 	var cane := _bestia(&"cane")
 	cane.metti(7.0, -1.0, 0.0)
-	cane.cambia(&"gratta", 100.0)
+	cane.cambia(&"guardia", 100.0)
 	nonna.position = Vector3(7.1, 0.2, -1.0)
 	for i in 60:
 		cane.aggiorna(PASSO)

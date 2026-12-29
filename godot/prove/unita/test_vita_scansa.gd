@@ -135,7 +135,7 @@ func test_il_gatto_toccato_si_toglie_lo_stesso() -> void:
 func test_il_cane_non_viene_spinto_avanti() -> void:
 	var cane := _b(&"cane")
 	cane.metti(8.0, -3.0, 0.0)
-	cane.cambia(&"gratta", 100.0)
+	cane.cambia(&"guardia", 100.0)
 	_controlla("cane seduto sulla strada", _passa(cane, Vector2(5.5, -3.0), Vector2(11.0, -3.0)))
 
 
@@ -176,7 +176,7 @@ func test_ripartendogli_addosso_non_lo_passa_da_parte_a_parte() -> void:
 
 
 func _addosso(giorno: int) -> void:
-	for caso: Array in [[&"cane", &"gratta"], [&"cane", &"guardia"], [&"gallo", &"ferma"]]:
+	for caso: Array in [[&"cane", &"guardia"], [&"gallo", &"ferma"]]:
 		var peggio := 0.0
 		for giro in 4:
 			var b := _b(caso[0])

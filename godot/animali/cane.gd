@@ -1,10 +1,10 @@
 class_name Cane
 extends Bestia
-## Il cane della masseria, davanti al portale: fa la guardia seduto, gironzola, si gratta, dorme di notte; se la nonna
+## Il cane della masseria, davanti al portale: fa la guardia seduto, gironzola, annusa, dorme di notte; se la nonna
 ## passa vicino le va incontro scodinzolando e si siede a guardarla.
 
 ## vezzi: che cosa si può fare seduti, ritti, stesi ([s minimi, massimi])
-const SEDUTO := {&"guarda": Vector2(2.2, 3.6), &"gratta": Vector2(1.8, 2.6), &"annusa_aria": Vector2(1.4, 2.2),
+const SEDUTO := {&"guarda": Vector2(2.2, 3.6), &"annusa_aria": Vector2(1.4, 2.2),
 	&"zampa": Vector2(2.2, 3.2), &"sbadiglio": Vector2(1.3, 1.8), &"testa_storta": Vector2(1.2, 2.0), &"scodinzola": Vector2(1.5, 2.8)}
 const RITTO := {&"annusa_terra": Vector2(2.4, 3.6), &"scrolla": Vector2(1.0, 1.3), &"stira": Vector2(2.0, 2.6),
 	&"guarda": Vector2(2.0, 3.2), &"scodinzola": Vector2(1.5, 2.5)}
@@ -66,7 +66,7 @@ func scegli() -> void:
 	if stato == &"scansa":
 		cambia(&"guardia", randf_range(4.0, 9.0))
 	elif stato == &"gira":
-		cambia(&"guardia" if r < 0.35 else (&"ferma" if r < 0.7 else (&"gratta" if r < 0.82 else &"annusa")), randf_range(4.0, 8.0))
+		cambia(&"guardia" if r < 0.47 else (&"ferma" if r < 0.82 else &"annusa"), randf_range(4.0, 8.0))
 	elif r < 0.65 and not calmo:
 		cambia(&"gira", 1.0)
 	else:
@@ -95,7 +95,7 @@ func entra() -> void:
 	var era_steso: bool = v.sdraiato > 0.5
 	_da = 0.0
 	_alzarsi = 0.0
-	for k: String in ["sdraiato", "seduto", "gratta", "collo", "testa", "collo_gira", "testa_gira", "abbassa", "coda_alza", "zampa", "testa_inclina", "orecchie"]:
+	for k: String in ["sdraiato", "seduto", "collo", "testa", "collo_gira", "testa_gira", "abbassa", "coda_alza", "zampa", "testa_inclina", "orecchie"]:
 		v[k] = 0.0
 	match stato:
 		&"guardia":
@@ -103,13 +103,6 @@ func entra() -> void:
 			v.collo = -0.15
 		&"gira":
 			vai(recinto.a_caso(Vector2(9.5, -4.0), 4.5, 1.2), 0.6)
-		&"gratta":
-			v.seduto = 1.0
-			v.gratta = 1.0
-			v.collo = 1.35  # la testa giù e di lato, incontro alla zampa che gratta
-			v.testa = 0.2
-			v.collo_gira = 1.9
-			v.testa_inclina = 0.6
 		&"annusa":
 			v.collo = 1.25
 			v.testa = -0.2
@@ -273,7 +266,7 @@ func _si_puo() -> Dictionary:
 	return {}
 
 
-## Mai una statua: annusa, si gratta, si lecca la zampa, si stiracchia, si scrolla, guarda di qua e di là
+## Mai una statua: annusa, sbadiglia, si lecca la zampa, si stiracchia, si scrolla, guarda di qua e di là
 func _vezzo(dt: float) -> void:
 	vezzi.avanza(dt, _si_puo())
 	var k := vezzi.t
@@ -284,8 +277,6 @@ func _vezzo(dt: float) -> void:
 		&"guarda":
 			var g := sin(k * 1.8) * lato
 			posa = {"collo_gira": g * 0.6, "testa_gira": g * 0.55, "testa": -0.1, "testa_inclina": 0.0}
-		&"gratta":
-			posa = {"gratta": 1.0, "collo": 1.35, "testa": 0.2, "collo_gira": 1.9, "testa_inclina": 0.6, "occhi": 0.2}
 		&"annusa_aria":
 			posa = {"collo": -0.4, "testa": -0.45, "collo_gira": 0.25 * lato}
 			colpi = {"testa": sin(k * 15.0) * 0.07}
