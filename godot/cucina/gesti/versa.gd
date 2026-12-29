@@ -30,6 +30,9 @@ var _t_onda := 0.0
 var _pioggia: CPUParticles3D  ## gocce del liquido, o le briciole che cadono
 var _polvere: PolvereCheCade  ## farina, zucchero, sale, spezie
 var _granelli: MultiMeshInstance3D
+var _cumulo: Cumulo  ## ciò che si è posato
+var _scorta: MeshInstance3D  ## ciò che resta nella ciotolina
+var _da_posare := 0.0  ## metri cubi in tutto il gesto
 var _china := 0.0
 var _dove := Vector3.ZERO
 var _dentro: StringName = &""  ## che cosa c'è già nella terrina (fave a bagno, frisa, lievito…)
@@ -83,7 +86,7 @@ func prepara() -> void:
 		polvere = Color("7a4526")
 	elif ha_parola(["origano", "prezzemolo", "menta", "basilico"]):
 		polvere = Color("5c7a2c")
-	elif ha_parola(["formaggio", "pecorino", "mandorl"]):
+	elif ha_parola(["formaggio", "pecorino", "parmigian", "mandorl"]):
 		polvere = Color("eed9a0")
 	elif ha_parola(["pangrattato", "mollica"]):
 		polvere = Color("c89650")
@@ -99,42 +102,46 @@ func prepara() -> void:
 		mucchietto.uv1_triplanar = true
 		mucchietto.uv1_scale = Vector3.ONE * 12.0
 		# solo la cupola: una palla intera bucava il fondo della ciotolina
-		var cupola := [Vector2(0.027, -0.005), Vector2(0.025, 0.002), Vector2(0.019, 0.009), Vector2(0.01, 0.013), Vector2(0.0005, 0.015)]
-		Forme.pezzo(_brocca, Forme.grumi(Forme.tornio(cupola, 28), 0.004), mucchietto)
-		# erbe tritate, formaggio e pangrattato restano a briciole; farina, zucchero e spezie fanno un velo
-		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "formaggio", "pecorino", "mandorl", "pangrattato", "mollica"])
+		var cupola := [Vector2(0.027, -0.005), Vector2(0.025, 0.002), Vector2(0.019, 0.009), Vector2(0.01, 0.013), Vector2(0.0, 0.015)]
+		_scorta = Forme.pezzo(_brocca, Forme.grumi(Forme.tornio(cupola, 28), 0.004), mucchietto)
+		# erbe tritate, formaggio e pangrattato restano a briciole; farina, zucchero e spezie si ammucchiano
+		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "formaggio", "pecorino", "parmigian", "mandorl", "pangrattato", "mollica"])
 		if briciole:
 			_pioggia = Forme.nuvola(self, 40, 0.42, 0.005, polvere, Vector3(0, -1.2, 0), 0.05, 180.0)
 			_pioggia.emission_sphere_radius = 0.022
-		else:
-			_polvere = PolvereCheCade.new()
-			add_child(_polvere)
-			_polvere.prepara(polvere, ha_parola(["zucchero", "sale"]) and not ha_parola(["farin"]), calmo)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		if briciole:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
 			var grano := SphereMesh.new()
 			grano.radius = 0.0022
 			grano.height = 0.0022
 			grano.radial_segments = 6
 			grano.rings = 3
 			mm.mesh = grano
+			mm.instance_count = 420
+			mm.visible_instance_count = 0
+			var r := RandomNumberGenerator.new()
+			r.seed = 7
+			for i in mm.instance_count:
+				var giro := Basis(Vector3.UP, r.randf() * TAU).scaled_local(Vector3.ONE * r.randf_range(0.7, 1.3))
+				mm.set_instance_transform(i, Transform3D(giro, Vector3.ZERO))
+			_granelli = MultiMeshInstance3D.new()
+			_granelli.multimesh = mm
+			_granelli.material_override = Forme.materiale(polvere, 0.9)
+			_granelli.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.1, 0.4))
+			add_child(_granelli)
 		else:
-			var chiazza := PlaneMesh.new()
-			chiazza.size = Vector2(0.046, 0.046)
-			mm.mesh = chiazza
-		mm.instance_count = 420 if briciole else 110
-		mm.visible_instance_count = 0
-		var r := RandomNumberGenerator.new()
-		r.seed = 7
-		for i in mm.instance_count:
-			var giro := Basis(Vector3.UP, r.randf() * TAU).scaled_local(Vector3.ONE * r.randf_range(0.7, 1.3))
-			mm.set_instance_transform(i, Transform3D(giro, Vector3.ZERO))
-		_granelli = MultiMeshInstance3D.new()
-		_granelli.multimesh = mm
-		_granelli.material_override = Forme.materiale(polvere, 0.9) if briciole else _velo(polvere)
-		_granelli.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.1, 0.4))
-		add_child(_granelli)
+			_polvere = PolvereCheCade.new()
+			add_child(_polvere)
+			_polvere.prepara(polvere, ha_parola(["zucchero", "sale"]) and not ha_parola(["farin"]), calmo)
+			# la farina fa un mucchio, zucchero e sale uno strato, le spezie appena un velo
+			_cumulo = Cumulo.new()
+			add_child(_cumulo)
+			var bianca := polvere.get_luminance() > 0.8
+			_cumulo.prepara(polvere.darkened(0.12) if bianca else polvere, 1.0 if ha_parola(["farin"]) else 0.35)
+			_cumulo.position.y = FONDO_POLVERE - 0.005
+			_da_posare = 0.000085 if ha_parola(["farin"]) else (0.000022 if bianca else 0.000009)
+			if ha_parola(["pizzico"]):
+				_da_posare = 0.000006
 	else:
 		var brocca := [Vector2(0.001, -0.06), Vector2(0.026, -0.06), Vector2(0.037, -0.057), Vector2(0.046, -0.049), Vector2(0.053, -0.036),
 			Vector2(0.056, -0.021), Vector2(0.055, -0.006), Vector2(0.051, 0.009), Vector2(0.044, 0.023), Vector2(0.035, 0.035), Vector2(0.029, 0.044),
@@ -204,25 +211,6 @@ func prepara() -> void:
 		_pioggia.emitting = false
 	_brocca.position = Vector3(0.1, 0.2, -0.01)
 	_mani_al_lavoro(1.0)
-
-
-## Una chiazza di polvere dai bordi sfatti e a grana fine: tante, sovrapposte, fanno un velo unico
-static func _velo(colore: Color) -> StandardMaterial3D:
-	var grana := FastNoiseLite.new()
-	grana.seed = 11
-	grana.frequency = 0.32
-	var img := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
-	for y in 64:
-		for x in 64:
-			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
-			var a := (1.0 - smoothstep(0.15, 1.0, d)) * clampf(0.75 + grana.get_noise_2d(x, y) * 0.9, 0.0, 1.0)
-			img.set_pixel(x, y, Color(1, 1, 1, a))
-	img.generate_mipmaps()
-	var m := Forme.materiale(Color(colore, 0.42), 1.0)
-	m.albedo_texture = ImageTexture.create_from_image(img)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.metallic_specular = 0.1
-	return m
 
 
 func _fai_acqua(colore: Color, velo: float, disco: bool) -> ShaderMaterial:
@@ -535,6 +523,9 @@ func _process(delta: float) -> void:
 	vibra_piano()
 	if spruzzo:
 		_spruzza(Vector3(bocca.x, livello + 0.004, bocca.z))
+	elif _cumulo:
+		_cumulo.cade(Vector2(bocca.x, bocca.z), _da_posare * delta / 9.0, R * 0.5)
+		_scorta.scale = Vector3(1.0 - 0.3 * fatto, 1.0 - 0.7 * fatto, 1.0 - 0.3 * fatto)
 	else:
 		var mm := _granelli.multimesh
 		var voluti := int(fatto * mm.instance_count)
