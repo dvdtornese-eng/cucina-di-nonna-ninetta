@@ -229,6 +229,8 @@ if [ "$MODO" = --prova ]; then
   dico "Era una prova: non ho toccato niente."; exit 0
 fi
 
+RISPOSTA=""; read -r -p "Pubblico? Invio per sì, n per lasciare tutto com'è: " RISPOSTA
+case "$RISPOSTA" in n|N|no|No|NO) dico "Va bene, non ho toccato niente."; exit 0;; esac
 sito_a_posto > /dev/null; SITO_PRIMA=$?
 if [ -z "$COPIA" ]; then
   COPIA="$DATI/copie/$(date +%Y-%m-%d-%H%M%S)"; mkdir -p "$COPIA/file"
