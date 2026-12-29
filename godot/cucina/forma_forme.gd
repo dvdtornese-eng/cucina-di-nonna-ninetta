@@ -14,6 +14,8 @@ static func maglia(tipo: StringName, k: float, seme: int, c: Color, schiacciata:
 			return _cappelletto(k, seme, c)
 		&"salame":
 			return _rotolino(k, seme, c)
+		&"disco":
+			return _disco(k)
 		&"cuddhura":
 			return _cuddhura(k, seme, c)
 		&"rustico":
@@ -73,7 +75,7 @@ static func _tarallo(k: float, seme: int, c: Color) -> ArrayMesh:
 	const PASSI := 24
 	const SPICCHI := 8
 	const R := 0.022
-	var lungo := TAU * R
+	var lungo := TAU * R * lerpf(0.6, 1.0, k)  # il cordoncino di partenza è corto: lunghi si accavallavano
 	var giro := maxf(0.001, k * TAU)
 	var raggio := lungo / giro
 	var bozzi := Cibo._rumore(121 + seme, 80.0)
@@ -149,6 +151,24 @@ static func _cappelletto(k: float, seme: int, c: Color) -> ArrayMesh:
 		var a := n * 2.1 + seme * 0.7
 		tutto.append_from(verde, 0, Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.006, 0.0118, sin(a) * 0.0055)))
 	return tutto.commit()
+
+
+## Il disco nella sfoglia: all'inizio non si vede, il solco gli si chiude intorno e poi si alza
+static func _disco(k: float) -> ArrayMesh:
+	var su := 0.006 * clampf((k - 0.7) / 0.3, 0.0, 1.0)
+	var chiaro := Color("eeddae") if k >= 1.0 else Color("e6d29c").lerp(Color("eeddae"), k)
+	var faccia := func(i: int, a: float) -> Vector3:
+		var q: float = [0.02, 0.5, 1.0][i]
+		return Vector3(cos(a) * q * 0.0285, su + 0.0006, sin(a) * q * 0.0285)
+	var tinta := func(_p: Vector3) -> Color: return chiaro
+	var st := SurfaceTool.new()
+	st.append_from(Cibo._solido(3, 36, faccia, tinta), 0, Transform3D.IDENTITY)
+	var fin := k * TAU
+	if fin > 0.05:  # il solco: un nastro scuro che gira quanto ha girato il dito
+		var asse := func(t: float) -> Vector3: return Vector3(cos(t * fin) * 0.0298, su + 0.0009, sin(t * fin) * 0.0298)
+		var traverso := func(t: float) -> Vector3: return Vector3(cos(t * fin), 0, sin(t * fin)) * 0.0016
+		st.append_from(Cibo.nastro(40, asse, traverso, Color("a8864e"), Color("8f6f3c")), 0, Transform3D.IDENTITY)
+	return st.commit()
 
 
 ## La cuddhura con l'uovo: la pasta tonda, l'uovo col guscio nel mezzo e due striscioline che lo fermano a croce

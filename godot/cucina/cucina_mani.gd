@@ -25,7 +25,7 @@ const SI_SPALMA := "(ungi|ungile|distendi|spalm|farcisc|riemp|stampo|forma scann
 const IN_PENTOLA := "((nella|in) (padella|pignata|pentola)|nel (sugo|tegame)|a (metà|fine) cottura|cottura del sugo|^spegni, aggiung|sul fuoco|^aggiungi qua|legateli)"
 ## passi che nessun gesto racconta: meglio nessun «Lo faccio io» che le orecchiette al posto di un tappo
 const SENZA_GESTO := {&"shape": "(tura\\b|tappi|legate la carne|stecca\\b|battete|spianali|avvolgetele|avvolgile|batti |lega la carne|dallo staccio|al setaccio|buchi del ferro)",
-	&"pick": "(setaccio|filtra)",
+	&"pick": "(setaccio|filtra|canovaccio)",
 	# arrotolare il rotolo nel canovaccio non è stendere col mattarello
 	&"roll": "^(?!.*(stendi|mattarello|sfoglia)).*arrotol"}
 const DA_TOGLIERE := {&"SPIANATOIA": [&"SPIANATOIA"], &"TAGLIERE": [&"TAGLIERE", &"tagliere"], &"PENTOLA": [&"pentola"], &"FORNO": []}
@@ -120,6 +120,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	var si_tuffa := azione in [&"stir", &"pour", &"water"] or (azione == &"pick" and testo.begins_with("lessa"))
 	if si_tuffa and Cibo.dice(testo, NELL_ACQUA) and not Cibo.dice(testo, AMMOLLO) and not Lessa.acqua_fredda(testo):
 		return ["lessa", &"fry"]
+	# dischi da ritagliare nella sfoglia: tagliapasta, non coltello
+	if azione == &"cut" and Cibo.dice(testo, "ritaglia[^.]*disc"):
+		return ["forma", &"roll"]
 	# bollire nel latte non è friggere: pentola e schiumarola
 	if azione == &"fry" and Cibo.dice(testo, "boll\\w+ [^.]*latte"):
 		return ["lessa", &"fry"]

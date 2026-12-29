@@ -9,7 +9,8 @@ const COSE := {
 	&"pomodoro": [12, 0.06, "Raccogli i pomodorini: portali nella ciotola"],
 	&"carciofo": [6, 0.085, "Porta i carciofi nella ciotola, uno alla volta"],
 	&"peperone": [6, 0.085, "Porta i peperoni nella ciotola, uno alla volta"],
-	&"odori": [10, 0.075, "Raccogli sedano e alloro nella ciotola"],
+	&"odori": [10, 0.075, "Raccogli gli odori nella ciotola"],
+	&"cipolla": [3, 0.085, "Porta la cipolla arrostita nella ciotola"],
 }
 const CIOTOLA := Vector3(0.105, 0.0, -0.035)
 
@@ -57,7 +58,9 @@ func prepara() -> void:
 		&"pomodoro", &"carciofo", &"peperone":
 			maglie = [Cibo.maglia(cosa) if cosa == &"pomodoro" else (Cibo.carciofo_intero() if cosa == &"carciofo" else Cibo.peperone_intero())]
 		&"odori":
-			maglie = [Cibo.maglia(&"sedano"), Cibo.maglia(&"alloro", 1)]
+			maglie = [Cibo.maglia(&"sedano"), Cibo.maglia(&"basilico" if ha_parola(["basilico", "prezzemolo"]) else &"alloro", 1)]
+		&"cipolla":
+			maglie = [Cibo.maglia(&"sfoglia_cipolla")]
 	for m in maglie:
 		_strati.append(_fai_strato(m, PEZZI, mat))
 	for i in PEZZI:
@@ -78,6 +81,8 @@ func prepara() -> void:
 func _che_cosa() -> StringName:
 	if ha_parola(["fave", "fava", "pisell", "baccell", "sgran", "sgusc", "fagiol"]):
 		return &"baccello"
+	if ha_parola(["cipolla arrostita"]):
+		return &"cipolla"
 	var q := cibo([&"pomodoro", &"carciofo", &"peperone", &"cicoria", &"sedano", &"alloro", &"basilico"])
 	if q in [&"pomodoro", &"carciofo", &"peperone"]:
 		return q
@@ -117,6 +122,8 @@ func _strato(mm: MultiMesh, mat: Material) -> void:
 func _sul_tavolo(i: int) -> Transform3D:
 	var giro := Cibo.caso(i, 8)
 	var forma := Cibo.misura(i)
+	if cosa == &"cipolla":  # tre sfoglie coricate, col cavo in su
+		return Transform3D(Basis(Vector3.UP, giro * 1.6).scaled_local(Vector3.ONE * 1.25), Vector3(-0.14 + 0.012 * Cibo.caso(i, 9), 0.002, -0.09 + i * 0.085))
 	if PEZZI <= 6:
 		# carciofi e peperoni sono grossi: due colonne, coricati
 		var qui := Vector3(-0.19 + (i % 2) * 0.092 + 0.008 * Cibo.caso(i, 9), 0.024, -0.11 + (i / 2) * 0.105 + 0.012 * Cibo.caso(i, 10))

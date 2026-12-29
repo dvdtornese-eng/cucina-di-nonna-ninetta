@@ -587,3 +587,36 @@ static func acciuga() -> ArrayMesh:
 		var dorso := clampf((p.z - sin((p.x / 0.058 + 0.5) * PI) * 0.005) * 260.0, 0.0, 1.0)
 		return Color("b9b2a4").lerp(Color("5d4a3a"), dorso)
 	return Cibo._solido(11, 12, punto, tinta)
+
+
+## Una sfoglia di cipolla arrostita sulla brace: lo spicchio curvo, dorato dentro e bruciacchiato agli orli
+static func sfoglia_cipolla() -> ArrayMesh:
+	const LUNGA := 10
+	const LARGA := 6
+	const R := 0.036
+	var bruciato := Cibo._rumore(67, 120.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for faccia: int in [0, 1]:
+		for i in LUNGA + 1:
+			for j in LARGA + 1:
+				var v := lerpf(-1.15, 1.15, float(i) / LUNGA)
+				var u := lerpf(-0.6, 0.6, float(j) / LARGA) * cos(v * 0.9)  # si stringe in punta
+				var r := R - faccia * 0.0022
+				var p := Vector3(r * sin(v), R - r * cos(u) * cos(v), r * sin(u))
+				var orlo := maxf(absf(float(j) / LARGA - 0.5), absf(float(i) / LUNGA - 0.5)) * 2.0
+				var c := Color("d9a24a") if faccia == 1 else Color("a9601f")
+				st.set_color(c.lerp(Color("3d1c08"), clampf((orlo - 0.6) * 2.2 + bruciato.get_noise_3dv(p) * 2.0 - 0.2, 0.0, 0.9)))
+				st.add_vertex(p)
+	for faccia: int in [0, 1]:
+		var base := faccia * (LUNGA + 1) * (LARGA + 1)
+		for i in LUNGA:
+			for j in LARGA:
+				var q := base + i * (LARGA + 1) + j
+				var giro := [q, q + LARGA + 1, q + 1, q + 1, q + LARGA + 1, q + LARGA + 2]
+				if faccia == 1:
+					giro.reverse()
+				for k: int in giro:
+					st.add_index(k)
+	st.generate_normals()
+	return st.commit()

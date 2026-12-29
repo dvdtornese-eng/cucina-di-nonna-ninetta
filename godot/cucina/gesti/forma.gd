@@ -21,6 +21,7 @@ var _fatti := PackedFloat32Array()
 var _sotto := -1
 var _lato := 1  ## la mano al lavoro
 var _pollice: MeshInstance3D
+var _tagliapasta: MeshInstance3D
 
 
 func prepara() -> void:
@@ -77,7 +78,7 @@ func prepara() -> void:
 
 ## La forma che il passo nomina; &"" se non ne nomina
 static func quale_forma(testo: String) -> StringName:
-	for c: Array in [[&"cuddhura", "uovo sodo al centro"], [&"rustico", "copri coi grandi"], [&"sagne", "(nastri|attorcigl)"], [&"gnocchi", "(gnocc|forchetta|bastoncini|grattugia)"],
+	for c: Array in [[&"disco", "ritaglia[^.]*disc"], [&"cuddhura", "uovo sodo al centro"], [&"rustico", "copri coi grandi"], [&"sagne", "(nastri|attorcigl)"], [&"gnocchi", "(gnocc|forchetta|bastoncini|grattugia)"],
 			[&"orecchietta", "(orecchiett|maccheroncini|cavatell)"], [&"cappelletto", "(mezzaluna|cappellett|panzarott|farcisci|ripieno in mezzo)"],
 			[&"tarallo", "(tarall|ciambell|cestini|anello|cerchi doppi)"], [&"salame", "(salame|rocchetto|crocchett)"],
 			[&"pallina", "(pallottol|pallin[ae]|polpett|impanate)"]]:
@@ -96,6 +97,8 @@ func posto(i: int) -> Vector3:
 			return Vector3((1.5 - i % 4) * 0.074 - 0.012, 0.0, (0.5 - i / 4) * 0.13 - 0.02) + a_mano * 0.009
 		&"pallina", &"cappelletto":
 			return Vector3((i % 4 - 1.5) * 0.092, 0.0, (i / 4 - 0.5) * 0.13 - 0.02) + a_mano * 0.011
+		&"disco":  # nella sfoglia: davanti quelli più grandi
+			return Vector3((i % 4 - 1.5) * 0.074, 0.0, (i / 4 - 1) * 0.074 - 0.02)
 		&"cuddhura":
 			return Vector3((i - 0.5) * 0.17, 0.0, -0.02) + a_mano * 0.004
 		&"rustico":
@@ -133,16 +136,23 @@ func _infarina() -> void:
 
 
 func _prepara_pezzi() -> void:
-	PEZZI = {&"sagne": 5, &"tarallo": 6, &"salame": 3, &"cuddhura": 2, &"rustico": 6}.get(tipo, 8)
+	PEZZI = {&"sagne": 5, &"tarallo": 6, &"salame": 3, &"cuddhura": 2, &"rustico": 6, &"disco": 12}.get(tipo, 8)
 	_fatti.resize(PEZZI)
 	_a_che_punto.resize(PEZZI)
 	istruzione = {&"sagne": "Passa il dito: attorciglia i nastri", &"tarallo": "Trascina: chiudi ogni anello",
 		&"cappelletto": "Trascina: piega e chiudi la pasta", &"salame": "Avanti e indietro: arrotola il salame",
 		&"cuddhura": "Trascina: ferma l'uovo con le striscioline", &"rustico": "Trascina: copri e chiudi il bordo",
-		&"pallina": "Gira col dito: fai le palline"}.get(tipo, "Trascina gli gnocchi sulla " + ("grattugia" if _grattugia else "forchetta"))
+		&"disco": "Premi col tagliapasta e gira", &"pallina": "Gira col dito: fai le palline"}.get(tipo, "Trascina gli gnocchi sulla " + ("grattugia" if _grattugia else "forchetta"))
+	var detto := testo_passo() + " " + ricetta_nome
+	if tipo == &"salame" and Cibo.dice(detto, "crocchett"):
+		istruzione = "Avanti e indietro: arrotola la crocchetta"
+	elif tipo == &"gnocchi" and not Cibo.dice(detto, "gnocc"):
+		istruzione = "Trascina i pezzetti sulla " + ("grattugia" if _grattugia else "forchetta")
 	if tipo == &"gnocchi":
 		_fai_forchetta()
 	_scegli_pasta()
+	if tipo == &"disco":
+		_fai_sfoglia()
 	# gli amaretti vanno sulle ostie: sul legno il loro colore si perdeva
 	var ostia: Mesh = null
 	if Cibo.dice(testo_passo() + " " + ricetta_nome, "amarett"):
@@ -150,6 +160,11 @@ func _prepara_pezzi() -> void:
 	var carta := Forme.materiale(Color("ded0ab"), 0.9)
 	var largo: float = {&"sagne": 0.17, &"salame": 0.15, &"tarallo": 0.072, &"cuddhura": 0.15, &"rustico": 0.085}.get(tipo, 0.065)
 	for i in PEZZI:
+		if tipo == &"disco":  # stanno nella sfoglia: niente ombra propria
+			var d := Forme.pezzo(self, _maglia_pezzo(0.0, i), Cibo.materiale(0.75), posto(i) + Vector3(0, 0.0064, 0))
+			d.scale = Vector3.ONE * (1.0 if i < 6 else 1.18)
+			_nodi.append(d)
+			continue
 		Forme.ombra(self, largo, {&"sagne": 0.045, &"tarallo": 0.072, &"cuddhura": 0.135, &"rustico": 0.085}.get(tipo, 0.055), posto(i) + Vector3(0, 0.001, 0), 0.5)
 		if ha_parola(["quadratini di carta"]):
 			Forme.pezzo(self, Forme.lastra(0.086, 0.086, 0.001, 0.003, 0.0003), carta, posto(i) + Vector3(0, 0.0012, 0))
@@ -170,6 +185,20 @@ func _prepara_pezzi() -> void:
 	pol.visible = false
 	_pollice = pol
 	_infarina()
+
+
+## La sfoglia stesa da cui si ritagliano i dischi, e il tagliapasta di latta che va dove lavora il dito
+func _fai_sfoglia() -> void:
+	_colore = Color("eeddae")
+	Forme.ombra(self, 0.36, 0.28, Vector3(0, 0.001, -0.02), 0.45)
+	Forme.pezzo(self, Forme.lastra(0.32, 0.24, 0.006, 0.05, 0.002), Forme.materiale(Color("e6d29c"), 0.75), Vector3(0, 0.0032, -0.02))
+	var anello := TorusMesh.new()
+	anello.inner_radius = 0.029
+	anello.outer_radius = 0.0315
+	anello.rings = 32
+	anello.ring_segments = 6
+	_tagliapasta = Forme.pezzo(self, anello, Forme.acciaio(), posto(0) + Vector3(0, 0.02, 0))
+	_tagliapasta.scale.y = 7.0
 
 
 ## Di che impasto sono: carne, mandorle, cioccolato, patate… lo dicono passo, titolo e ingredienti
@@ -343,6 +372,12 @@ func _mani_al_lavoro(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_pollice.visible = premuto
 	_pollice.position = Vector3(dito.x, 0.035, dito.z)
+	if _tagliapasta:
+		var k := _sotto if _sotto >= 0 else _primo()
+		_tagliapasta.visible = k >= 0
+		if k >= 0:
+			var su := 0.012 if premuto else 0.03
+			_tagliapasta.position = _tagliapasta.position.lerp(posto(k) + Vector3(0, su, 0), 1.0 - exp(-_delta * 14.0))
 	if _forchetta:
 		var i := _sotto if _sotto >= 0 else _primo()
 		_forchetta.visible = i >= 0

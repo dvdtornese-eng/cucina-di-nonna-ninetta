@@ -166,6 +166,59 @@ static func fetta(nome: StringName, i: int, trito: bool = false) -> ArrayMesh:
 	return fette[i]
 
 
+## I filini della grattugia: un ciuffetto di strisce sottili del colore della polpa
+static func grattato(nome: StringName, i: int) -> ArrayMesh:
+	var polpa := Color(str(COSE[nome][4]))
+	var st := SurfaceTool.new()
+	for n in 16:
+		var seme := i * 40 + n
+		var dove := Vector3(_caso(seme, 1) - 0.5, 0.0, _caso(seme, 2) - 0.5) * 0.026
+		var verso := Basis(Vector3.UP, _caso(seme, 3) * TAU) * Vector3(0.011, 0, 0)
+		var curva := (_caso(seme, 4) - 0.5) * 0.008
+		var alto := 0.001 + 0.004 * _caso(seme, 5)
+		var asse := func(t: float) -> Vector3: return dove + verso * (t - 0.5) * 2.0 + Vector3(0, alto + sin(t * PI) * 0.002, sin(t * PI) * curva)
+		var traverso := func(_t: float) -> Vector3: return Vector3(-verso.z, 0.0004, verso.x).normalized() * 0.0014
+		var c := polpa.lightened(0.18 * _caso(seme, 6))
+		st.append_from(Cibo.nastro(5, asse, traverso, c, c.darkened(0.12)), 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## I tocchetti di una fetta: dadi di polpa, qualcuno con la sua buccia
+static func tocchetti(nome: StringName, i: int) -> ArrayMesh:
+	var d: Array = COSE[nome]
+	var buccia := Color(str(d[3]))
+	var polpa := Color(str(d[4]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lato := 0.0092
+	for n in 3:
+		var seme := i * 30 + n
+		var centro := Vector3((_caso(seme, 1) - 0.5) * 0.012, lato + 0.009 * float(n == 2), (n - 1) * 0.0135 * float(n != 2))
+		var base := Basis(Vector3.UP, _caso(seme, 2) * TAU) * Basis(Vector3.RIGHT, (_caso(seme, 3) - 0.5) * 0.5)
+		var con_buccia := int(_caso(seme, 4) * 6.0)
+		for faccia in 6:
+			var asse := faccia / 2
+			var segno := 1.0 if faccia % 2 == 0 else -1.0
+			var fuori := Vector3.ZERO
+			fuori[asse] = segno
+			var a := Vector3.ZERO
+			a[(asse + 1) % 3] = 1.0
+			var b := fuori.cross(a)
+			var angoli := [fuori - a - b, fuori + a - b, fuori + a + b, fuori - a + b]
+			var colore := buccia if faccia == con_buccia else polpa.darkened(0.05 * (faccia % 3))
+			# giro orario visto da fuori
+			var giro := [0, 1, 2, 0, 2, 3]
+			var normale: Vector3 = ((angoli[1] as Vector3) - angoli[0]).cross((angoli[2] as Vector3) - angoli[0])
+			if normale.dot(fuori) > 0.0:
+				giro = [0, 2, 1, 0, 3, 2]
+			for k: int in giro:
+				st.set_color(colore)
+				st.set_normal(base * fuori)
+				st.add_vertex(centro + base * ((angoli[k] as Vector3) * lato * 0.62))
+	st.index()
+	return st.commit()
+
+
 ## Una fetta alla volta, in anticipo (vedi scalda.gd): rende vero quando ci sono tutte
 static func scalda(nome: StringName) -> bool:
 	var quante := 2 if forma(nome) == RICCI else FETTE

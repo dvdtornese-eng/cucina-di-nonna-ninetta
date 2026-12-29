@@ -11,6 +11,8 @@ var _forma := 0
 var _fette: Array[MeshInstance3D] = []
 var _coltello := Node3D.new()
 var _lunetta := false  ## il passo vuole la mezzaluna: due pomoli, una mano per parte
+var _grattugia := false  ## «grattugiala»: la grattugia al posto del coltello, e sotto cresce il grattato
+var _tocchetti := false  ## «a tocchetti»: la fetta staccata si fa a dadi
 var _succo: CPUParticles3D
 var _ombra: MeshInstance3D
 var _lato := 0.0  ## da che parte del filo stava il dito
@@ -47,6 +49,11 @@ func prepara() -> void:
 	_lungo = Cose.lungo(quale)
 	_alto = Cose.alto(quale)
 	_fondo = Cose.fondo(quale)
+	var intero := _forma in [Cose.TONDA, Cose.LUNGA]
+	_grattugia = intero and Cibo.dice(testo_passo(), "grattug")
+	_tocchetti = intero and Cibo.dice(testo_passo(), "(tocchett|a dadi|dadi\\b|cubett)")
+	if _grattugia:
+		istruzione = "Grattugia: avanti e indietro"
 	if _forma == Cose.MUCCHIO:
 		istruzione = ("Spezza" if quale == &"biscotti_secchi" else "Trita") + ": coltello avanti e indietro"
 		_lunetta = Cibo.dice(testo_passo(), "(lunetta|mezzaluna)")
@@ -96,6 +103,9 @@ func prepara() -> void:
 
 func _fai_coltello() -> void:
 	add_child(_coltello)
+	if _grattugia:
+		_fai_grattugia()
+		return
 	if _lunetta:
 		_fai_lunetta()
 		return
@@ -105,6 +115,18 @@ func _fai_coltello() -> void:
 	_coltello.position = Vector3(_taglio_x(), _sotto_lama(), 0.03)
 	# appena inclinato: coricato di più, il piatto della lama finiva accanto alla cosa
 	_coltello.rotation.z = -0.14
+
+
+## La grattugia di latta in piedi contro la cosa, coi denti dalla sua parte
+func _fai_grattugia() -> void:
+	var latta := Node3D.new()
+	latta.position.y = 0.052
+	latta.rotation.z = PI / 2.0
+	latta.scale = Vector3.ONE * 1.5
+	_coltello.add_child(latta)
+	for p: Array in (load("res://cucina/forma_forme.gd") as GDScript).call(&"grattugia"):
+		Forme.pezzo(latta, p[0], p[1], p[2] if p.size() > 2 else Vector3.ZERO)
+	_coltello.position = Vector3(_taglio_x() + _lungo / FETTE + 0.008, 0.0, 0.0)
 
 
 ## La mezzaluna: una lama curva con un pomolo di legno a ciascun capo
@@ -184,7 +206,8 @@ func _mani_al_lavoro(delta: float) -> void:
 		impugna(1, _coltello.position + b * Vector3(0, 0.083, 0.07), b * Vector3.UP, Vector3(-0.8, -0.55, -0.4), delta, 30.0)
 		impugna(-1, _coltello.position + b * Vector3(0, 0.083, -0.1), b * Vector3.UP, Vector3(0.8, -0.55, 0.4), delta, 30.0)
 		return
-	impugna_attrezzo(1, _coltello.position + b * Vector3(0, 0.035, 0.138), b * Vector3.FORWARD, delta, 30.0)
+	var manico := Vector3(-0.007, 0.052, 0.142) if _grattugia else Vector3(0, 0.035, 0.138)
+	impugna_attrezzo(1, _coltello.position + b * manico, b * Vector3.FORWARD, delta, 30.0)
 
 
 ## La quota a cui il filo sta appoggiato sulla cosa, lì dove taglierà: non per aria
@@ -258,7 +281,11 @@ func taglia() -> void:
 			pezzo_fatto(_fette[k].position + Vector3(0, _alto, 0))
 	else:
 		var i := FETTE - _tagliate
-		if _forma == Cose.MUCCHIO:
+		if _grattugia:
+			_grattato(i)
+		elif _tocchetti:
+			_a_dadi(i)
+		elif _forma == Cose.MUCCHIO:
 			_trita(i)
 			if _tagliate == FETTE - 1:
 				_trita(0)  # l'ultima striscia non resta intera
@@ -282,6 +309,23 @@ func _corica(i: int) -> void:
 	var meta := Vector3(_lungo / 2.0 + 0.022 + (_tagliate - 1) * minf(passo_x, 0.12 / FETTE), passo_x / 2.0 + 0.0008, 0.0)
 	meta.x = minf(meta.x, 0.19)
 	_porta(_fette[i], meta, Vector3(0, 0, deg_to_rad(-72.0)))
+
+
+## La fetta passata sulla grattugia diventa filini, che si ammucchiano a destra
+func _grattato(i: int) -> void:
+	var f := _fette[i]
+	f.mesh = Cose.grattato(quale, i)
+	var caso := Vector2(Cibo.caso(i, 33), Cibo.caso(i, 34))
+	_porta(f, Vector3(_lungo / 2.0 + 0.08 + caso.x * 0.034, 0.0016 * (i % 6), caso.y * 0.034), Vector3.ZERO)
+
+
+## La fetta si fa a tocchetti e va nel mucchio
+func _a_dadi(i: int) -> void:
+	var f := _fette[i]
+	f.mesh = Cose.tocchetti(quale, i)
+	var caso := Vector2(Cibo.caso(i, 35), Cibo.caso(i, 36))
+	var k := _tagliate - 1
+	_porta(f, Vector3(_lungo / 2.0 + 0.045 + (k % 3) * 0.024 + caso.x * 0.008, 0.012 * (k / 9), ((k / 3) % 3 - 1) * 0.03 + caso.y * 0.008), Vector3.ZERO)
 
 
 ## La striscia del mucchio diventa trito e il coltello lo spinge da parte, in un monticello
@@ -320,6 +364,12 @@ func guida(t: float) -> Vector3:
 
 func _process(delta: float) -> void:
 	_colpo = maxf(0.0, _colpo - delta * 5.0)
+	if _grattugia:
+		var avanti := dito.z * 0.7 if premuto else 0.0
+		var qui := Vector3(_taglio_x() + _lungo / FETTE + 0.008, 0.0, avanti)
+		_coltello.position = _coltello.position.lerp(qui, 1.0 - exp(-delta * 22.0))
+		_mani_al_lavoro(delta)
+		return
 	var su := _sotto_lama()
 	var meta := Vector3(clampf(dito.x, _taglio_x() - 0.015, _taglio_x() + 0.015) if premuto else _taglio_x(), su, 0.03)
 	if premuto:

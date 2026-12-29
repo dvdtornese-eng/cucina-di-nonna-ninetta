@@ -281,6 +281,31 @@ func test_le_forme_che_il_passo_racconta() -> void:
 	_mani.lascia()
 
 
+## Il coltello cambia col passo: grattugia, tocchetti, tagliapasta; il riso nel canovaccio non ha foglie
+func test_il_taglio_che_il_passo_dice() -> void:
+	var g := _comincia("cut", "Sbuccia la zucca e grattugiala su un canovaccio.", "torta di zucca gialla")
+	assert_true(g.get("_grattugia"))
+	_gioca(g)
+	assert_eq(g.fatto, 1.0, "grattugiata")
+	_mani.lascia()
+	g = _comincia("cut", "Sbuccia le melanzane e tagliale a tocchetti.", "petonciani in umido")
+	assert_true(g.get("_tocchetti"))
+	_gioca(g)
+	assert_eq(g.fatto, 1.0, "a tocchetti")
+	_mani.lascia()
+	g = _comincia("cut", "Ritaglia dalla sfoglia sei dischi piccoli e sei un poco più grandi.", "rustico leccese")
+	assert_eq([g.get("tipo"), g.get("PEZZI")], [&"disco", 12])
+	_gioca(g)
+	assert_eq(g.fatto, 1.0, "dodici dischi")
+	_mani.lascia()
+	assert_false(CucinaMani.si_puo({"azione": "pick", "testo": "Puliscilo e strofinalo dentro un canovaccio."}))
+	g = _comincia("pick", "Aggiungi anche una sfoglia di cipolla arrostita sulla brace.", "brodo")
+	assert_eq(g.get("cosa"), &"cipolla")
+	_gioca(g)
+	assert_eq(g.fatto, 1.0, "la cipolla nella ciotola")
+	_mani.lascia()
+
+
 ## Col telefono coricato il pugno sul manico cadeva fuori dallo schermo (restava la manica sospesa)
 func test_friggere_col_telefono_coricato() -> void:
 	for caso: Array in [[Vector2i(750, 342), true], [Vector2i(390, 844), false], [Vector2i(1280, 800), false]]:
