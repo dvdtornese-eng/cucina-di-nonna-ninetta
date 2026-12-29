@@ -97,6 +97,25 @@ func test_i_gesti_nuovi_arrivano_in_fondo() -> void:
 		_mani.lascia()
 
 
+func test_l_acqua_che_bolle_si_sente() -> void:
+	var g := _comincia("water", "Tuffali nell'acqua bollente e tirali su.", "Taralli")
+	g.call(&"_process", 0.05)
+	var c: Dictionary = Suoni.effetti._continui.get(&"bollire", {})
+	assert_false(c.is_empty(), "borbotta da subito")
+	if c.is_empty():
+		return
+	var piano: float = c.meta
+	assert_gt(piano, 0.0)
+	g.premi(g.guida(0.0))
+	for i in 40:
+		g.muovi(g.guida(i * 0.05))
+		g.call(&"_process", 0.05)
+	assert_gt(float(c.meta), piano, "calando il cibo cresce")
+	_mani.lascia()
+	await wait_seconds(0.2)
+	assert_eq(float(c.meta), 0.0, "tolta la pentola, tace")
+
+
 func test_ogni_forma_si_finisce() -> void:
 	for c: Array in FORME:
 		var g := _comincia("shape", c[0])

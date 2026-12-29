@@ -255,6 +255,8 @@ func guida(t: float) -> Vector3:
 
 
 func _process(delta: float) -> void:
+	# l'acqua borbotta da subito, un poco di più a ogni pezzo calato
+	continuo(&"bollire", 0.55 + 0.45 * _posti.size() / PEZZI)
 	for i in _posti.size():
 		var si_muove := _salto[i] > 0.0 or (_giri[i] < 2 and (_eta[i] < PRONTO_S + 0.3 or not calmo))
 		_eta[i] += delta
@@ -281,4 +283,4 @@ func _passo_schiuma(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	pass  # niente suoni continui da fermare (la frittura invece ne ha uno)
+	continuo(&"bollire", 0.0)
