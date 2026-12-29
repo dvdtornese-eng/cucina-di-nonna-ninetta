@@ -128,4 +128,4 @@ func _massimo(f: PackedVector2Array, da: int, a: int) -> float:
 
 
 func _e_ciclo(file: String) -> bool:
-	return file.begins_with("amb_") or EffettiSonori.CONTINUI.any(func(n: StringName) -> bool: return file == "%s_1.ogg" % n)
+	return file.begins_with("amb_") or StringName(file.get_basename().rsplit("_", true, 1)[0]) in EffettiSonori.CONTINUI

@@ -100,6 +100,19 @@ func test_ogni_voce_della_tabella_dei_livelli_ha_il_suo_file() -> void:
 	assert_eq(EffettiSonori.livello(&"gatto", 1), EffettiSonori.LIVELLO_DB[&"gatto"])
 
 
+func test_a_ogni_ripresa_un_ciclo_diverso() -> void:
+	var sentiti: Array[AudioStream] = []
+	for giro in e.quante(&"friggere"):
+		Suoni.continuo(&"friggere", 1.0)
+		e._process(1.0)
+		sentiti.append(e._continui[&"friggere"].p.get("stream"))
+		assert_true((sentiti.back() as AudioStreamOggVorbis).loop, "gira")
+		Suoni.continuo(&"friggere", 0.0)
+		e._process(2.0)
+	assert_gte(sentiti.size(), 2)
+	assert_ne(sentiti[0], sentiti[1], "due riprese di fila, due cicli")
+
+
 func test_il_ciclo_suona_col_livello_della_tabella() -> void:
 	Suoni.continuo(&"mestolo", 1.0)
 	await wait_seconds(0.4)

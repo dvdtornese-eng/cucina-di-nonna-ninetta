@@ -194,7 +194,10 @@ func test_cicli_senza_salto_alla_giunta() -> void:
 		var tipico := salti[int(salti.size() * 0.999)]
 		if attorno > maxf(tipico * 1.5, 0.02):
 			guai.append("%s: salto %.3f alla giunta (tipico %.3f)" % [f, attorno, tipico])
-	assert_eq(visti, AmbienteSonoro.CICLI.size() + EffettiSonori.CONTINUI.size(), "manca un ciclo")
+	var attesi := AmbienteSonoro.CICLI.size()
+	for nome: StringName in EffettiSonori.CONTINUI:
+		attesi += Suoni.effetti.quante(nome)  # anche le varianti di un ciclo
+	assert_eq(visti, attesi, "manca un ciclo")
 	assert_eq(guai, [] as Array[String])
 
 

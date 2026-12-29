@@ -7,6 +7,7 @@ extends Node
 const CARTELLA := "res://audio/effetti/"
 const PORTATA_M := 6.0  ## entro questa distanza un effetto si sente pieno
 const TONO := 0.06  ## ± variazione
+const TONO_CICLI := 0.04  ## l'altezza di un ciclo, scelta a ogni ripresa
 const TONO_PASSI := 0.09  ## il suono più ripetuto del gioco varia un poco di più
 const INTONATI: Array[StringName] = [&"timer", &"festa", &"bravo"]  ## note suonate: il tono non si tocca
 const VOLUME_DB := 2.0  ## ± variazione
@@ -145,7 +146,8 @@ func suona_qui(nome: StringName, dove: Vector3, volume_db: float = 0.0) -> void:
 
 
 ## Un suono che dura (mestolo nella pentola, filo d'acqua): `quanto` 0…1 è l'intensità, 0 lo sfuma e lo ferma.
-## Si può chiamare a ogni fotogramma. Con `dove` il suono sta nel mondo. Il file è <nome>_1.ogg, suonato in ciclo.
+## Si può chiamare a ogni fotogramma. Con `dove` il suono sta nel mondo. Il file è <nome>_1.ogg, suonato in ciclo;
+## se ci sono anche <nome>_2…, a ogni ripresa se ne pesca un altro, con l'altezza appena diversa.
 func continuo(nome: StringName, quanto: float, dove: Variant = null) -> void:
 	quanto = clampf(quanto, 0.0, 1.0)
 	var c: Dictionary = _continui.get(nome, {})
@@ -153,8 +155,11 @@ func continuo(nome: StringName, quanto: float, dove: Variant = null) -> void:
 		var lista := _carica(nome) if quanto > 0.0 else []
 		if lista.is_empty():
 			return
-		var stream := (lista[0] as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
-		stream.loop = true
+		var cicli: Array[AudioStreamOggVorbis] = []
+		for s: AudioStreamOggVorbis in lista:
+			var ciclo := s.duplicate() as AudioStreamOggVorbis
+			ciclo.loop = true
+			cicli.append(ciclo)
 		var p: Node
 		if dove is Vector3:
 			var q := AudioStreamPlayer3D.new()
@@ -165,9 +170,9 @@ func continuo(nome: StringName, quanto: float, dove: Variant = null) -> void:
 		else:
 			p = AudioStreamPlayer.new()
 		p.set("bus", &"Effetti")
-		p.set("stream", stream)
+		p.set("stream", cicli[0])
 		add_child(p)
-		c = {"p": p, "ora": 0.0, "meta": 0.0}
+		c = {"p": p, "ora": 0.0, "meta": 0.0, "cicli": cicli, "tono": 1.0}
 		_continui[nome] = c
 	# più roba nell'olio (o l'olio che attacca adesso): sopra il ciclo, lo «tsss» di ciò che cala
 	if nome == &"friggere" and quanto > maxf(c.meta, c.ora) + SFRIGOLA:
@@ -197,10 +202,13 @@ func _process(delta: float) -> void:
 		if c.ora == 0.0:
 			p.call("stop")
 			continue
+		var riparte: bool = not p.get("playing")
+		if riparte:  # un'altra variante e un'altra altezza, sennò attacca sempre uguale
+			p.set("stream", c.cicli[_variante(nome, c.cicli.size())])
+			c.tono = _caso.randf_range(1.0 - TONO_CICLI, 1.0 + TONO_CICLI)
 		p.set("volume_db", linear_to_db(c.ora) + livello(nome))
-		p.set("pitch_scale", lerpf(0.92, 1.05, c.ora))  # più forte, un poco più chiaro
-		if not p.get("playing"):
-			# ogni volta da un punto diverso del ciclo, sennò attacca sempre uguale
+		p.set("pitch_scale", lerpf(0.92, 1.05, c.ora) * c.tono)  # più forte, un poco più chiaro
+		if riparte:  # e da un punto diverso del ciclo
 			p.call("play", _caso.randf() * maxf(0.0, (p.get("stream") as AudioStream).get_length() - 0.5))
 
 
