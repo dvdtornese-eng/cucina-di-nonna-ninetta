@@ -291,7 +291,8 @@ void fragment() {
 		emis += env * f0 * riflesso * (1.0 - r * 0.65);
 	}
 
-	ALBEDO = col;
+	// a lume di lampada e di fiamma i rossi paiono accesi: la sera il colore delle cose si smorza un poco
+	ALBEDO = mix(col, vec3(dot(col, vec3(0.25, 0.65, 0.1))), 0.22 * (1.0 - ora_giorno));
 	ROUGHNESS = r;
 	METALLIC = m * (1.0 - riflesso * 0.55);   // senza cubemap il metallo pieno sarebbe nero
 	SPECULAR = speculare;

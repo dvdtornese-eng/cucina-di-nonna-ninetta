@@ -166,6 +166,9 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	var limpido := clampf(1.0 - 1.2 * velo, 0.0, 1.0)
 	var chiaro := Color("fff1dc").lerp(OMBRA_AZZURRA, netto).lerp(Color("ffb47a"), dorata)
 	var colore := (d.zenit as Color).lerp(d.orizzonte, 0.5).lerp(chiaro, 0.35 + 0.3 * dorata)
+	# col sole appena sotto la linea del mare resta solo il cielo: ombre fredde e chiare, non tutto arancio e viola
+	var senza_sole := crepuscolo * (1.0 - velo) * smoothstep(-0.1, 0.08, -h)
+	colore = colore.lerp(Color("949ab0"), 0.6 * senza_sole)
 	# di notte il riempimento è freddo ma poco saturo (la calce resta calce, non blu elettrico); al crepuscolo
 	# tiene il viola del cielo, poi si spegne piano fino alla notte fonda
 	var notturno := Color("6a5e86").lerp(Color("5f5f78"), smoothstep(0.25, 0.65, -h))
@@ -176,6 +179,7 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	d.amb_energia = float(d.ambiente) * lerpf(lerpf(lerpf(0.6, RIEMPIMENTO_NETTO, netto), 0.8, crepuscolo), 1.0 + NOTTE_COPERTO * velo, buio)
 	# nell'ora dorata il cielo è carico e rimanda meno: un poco in più, sennò la terra si spegne col sole basso
 	d.amb_energia *= 1.0 + 0.3 * crepuscolo * (1.0 - buio)
+	d.amb_energia *= 1.0 + 0.4 * senza_sole  # sennò il lastricato diventava quasi nero
 	# il coperto il riempimento lo alza già: lo schiarimento non ci si somma, sennò col nuvolo lei sbiancava
 	d.amb_energia *= lerpf(1.0, maxf(1.0, NOTTE_RIEMPIMENTO / (1.0 + NOTTE_COPERTO * velo)), buio)
 	d.luce_energia *= lerpf(1.0, NOTTE_LUNA, buio * limpido)
@@ -193,7 +197,7 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	# sotto 1 la velatura sale presto e poi piano: gli ulivi a cento metri stanno già dietro quelli a dieci
 	d.nebbia_curva = lerpf(0.65, 0.85, velo)
 	d.nebbia_sole = 0.25 * crepuscolo * (1.0 - velo)
-	d.saturazione = 1.14 - 0.16 * velo - 0.12 * buio - 0.05 * crepuscolo
+	d.saturazione = 1.14 - 0.16 * velo - 0.12 * buio - 0.05 * crepuscolo - 0.14 * senza_sole
 	d.bagliore = lerpf(0.4, 0.8, Ambiente.lampade_k)  # oltre 0,8 le luci si sciolgono in un alone
 	d.gradazione = _gradazione(netto, dorata, buio, velo)
 
@@ -202,7 +206,7 @@ static func _luce_e_aria(d: Dictionary) -> void:
 ## fredde e luci calde col sole, viola e ambra al tramonto, blu di notte (le lampade restano calde), piatta e fredda
 ## col cielo coperto. I mezzi toni non si toccano: l'esposizione resta quella.
 static func _gradazione(netto: float, dorata: float, buio: float, velo: float) -> PackedColorArray:
-	var scuri := Color(0.25, 0.25, 0.25).lerp(Color(0.228, 0.238, 0.264), netto).lerp(Color(0.238, 0.224, 0.272), dorata)
+	var scuri := Color(0.25, 0.25, 0.25).lerp(Color(0.228, 0.238, 0.264), netto).lerp(Color(0.252, 0.248, 0.276), dorata)
 	var chiari := Color(0.75, 0.75, 0.75).lerp(Color(0.774, 0.762, 0.736), netto).lerp(Color(0.79, 0.755, 0.71), dorata)
 	scuri = scuri.lerp(Color(0.33, 0.336, 0.37), buio)  # di notte si alzano le ombre (il lastricato), non i muri chiari
 	chiari = chiari.lerp(Color(0.772, 0.752, 0.735), buio)

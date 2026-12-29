@@ -22,6 +22,7 @@ uniform float stupore : hint_range(0.0, 1.0) = 0.0;  // occhi spalancati
 uniform vec2 occhi = vec2(0.0);  // m, di quanto l'iride è spostata
 uniform float riempi = 0.26;  // all'aperto, la luce calda che torna da terra e muri sul lato senza sole (vedi light())
 varying flat float all_aperto;
+global uniform float ora_notte;  // di notte lei, chiara di grembiule, spiccava come sotto un faro: si abbassa
 
 const vec2 ORIGINE = vec2(-0.06, 1.465);  // come in mappa_viso.gd
 const vec2 AMPIEZZA = vec2(0.12, 0.14);
@@ -242,7 +243,7 @@ void fragment() {
 		vec2 piega = texture(normali, UV).rg * 2.0 - 1.0;
 		albedo *= mix(1.0, 0.8 + clamp(dot(piega, vec2(-0.7, 0.7)) * 1.3, -0.17, 0.1), bianco);
 	}
-	ALBEDO = albedo;
+	ALBEDO = albedo * (1.0 - ora_notte * mix(0.14, 0.24, all_aperto));
 	NORMAL_MAP = mix(texture(normali, UV).rgb, vec3(0.5, 0.5, 1.0), liscia);
 	NORMAL_MAP_DEPTH = forza_normali;
 	ROUGHNESS = ruvido;
@@ -264,7 +265,7 @@ void light() {
 	// luce calda, più dove guarda chi gioca. Segue colore e forza del sole, e dentro casa non c'è
 	if (LIGHT_IS_DIRECTIONAL) {
 		float ombra = 1.0 - clamp(cnl_netto * ATTENUATION * 2.0, 0.0, 1.0);
-		DIFFUSE_LIGHT += LIGHT_COLOR * vec3(1.0, 0.84, 0.68) * riempi / PI * ombra * all_aperto * (0.35 + 0.65 * nv);
+		DIFFUSE_LIGHT += LIGHT_COLOR * vec3(1.0, 0.84, 0.68) * riempi * (1.0 - 0.5 * ora_notte) / PI * ombra * all_aperto * (0.35 + 0.65 * nv);
 	}
 	vec3 h = normalize(VIEW + LIGHT);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);

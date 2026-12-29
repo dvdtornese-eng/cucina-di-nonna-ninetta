@@ -19,7 +19,7 @@ const MATERIALI := "res://materiali/vegetazione/"
 const FIATO_US := 22000
 ## grigio-bruno: più chiaro e freddo pareva gelato. `davanti`: a meno di tanti metri da chi guarda il legno si dirada
 ## (la camera che segue la nonna passa fra gli alberi e i rami non devono coprire la scena)
-const DAVANTI := Vector2(3.0, 4.8)
+const DAVANTI := Vector2(3.2, 4.0)
 const CORTECCIA_CHIARA := {"tinta": Color(0.57, 0.51, 0.44), "cielo": 0.22, "forza_rilievo": 0.6, "davanti": DAVANTI}
 const STAGIONI := { # quando si vede; chi non c'è si vede sempre
 	"vite0_foglie": ["primavera", "estate", "autunno"], "vite1_foglie": ["primavera", "estate", "autunno"], "vite2_foglie": ["primavera", "estate", "autunno"],

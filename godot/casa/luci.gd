@@ -12,7 +12,7 @@ var ambiente: Environment
 var viso: OmniLight3D  ## un chiarore davanti al volto della nonna, la sera
 const SOLO_LEI := 1 << 9  ## lo strato di disegno delle maglie della nonna, per il chiarore che è solo suo
 const SOTTO_TERRA := -100.0  ## la casa sta molto sotto il mondo: chi è lì sotto è dentro
-const RIEMPIE_VISO := 0.4  ## quanto in più dà il chiarore sul viso, in casa di sera
+const RIEMPIE_VISO := 0.12  ## quanto in più dà il chiarore sul viso, in casa di sera
 const TUTTI := 0xFFFFF
 var _vestita: Node3D  ## la nonna che ha già quello strato
 var aria := Color(0.4, 0.3, 0.22)  ## la luce diffusa, per gli shader
@@ -70,7 +70,8 @@ func viso_su(nonna: Node3D) -> void:
 		dove = dove.lerp(nonna.global_position + verso.normalized() * 0.9 + Vector3(0.0, 1.45, 0.0), riempie * (1.0 - accanto))
 	viso.global_position = dove
 	viso.light_color = Color(1.0, 0.82, 0.62).lerp(Color(0.96, 0.87, 0.8), maxf(accanto, riempie * dentro * 0.6))
-	viso.light_energy = 0.1 + Ambiente.lampade_k * 0.65 + accanto * 0.15 + riempie * dentro * RIEMPIE_VISO
+	# quanto basta a staccare il viso: di più, lei pareva sotto un faro rispetto a ciò che ha attorno
+	viso.light_energy = 0.08 + Ambiente.lampade_k * 0.3 + accanto * 0.3 + riempie * dentro * RIEMPIE_VISO
 	viso.omni_range = 1.7 + maxf(accanto, riempie) * 0.5
 	# di sera il chiarore vale solo per lei: sennò sbiancava lo stipite, il tavolo e il muro
 	if maxf(accanto, riempie) > 0.01:
@@ -119,17 +120,17 @@ static func limpido(tempo: StringName) -> float:
 	return 0.45 if tempo == &"pioggia" else (0.7 if tempo == &"nuvoloso" else 1.0)
 
 
-## Quanto è forte la luce diffusa: piena di giorno, poco più di un terzo a lampade accese, sennò la notte in casa
-## era uguale al giorno. Il buio resta caldo e le chiazze le fanno fuoco, lampade e la luna sulla porta.
+## Quanto è forte la luce diffusa: piena di giorno, poco più di metà a lampade accese, sennò la notte in casa
+## era uguale al giorno. Il buio resta caldo e leggibile, e le chiazze le fanno fuoco, lampade e la luna sulla porta.
 static func forza_diffusa(g: float, lk: float) -> float:
-	return lerpf(0.78, 0.6, g) * lerpf(1.0, 0.33, lk)
+	return lerpf(0.78, 0.6, g) * lerpf(1.0, 0.56, lk)
 
 
 ## La luce diffusa: chiara di giorno, la sera appena calda (l'arancio è del fuoco e delle lampade); la notte resta
 ## leggibile (mai pareti nere).
 ## Il grigio delle nuvole vale solo quanto c'è giorno `g`: sennò la notte di pioggia la casa diventava buia pesta.
 static func diffusa(g: float, cr: float, coperto: float) -> Color:
-	var c := Color(0.37, 0.31, 0.3).lerp(Color(0.63, 0.62, 0.6), g).lerp(Color(0.58, 0.35, 0.23), cr * 0.6)
+	var c := Color(0.41, 0.34, 0.31).lerp(Color(0.63, 0.62, 0.6), g).lerp(Color(0.58, 0.35, 0.23), cr * 0.6)
 	return c.lerp(Color(0.5, 0.52, 0.56), (1.0 - coperto) * g)
 
 
@@ -149,7 +150,7 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 	# così il fondo della cucina resta in penombra e non si tinge d'arancio
 	fuoco.light_energy = 1.5 * (1.0 - 0.45 * g + lk * 0.45) * tremolio * intensita
 	fuoco.omni_range = lerpf(lerpf(5.5, 4.0, g), 4.4, lk)  # di giorno l'arancio resta attorno al camino
-	fuoco.light_color = Color(1.0, 0.5, 0.18).lerp(Color(1.0, 0.6, 0.32), lk)
+	fuoco.light_color = Color(1.0, 0.5, 0.18).lerp(Color(1.0, 0.65, 0.4), lk)
 	fuoco.position = Vector3(0.05 + sin(Ambiente.secondi * 9.0) * 0.015, 0.85 + (tremolio - 1.0) * 0.08, -1.95 + 0.25 * lk)
 	porta.visible = cucina
 	porta.light_color = giorno_col
