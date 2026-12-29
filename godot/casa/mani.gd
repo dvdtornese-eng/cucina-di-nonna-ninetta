@@ -30,11 +30,12 @@ static func gruppo_di(nodo: Node, radice: Node) -> StringName:
 ## La spianatoia: una tavola chiara di legno, sempre sul tavolo, con venature, tagli e farina
 static func spianatoia(materiale: Material) -> MeshInstance3D:
 	var box := BoxMesh.new()
-	box.size = Vector3(0.62, 0.022, 0.42)
+	box.size = Vector3(0.614, 0.022, 0.424)
 	var n := MeshInstance3D.new()
 	n.name = "Spianatoia"
 	n.mesh = box
 	n.material_override = materiale
-	n.position = (POSTI[&"SPIANATOIA"].dove as Vector3) - Vector3(0.0, 0.012, 0.0)
+	# sta tutta dentro la spianatoia della nonna (modello, «og_spianatoia»): sfalsate, quella sopra pareva sospesa
+	n.position = (POSTI[&"SPIANATOIA"].dove as Vector3) + Vector3(0.0, -0.0122, 0.049)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n

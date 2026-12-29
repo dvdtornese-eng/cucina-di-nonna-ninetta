@@ -87,7 +87,7 @@ static func lastra(largo: float, fondo: float, alto: float, raggio: float, smuss
 const GRANE := {
 	"ulivo": [Color("8f6338"), Color("b98d58"), Vector2(0.12, 1.6), 0.09, 256],
 	"noce": [Color("3c281a"), Color("593b27"), Vector2(0.12, 1.6), 0.09, 256],
-	"coccio": [Color("8f4526"), Color("b8653a"), Vector2.ONE, 0.07, 256],
+	"coccio": [Color("75483a"), Color("94604a"), Vector2.ONE, 0.07, 256],
 	"smalto": [Color("d9cdb4"), Color("efe7d3"), Vector2.ONE, 0.12, 128],
 	"farina": [Color("d9ccb0"), Color("f6efdf"), Vector2.ONE, 0.2, 256],
 	"sfoglia": [Color("d2c29e"), Color.WHITE, Vector2.ONE, 0.13, 256],
@@ -186,7 +186,9 @@ static func legno(chiaro: bool = true) -> StandardMaterial3D:
 
 
 static func coccio() -> StandardMaterial3D:
-	return _con_tessitura(grana("coccio"), 0.45, 5.0)
+	var m := _con_tessitura(grana("coccio"), 0.82, 5.0)
+	m.metallic_specular = 0.25  # terracotta, non plastica: opaca
+	return m
 
 
 static func smalto() -> StandardMaterial3D:

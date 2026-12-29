@@ -33,6 +33,8 @@ var _china := 0.0
 var _dove := Vector3.ZERO
 var _dentro: StringName = &""  ## che cosa c'è già nella terrina (fave a bagno, frisa, lievito…)
 var _ammollo: Array[MultiMeshInstance3D] = []
+var _farina: MeshInstance3D  ## il mucchio su cui si versa
+var _bagnato: MeshInstance3D
 
 
 func prepara() -> void:
@@ -96,36 +98,52 @@ func prepara() -> void:
 		mucchietto.albedo_texture = Forme.tessitura("polvere" + polvere.to_html(), polvere.darkened(0.2), polvere, Vector2.ONE, 0.3)
 		mucchietto.uv1_triplanar = true
 		mucchietto.uv1_scale = Vector3.ONE * 12.0
-		Forme.pezzo(_brocca, Forme.grumi(Forme.tornio(Forme.sagoma_palla(0.036, 0.019, 12), 28), 0.008), mucchietto, Vector3(0, -0.006, 0))
-		_pioggia = Forme.nuvola(self, 60, 0.42, 0.006, polvere, Vector3(0, -1.2, 0), 0.05, 180.0)
+		# solo la cupola: una palla intera bucava il fondo della ciotolina
+		var cupola := [Vector2(0.027, -0.005), Vector2(0.025, 0.002), Vector2(0.019, 0.009), Vector2(0.01, 0.013), Vector2(0.0005, 0.015)]
+		Forme.pezzo(_brocca, Forme.grumi(Forme.tornio(cupola, 28), 0.004), mucchietto)
+		# erbe tritate, formaggio e pangrattato restano a briciole; farina, zucchero e spezie fanno un velo
+		var briciole := ha_parola(["origano", "prezzemolo", "menta", "basilico", "formaggio", "pecorino", "mandorl", "pangrattato", "mollica"])
+		if briciole:
+			_pioggia = Forme.nuvola(self, 40, 0.42, 0.005, polvere, Vector3(0, -1.2, 0), 0.05, 180.0)
+		else:
+			_pioggia = Forme.nuvola(self, 36, 0.46, 0.03, Color(polvere, 0.3), Vector3(0, -0.75, 0), 0.04, 180.0, true)
 		_pioggia.emission_sphere_radius = 0.022
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		var grano := SphereMesh.new()
-		grano.radius = 0.0028
-		grano.height = 0.004
-		grano.radial_segments = 6
-		grano.rings = 3
-		mm.mesh = grano
-		mm.instance_count = 520
+		if briciole:
+			var grano := SphereMesh.new()
+			grano.radius = 0.0022
+			grano.height = 0.0022
+			grano.radial_segments = 6
+			grano.rings = 3
+			mm.mesh = grano
+		else:
+			var chiazza := PlaneMesh.new()
+			chiazza.size = Vector2(0.046, 0.046)
+			mm.mesh = chiazza
+		mm.instance_count = 420 if briciole else 110
 		mm.visible_instance_count = 0
 		var r := RandomNumberGenerator.new()
 		r.seed = 7
-		for i in 520:
-			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * r.randf_range(0.7, 1.5)), Vector3.ZERO))
+		for i in mm.instance_count:
+			var giro := Basis(Vector3.UP, r.randf() * TAU).scaled_local(Vector3.ONE * r.randf_range(0.7, 1.3))
+			mm.set_instance_transform(i, Transform3D(giro, Vector3.ZERO))
 		_granelli = MultiMeshInstance3D.new()
 		_granelli.multimesh = mm
-		_granelli.material_override = Forme.materiale(polvere, 0.9)
+		_granelli.material_override = Forme.materiale(polvere, 0.9) if briciole else _velo(polvere)
 		_granelli.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.1, 0.4))
 		add_child(_granelli)
 	else:
-		var brocca := [Vector2(0.001, -0.06), Vector2(0.038, -0.058), Vector2(0.056, -0.02), Vector2(0.046, 0.025), Vector2(0.028, 0.045), Vector2(0.036, 0.068), Vector2(0.031, 0.067), Vector2(0.022, 0.045), Vector2(0.001, 0.03)]
-		Forme.pezzo(_brocca, Forme.tornio(brocca, 32), Forme.coccio())
+		var brocca := [Vector2(0.001, -0.06), Vector2(0.026, -0.06), Vector2(0.037, -0.057), Vector2(0.046, -0.049), Vector2(0.053, -0.036),
+			Vector2(0.056, -0.021), Vector2(0.055, -0.006), Vector2(0.051, 0.009), Vector2(0.044, 0.023), Vector2(0.035, 0.035), Vector2(0.029, 0.044),
+			Vector2(0.029, 0.052), Vector2(0.032, 0.061), Vector2(0.036, 0.068), Vector2(0.034, 0.07), Vector2(0.031, 0.067), Vector2(0.022, 0.045),
+			Vector2(0.001, 0.03)]
+		Forme.pezzo(_brocca, Forme.tornio(brocca, 40), Forme.coccio())
 		var ansa := TorusMesh.new()
 		ansa.inner_radius = 0.028
 		ansa.outer_radius = 0.041
-		ansa.rings = 20
-		ansa.ring_segments = 8
+		ansa.rings = 32
+		ansa.ring_segments = 12
 		var a := Forme.pezzo(_brocca, ansa, Forme.coccio(), Vector3(0.056, 0.01, 0))
 		a.rotation.x = deg_to_rad(90.0)
 		var liquido := Forme.materiale(colore, 0.6 if impasto else 0.08)
@@ -176,6 +194,25 @@ func prepara() -> void:
 	_pioggia.emitting = false
 	_brocca.position = Vector3(0.1, 0.2, -0.01)
 	_mani_al_lavoro(1.0)
+
+
+## Una chiazza di polvere dai bordi sfatti e a grana fine: tante, sovrapposte, fanno un velo unico
+static func _velo(colore: Color) -> StandardMaterial3D:
+	var grana := FastNoiseLite.new()
+	grana.seed = 11
+	grana.frequency = 0.32
+	var img := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
+			var a := (1.0 - smoothstep(0.15, 1.0, d)) * clampf(0.75 + grana.get_noise_2d(x, y) * 0.9, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	img.generate_mipmaps()
+	var m := Forme.materiale(Color(colore, 0.42), 1.0)
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.metallic_specular = 0.1
+	return m
 
 
 func _fai_acqua(colore: Color, velo: float, disco: bool) -> ShaderMaterial:
@@ -247,8 +284,8 @@ func _fai_recipiente() -> void:
 		_:
 			var sagoma := [Vector2(0.001, -0.006), Vector2(R * 0.55, -0.005), Vector2(R * 0.9, 0.025), Vector2(R * 1.08, 0.07), Vector2(R * 1.1, 0.078),
 				Vector2(R * 1.02, 0.076), Vector2(R * 0.84, 0.032), Vector2(R * 0.5, 0.01), Vector2(0.001, 0.009)]
-			# per le polveri la terrina è di coccio: sale e farina chiari ci si leggono bene
-			Forme.pezzo(self, Forme.tornio(sagoma, 44), Forme.coccio() if modo == &"sprinkle" else Forme.smalto())
+			# per le polveri e sulla farina la terrina è di coccio: il chiaro ci si legge bene
+			Forme.pezzo(self, Forme.tornio(sagoma, 44), Forme.coccio() if modo == &"sprinkle" or ha_parola(["farin"]) else Forme.smalto())
 			orlo.inner_radius = R * 1.065
 			orlo.outer_radius = R * 1.115
 			Forme.pezzo(self, orlo, Forme.materiale(Color("2f5d8c"), 0.25), Vector3(0, 0.075, 0))
@@ -285,6 +322,45 @@ func _mani_al_lavoro(delta: float) -> void:
 	impugna(1, t * Vector3(0.09, 0.012, 0.0), Basis(Vector3.BACK, china * 0.5) * Vector3.UP, Vector3(-1.0, -0.45, -0.25), delta, 26.0)
 
 
+## Il mucchio nella terrina: bianco, opaco e granuloso, con le briciole attorno e la conca dove arriva il liquido
+func _mucchio_di_farina() -> void:
+	var sagoma := [Vector2(0.056, 0.0), Vector2(0.049, 0.008), Vector2(0.037, 0.02), Vector2(0.024, 0.031), Vector2(0.012, 0.038), Vector2(0.0005, 0.04)]
+	var bianca := Forme.farina().duplicate() as StandardMaterial3D
+	_farina = Forme.pezzo(self, Forme.grumi(Forme.tornio(sagoma, 40), 0.009), bianca, Vector3(0, 0.009, 0))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var briciola := SphereMesh.new()
+	briciola.radius = 0.0026
+	briciola.height = 0.0036
+	briciola.radial_segments = 5
+	briciola.rings = 2
+	mm.mesh = briciola
+	mm.instance_count = 80
+	var r := RandomNumberGenerator.new()
+	r.seed = 23
+	for i in 80:
+		var a := r.randf() * TAU
+		var d := r.randf_range(0.046, 0.066)
+		var p := Vector3(cos(a) * d, 0.011, sin(a) * d)
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * r.randf_range(0.5, 1.4)), p))
+	var briciole := MultiMeshInstance3D.new()
+	briciole.multimesh = mm
+	briciole.material_override = bianca
+	briciole.visible = not Preferenze.leggera()  # in leggera basta il mucchio: un disegno in meno
+	add_child(briciole)
+	_bagnato = Forme.pezzo(self, Forme.tornio(Forme.sagoma_palla(0.022, 0.005, 8), 24), Forme.materiale(Color("cfb27c"), 0.3))
+	_bagnato.visible = false
+
+
+## La farina beve: si abbassa, si scurisce e al centro si fa la conca lucida
+func _bagna_farina() -> void:
+	_farina.scale.y = 1.0 - 0.4 * fatto
+	(_farina.material_override as StandardMaterial3D).albedo_color = Color.WHITE.lerp(Color(0.95, 0.88, 0.7), fatto)
+	_bagnato.visible = fatto > 0.02
+	_bagnato.position = Vector3(0, 0.009 + 0.04 * _farina.scale.y - 0.002, 0)
+	_bagnato.scale = Vector3.ONE * clampf(fatto * 1.8, 0.05, 1.3)
+
+
 ## Che cosa si sta bagnando: lo dice il passo («metti le fave in ammollo») o la ricetta («scolale»)
 func _riempi() -> void:
 	const BAGNA := ["acqua", "ammollo", "bagno", "scola", "sciacqu", "coccio", "pentola", "lava"]
@@ -302,8 +378,7 @@ func _riempi() -> void:
 		_gia_dentro()
 		return
 	if verso_che == &"ciotola" and ha_parola(["farin"]):  # la farina c'è già: ci si versa sopra
-		var bianca := Forme.materiale(Color("e4cc92"), 0.95)
-		Forme.pezzo(self, Forme.grumi(Forme.tornio(Forme.sagoma_palla(0.052, 0.024, 12), 28), 0.006), bianca, Vector3(0, 0.006, 0))
+		_mucchio_di_farina()
 	if not ha_parola(BAGNA):
 		return
 	const BAGNABILI := [&"frisa", &"uovo", &"arancia", &"lievito", &"fave", &"ceci", &"grano", &"carciofo", &"cicoria"]
@@ -437,6 +512,8 @@ func _process(delta: float) -> void:
 			_specchio.set_shader_parameter(&"dove", nel_disco.limit_length(0.9))
 			_specchio.set_shader_parameter(&"forza", 1.0 if cola else maxf(0.0, _china - 0.2))
 	_increspa(delta, cola and not calmo, Vector3(bocca.x, livello + 0.003, bocca.z))
+	if _farina:
+		_bagna_farina()
 	continuo(&"versa", 0.8 if cola and spruzzo else 0.0)
 	if not cola:
 		return
@@ -454,10 +531,10 @@ func _process(delta: float) -> void:
 		var voluti := int(fatto * mm.instance_count)
 		for i in range(maxi(0, mm.visible_instance_count), voluti):
 			var a := randf() * TAU
-			var d := sqrt(randf()) * 0.038
-			var p := Vector3(bocca.x + cos(a) * d, 0.014 + randf() * 0.004, bocca.z + sin(a) * d)
+			var d := sqrt(randf()) * 0.032
+			var p := Vector3(bocca.x + cos(a) * d, 0.0135 + randf() * 0.003, bocca.z + sin(a) * d)
 			var t := mm.get_instance_transform(i)
-			t.origin = p.limit_length(R * 0.62)
+			t.origin = p.limit_length(R * 0.58)
 			mm.set_instance_transform(i, t)
 		mm.visible_instance_count = maxi(0, voluti)
 
