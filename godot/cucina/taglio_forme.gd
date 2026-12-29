@@ -67,7 +67,7 @@ const COSE := {
 	&"mandorle": [MUCCHIO, 0.19, 0.05, "a06a34", "dfbc80", "c2934f"],
 	&"noci": [MUCCHIO, 0.19, 0.05, "8d5c28", "c79a5c", "a8763a"],
 	&"capperi": [MUCCHIO, 0.16, 0.042, "56632a", "7d8c3e", "a3ae62"],
-	&"acciughe": [MUCCHIO, 0.19, 0.055, "6f6a64", "b0796a", "c9b9a6"],
+	&"acciughe": [MUCCHIO, 0.19, 0.055, "351509", "6a3420", "5e564c"],
 	&"prezzemolo": [MUCCHIO, 0.18, 0.048, "2f6417", "4f8c25", "8cbf52"],
 	&"biscotti_secchi": [MUCCHIO, 0.2, 0.052, "b87a30", "dfae5a", "ecca84"],
 	&"ricci": [RICCI, 0.23, 0.045, "24121f", "ee8a1e", "59324f"],
@@ -100,7 +100,7 @@ static func veste(nome: StringName) -> StandardMaterial3D:
 		return Cibo.bucciato()
 	if nome == &"cotognata":  # soda e opaca: lucida pareva gomma
 		return Cibo.materiale(0.75)
-	return Cibo.materiale(0.22 if nome == &"melanzana" else 0.42)
+	return Cibo.materiale({&"melanzana": 0.22, &"acciughe": 0.7}.get(nome, 0.42))
 
 
 static func forma(nome: StringName) -> int:
@@ -933,10 +933,10 @@ static func _pezzetto(nome: StringName, briciola: bool, variante: int) -> ArrayM
 				m = Cibo._palla(Vector3(0.013, 0.0085, 0.0105), scuro, chiaro, 0.65, 67 + variante, 14)
 			&"capperi":
 				m = Cibo._palla(Vector3(0.0058, 0.0052, 0.0055), scuro, chiaro, 0.3, 71 + variante, 8)
-			&"acciughe":  # un filetto sottile, argento sul bordo
-				var asse := func(t: float) -> Vector3: return Vector3((t - 0.5) * 0.006, 0.0022 + sin(t * 5.0) * 0.0012, (t - 0.5) * 0.074)
-				var traverso := func(t: float) -> Vector3: return Vector3(0.0062 * (0.25 + 0.75 * sin(PI * t)), 0, 0)
-				m = Cibo.nastro(10, asse, traverso, chiaro, scuro.lightened(0.12 * variante), 0.4)
+			&"acciughe":  # un filetto: la riga scura della spina in mezzo, l'argento della pelle agli orli
+				var asse := func(t: float) -> Vector3: return Vector3((t - 0.5) * 0.006 + sin(t * PI) * 0.003, 0.0022 + sin(t * 9.0) * 0.001, (t - 0.5) * 0.072)
+				var traverso := func(t: float) -> Vector3: return Vector3(-0.0068 * pow(sin(PI * (0.04 + 0.92 * t)), 0.35) * (1.15 - 0.45 * t), 0, 0)
+				m = Cibo.nastro(10, asse, traverso, scuro, Color(str(d[5])).darkened(0.12 * variante), 0.15)
 			&"prezzemolo":
 				m = Cibo.foglia(0.036, 0.024, scuro, Color(str(d[5])), 0.3, variante)
 			_:  # il biscotto secco

@@ -145,6 +145,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 			return ["spalma", azione]
 		if Cibo.dice(testo, IN_PENTOLA) and not Cibo.dice(testo, "(in tavola|vassoio)"):
 			return ["mescola", &"stir"]
+	# lo sciroppo sulla composta si versa in tavola: la ciotola da servire non sta sul fuoco
+	if azione == &"pour" and Cibo.dice(testo, "ciotola da portare in tavola"):
+		return ["versa", &"knead"]
 	# quello che si versa al focolare finisce in pentola, sul fuoco, non in una ciotola in tavola
 	if azione in [&"pour", &"water", &"sprinkle"] and str(passo.get("luogo", "")) == "focolare":
 		return ["versa", &"stir"]

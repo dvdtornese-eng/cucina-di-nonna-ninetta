@@ -125,7 +125,7 @@ static func ruvido(nome: StringName) -> float:
 		return 0.68
 	if nome in [&"carne", &"bistecca", &"baccala_fritto"]:  # umida e lucida di sugo, non laccata
 		return 0.45
-	if nome in [&"rustico", &"pomodoro_scoppiato"]:  # lucidi d'uovo e d'olio
+	if nome in [&"rustico", &"pomodoro_scoppiato", &"spicchio_cotogna"]:  # lucidi d'uovo e d'olio
 		return 0.3
 	if nome in PESCI or nome in [&"pomodoro", &"peperone", &"melanzana", &"alloro", &"carciofo_cotto", &"cipolla_cotta"]:
 		return 0.32
@@ -459,7 +459,7 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 		&"carne", &"carne_cotta":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(&"carne", nome == &"carne_cotta")
 		&"bistecca", &"patata_rosolata", &"cipolla_cotta", &"spicchio_cotto", &"cozza", &"fetta_patata", &"fetta_zucchina", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", \
-		&"baccala_fritto", &"zeppola", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato", &"frittata", &"fungo", &"fettina", &"acciuga", &"bistecca_cruda", &"sfoglia_cipolla":
+		&"baccala_fritto", &"zeppola", &"rustico", &"patata_gratinata", &"pomodoro_scoppiato", &"frittata", &"fungo", &"fettina", &"acciuga", &"bistecca_cruda", &"sfoglia_cipolla", &"dado", &"spicchio_cotogna":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(nome)
 		&"carciofo_cotto":
 			return maglia(&"spicchio_cotto", variante)

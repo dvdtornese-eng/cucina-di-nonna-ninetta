@@ -4,6 +4,8 @@ extends GutTest
 
 const Lessa := preload("res://cucina/gesti/lessa.gd")
 const Forma := preload("res://cucina/gesti/forma.gd")
+const Portata := preload("res://cucina/portata.gd")
+const Cibo := preload("res://cucina/cibo.gd")
 
 ## [titolo, azione, testo, gesto, azione che sceglie il posto]
 const CASI := [
@@ -304,6 +306,23 @@ func test_il_taglio_che_il_passo_dice() -> void:
 	_gioca(g)
 	assert_eq(g.fatto, 1.0, "la cipolla nella ciotola")
 	_mani.lascia()
+
+
+## L'insalata russa si mescola coi suoi dadini, asciutta finché non arriva la maionese; la composta ha le cotogne
+func test_i_piatti_finiti_hanno_il_loro_cibo() -> void:
+	var g := _comincia("stir", "Mescola ogni cosa insieme.", "insalata russa")
+	assert_not_null(g.get("_dadini"))
+	assert_false((g.get_node("Sugo") as Node3D).visible, "senza maionese è asciutta")
+	_gioca(g)
+	assert_eq(g.fatto, 1.0)
+	_mani.lascia()
+	g = _comincia("stir", "Prepara una maionese con due rossi crudi. Versala nel miscuglio e rimesta bene.", "insalata russa")
+	assert_true((g.get_node("Sugo") as Node3D).visible)
+	_mani.lascia()
+	assert_eq(CucinaMani.quale({"azione": "pour", "luogo": "focolare", "testo": "Mettile nella ciotola da portare in tavola e versa lo sciroppo."}, ["composta di cotogne", ""]), ["versa", &"knead"])
+	var riga := Portata.riga_di("composta di cotogne", "Servile fredde.", "")
+	assert_eq(riga[2][0][0], &"spicchio_cotogna")
+	assert_gt(Cibo.maglia(&"spicchio_cotogna").get_surface_count(), 0)
 
 
 ## Col telefono coricato il pugno sul manico cadeva fuori dallo schermo (restava la manica sospesa)

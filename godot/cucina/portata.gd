@@ -37,7 +37,7 @@ const PIATTI := [
 	["purc?edd", "", [[&"purceddhruzzo", 109, 0.5]], "confettini", &"piatto"],  # la piramide di Natale
 	["budino di riso", "d9a441", [], "", &"piatto"],
 	["latte br", "b7772c", [], "", &"piatto"],
-	["composta", "c4702e", [], "", &"coccio"],
+	["composta", "c4702e", [[&"spicchio_cotogna", 18, 1.1]], "", &"coccio"],
 	["acetosa", "6f8426", [[&"crostino", 14, 0.42]], "", &"coccio"],
 	["pasta e fagi", "8e5a30", [[&"fagiolo", 26, 1.1], [&"ditalino", 24, 1.1]], "", &"coccio"],
 	["fagi(uo|o)li\\b", "8e5a30", [[&"fagiolo", 30, 1.15], [&"crostino", 10, 0.42]], "", &"coccio"],

@@ -37,7 +37,7 @@ const VERSANDO := [
 	["besciamella", &"pentola", "b8894a", [], "latte"],
 	["charlotte", &"ciotola", "dca84e", [], "sciroppo"],  # il pan di Spagna da inzuppare
 	["cipolline", &"pentola", "9a4e24", [[&"cipolla", 14, 0.7]], "aceto"],
-	["composta", &"ciotola", "", [[&"patata_rosolata", 10, 1.0, Color(1.25, 1.0, 0.55)]], "sciroppo"],  # le cotogne
+	["composta", &"ciotola", "", [[&"spicchio_cotogna", 12, 1.0]], "sciroppo"],  # le cotogne
 	["conserva di pomodoro", &"ciotola", "b23a1c", [], "succo di limone"],
 	["maionese", &"ciotola", "f0b830", [], "olio"],  # i tuorli
 	["aranc", &"ciotola", "", [[&"arancia", 4, 0.9]], "a bagno"],

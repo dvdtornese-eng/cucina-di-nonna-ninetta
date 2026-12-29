@@ -589,6 +589,34 @@ static func acciuga() -> ArrayMesh:
 	return Cibo._solido(11, 12, punto, tinta)
 
 
+## Un dadino di un centimetro, bianco: il colore lo dà chi lo mette nel mucchio
+static func dado() -> ArrayMesh:
+	var b := BoxMesh.new()
+	b.size = Vector3(0.0135, 0.012, 0.0135)
+	var dati := b.get_mesh_arrays()
+	var bianchi := PackedColorArray()
+	bianchi.resize((dati[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	bianchi.fill(Color.WHITE)
+	dati[Mesh.ARRAY_COLOR] = bianchi
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
+	return m
+
+
+## Uno spicchio di cotogna cotta nello sciroppo: a mezzaluna, ambrato, più chiaro dove è passato il coltello
+static func spicchio_cotogna() -> ArrayMesh:
+	var punto := func(i: int, a: float) -> Vector3:
+		var t := i / 12.0
+		var r := 0.0105 * pow(maxf(0.0, sin(PI * t)), 0.6) + 0.0006
+		var y := sin(a) * r if sin(a) > 0.0 else sin(a) * r * 0.35  # sotto il taglio è piatto
+		return Vector3((t - 0.5) * 0.056, y, cos(a) * r * 0.8 + sin(PI * t) * 0.011 - 0.006)
+	var tinta := func(p: Vector3) -> Color:
+		if p.y < 0.001:
+			return Color("f4c25a")
+		return Color("e2942c").lerp(Color("b8641c"), clampf(p.y * 90.0 + absf(p.x) * 12.0 - 0.45, 0.0, 1.0))
+	return Cibo._solido(13, 12, punto, tinta)
+
+
 ## Una sfoglia di cipolla arrostita sulla brace: lo spicchio curvo, dorato dentro e bruciacchiato agli orli
 static func sfoglia_cipolla() -> ArrayMesh:
 	const LUNGA := 10
