@@ -19,7 +19,9 @@ const FETTE := 4  ## fette per posto: si coprono l'una con l'altra, sennò gli s
 
 func prepara() -> void:
 	var testo := testo_passo()
-	if Cibo.dice(testo, "strato"):
+	if Cibo.dice(testo, "carciof") and Cibo.dice(testo, "uov"):  # «in uno strato nel setaccio» restano carciofi
+		modo = &"carciofi"
+	elif Cibo.dice(testo, "strato"):
 		modo = &"strati"
 	elif Cibo.dice(testo, "carciof"):
 		modo = &"carciofi"

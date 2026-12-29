@@ -14,6 +14,10 @@ static func maglia(tipo: StringName, k: float, seme: int, c: Color, schiacciata:
 			return _cappelletto(k, seme, c)
 		&"salame":
 			return _rotolino(k, seme, c)
+		&"cuddhura":
+			return _cuddhura(k, seme, c)
+		&"rustico":
+			return _rustico(k, seme, c)
 	return _pallina(k, seme, c, schiacciata)
 
 
@@ -145,6 +149,67 @@ static func _cappelletto(k: float, seme: int, c: Color) -> ArrayMesh:
 		var a := n * 2.1 + seme * 0.7
 		tutto.append_from(verde, 0, Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.006, 0.0118, sin(a) * 0.0055)))
 	return tutto.commit()
+
+
+## La cuddhura con l'uovo: la pasta tonda, l'uovo col guscio nel mezzo e due striscioline che lo fermano a croce
+static func _cuddhura(k: float, seme: int, c: Color) -> ArrayMesh:
+	const ALTA := 0.013
+	var bozzi := Cibo._rumore(141 + seme, 45.0)
+	var punto := func(i: int, a: float) -> Vector3:
+		var q: float = [0.02, 0.6, 0.94, 1.0, 0.94, 0.6, 0.02][i]
+		var r := q * (1.0 + 0.05 * sin(a * 7.0 + seme))  # l'orlo appena smerlato
+		return Vector3(cos(a) * r * 0.062, [0.0, 0.0, 0.002, 0.006, 0.01, ALTA, ALTA][i], sin(a) * r * 0.056)
+	var tinta := func(p: Vector3) -> Color:
+		return c.darkened(clampf(0.06 - bozzi.get_noise_3dv(p) * 0.3, 0.0, 0.18))
+	var st := SurfaceTool.new()
+	st.append_from(Cibo._solido(7, 40, punto, tinta), 0, Transform3D.IDENTITY)
+	st.append_from(Cibo._palla(Vector3(0.019, 0.014, 0.024), Color("c68a58"), Color("e3b68a"), 0.0, 142, 18), 0, Transform3D(Basis.IDENTITY, Vector3(0, ALTA + 0.009, 0)))
+	# ogni strisciolina scavalca l'uovo: prima una, poi l'altra
+	for n in 2:
+		var fin := clampf(k * 2.0 - n, 0.0, 1.0)
+		if fin <= 0.02:
+			continue
+		var mezzo: float = 0.021 if n == 0 else 0.026  # quanto è largo l'uovo da quella parte
+		var asse := func(t: float) -> Vector3:
+			var x := lerpf(-0.046, -0.046 + 0.092 * fin, t)
+			var u := minf(1.0, absf(x) / mezzo)
+			var y := ALTA + 0.0015 + 0.0232 * sqrt(1.0 - u * u) + n * 0.0008
+			return Vector3(x, y, 0) if n == 0 else Vector3(0, y, x)
+		var traverso := func(_t: float) -> Vector3: return Vector3(0, 0, 0.0042) if n == 0 else Vector3(-0.0042, 0, 0)
+		st.append_from(Cibo.nastro(20, asse, traverso, c.darkened(0.12), c.darkened(0.2)), 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## Il rustico: il disco col suo ripieno, il disco grande che scende a coprirlo e il bordo che si chiude tutt'intorno
+static func _rustico(k: float, seme: int, c: Color) -> ArrayMesh:
+	var sfoglia := Color("eeddae")
+	var disco := func(r: float, cupola: float) -> ArrayMesh:
+		var punto := func(i: int, a: float) -> Vector3:
+			var q: float = [0.02, 0.5, 0.82, 1.0][i]
+			return Vector3(cos(a) * q * r, cupola * (1.0 - q * q), sin(a) * q * r)
+		var tinta := func(p: Vector3) -> Color: return sfoglia.darkened(0.1 * clampf(Vector2(p.x, p.z).length() / r * 3.0 - 2.2, 0.0, 1.0))
+		return Cibo._solido(4, 28, punto, tinta)
+	var st := SurfaceTool.new()
+	var chiude := clampf(k / 0.4, 0.0, 1.0)
+	var base := func(i: int, a: float) -> Vector3:
+		var q: float = [0.02, 0.8, 1.0, 0.9][i]
+		return Vector3(cos(a) * q * 0.031, [0.004, 0.004, 0.002, 0.0][i], sin(a) * q * 0.031)
+	var chiaro := func(_p: Vector3) -> Color: return sfoglia.darkened(0.08)
+	st.append_from(Cibo._solido(4, 28, base, chiaro), 0, Transform3D.IDENTITY)
+	if chiude < 0.95:
+		st.append_from(Cibo._palla(Vector3(0.017, 0.007, 0.017), Color("efe6cc"), Color("fdf8e8"), 0.25, 143 + seme % 3, 14), 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.008, 0)))
+		for n in 4:
+			var a := n * 1.7 + seme
+			st.append_from(Cibo._palla(Vector3(0.0052, 0.004, 0.0052), Color("a72a16"), Color("d8482a"), 0.3, 144, 8), 0, Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.008, 0.0145, sin(a) * 0.008)))
+	if k > 0.0:
+		var su := lerpf(0.045, 0.0045, chiude)
+		st.append_from(disco.call(0.035, lerpf(0.004, 0.017, chiude)), 0, Transform3D(Basis.IDENTITY, Vector3(0, su, 0)))
+	# i segni delle dita sul bordo, uno dopo l'altro
+	var segni := int(clampf((k - 0.4) / 0.6, 0.0, 1.0) * 18.0)
+	for n in segni:
+		var a := TAU * n / 18.0 + seme
+		st.append_from(Cibo._palla(Vector3(0.0038, 0.0028, 0.0038), sfoglia.darkened(0.14), sfoglia, 0.1, 145, 7), 0, Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.032, 0.0065, sin(a) * 0.032)))
+	return st.commit()
 
 
 ## Una forchetta vera: quattro rebbi appuntiti che curvano in su, il collo stretto e il manico che si allarga.

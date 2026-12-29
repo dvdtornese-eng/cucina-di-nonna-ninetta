@@ -262,6 +262,25 @@ func test_in_padella_va_la_cosa_del_passo() -> void:
 	assert_eq(CucinaMani.quale({"azione": "stir", "testo": "Agitalo ogni giorno.", "luogo": "cantina"}, ["rosolio", ""]), ["mescola", &"knead"])
 
 
+## Ogni pasta prende la sua forma: prima finivano tutte in orecchiette
+func test_le_forme_che_il_passo_racconta() -> void:
+	var forma: GDScript = load("res://cucina/gesti/forma.gd")
+	for c: Array in [["fai dei cordoncini lunghi e chiudili ad anello.", &"tarallo"], ["fai dei cordoni e chiudili ad anello sulla teglia.", &"tarallo"],
+			["con la tasca fai dei cerchi doppi su quadratini di carta.", &"tarallo"], ["appoggia un uovo sodo al centro e fermalo con due striscioline.", &"cuddhura"],
+			["copri coi grandi e chiudi il bordo.", &"rustico"], ["immergici le crocchette una a una, poi impanale.", &"salame"]]:
+		assert_eq(forma.call(&"quale_forma", c[0]), c[1], c[0])
+	for c: Array in [["Dai alla pasta la forma che vuoi, appoggia un uovo sodo al centro.", "cuddhura con l'uovo", 2], ["Copri coi grandi e chiudi il bordo.", "rustico leccese", 6]]:
+		var g := _comincia("shape", c[0], c[1])
+		assert_eq(g.get("PEZZI"), c[2], c[1])
+		_gioca(g)
+		assert_eq(g.fatto, 1.0, c[1] + " si finisce")
+		_mani.lascia()
+	assert_eq(CucinaMani.quale({"azione": "shape", "testo": "Con gli avanzi forma un unico pezzo."}, ["pasta frolla", ""]), ["impasta", &"knead"])
+	var strati := _comincia("shape", "Stendi i carciofi in uno strato nel setaccio. Poi passali nell'uovo.", "carciofi fritti")
+	assert_eq(strati.get("modo"), &"carciofi")
+	_mani.lascia()
+
+
 ## Col telefono coricato il pugno sul manico cadeva fuori dallo schermo (restava la manica sospesa)
 func test_friggere_col_telefono_coricato() -> void:
 	for caso: Array in [[Vector2i(750, 342), true], [Vector2i(390, 844), false], [Vector2i(1280, 800), false]]:

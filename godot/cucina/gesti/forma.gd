@@ -77,10 +77,10 @@ func prepara() -> void:
 
 ## La forma che il passo nomina; &"" se non ne nomina
 static func quale_forma(testo: String) -> StringName:
-	for c: Array in [[&"sagne", "(nastri|attorcigl)"], [&"gnocchi", "(gnocc|forchetta|bastoncini|grattugia)"],
+	for c: Array in [[&"cuddhura", "uovo sodo al centro"], [&"rustico", "copri coi grandi"], [&"sagne", "(nastri|attorcigl)"], [&"gnocchi", "(gnocc|forchetta|bastoncini|grattugia)"],
 			[&"orecchietta", "(orecchiett|maccheroncini|cavatell)"], [&"cappelletto", "(mezzaluna|cappellett|panzarott|farcisci|ripieno in mezzo)"],
-			[&"tarallo", "(tarall|ciambell|cestini)"], [&"salame", "(salame|rocchetto)"],
-			[&"pallina", "(pallottol|pallin[ae]|polpett|unico pezzo|impanate|crocchett)"]]:
+			[&"tarallo", "(tarall|ciambell|cestini|anello|cerchi doppi)"], [&"salame", "(salame|rocchetto|crocchett)"],
+			[&"pallina", "(pallottol|pallin[ae]|polpett|impanate)"]]:
 		if Cibo.dice(testo, c[1]):
 			return c[0]
 	return &""
@@ -96,6 +96,10 @@ func posto(i: int) -> Vector3:
 			return Vector3((1.5 - i % 4) * 0.074 - 0.012, 0.0, (0.5 - i / 4) * 0.13 - 0.02) + a_mano * 0.009
 		&"pallina", &"cappelletto":
 			return Vector3((i % 4 - 1.5) * 0.092, 0.0, (i / 4 - 0.5) * 0.13 - 0.02) + a_mano * 0.011
+		&"cuddhura":
+			return Vector3((i - 0.5) * 0.17, 0.0, -0.02) + a_mano * 0.004
+		&"rustico":
+			return Vector3((i % 3 - 1.0) * 0.105, 0.0, (i / 3 - 0.5) * 0.13 - 0.02) + a_mano * 0.008
 		&"tarallo":
 			return Vector3((i % 3 - 1.0) * 0.11, 0.0, (i / 3 - 0.5) * 0.14 - 0.01) + a_mano * 0.006
 		&"salame":
@@ -129,11 +133,12 @@ func _infarina() -> void:
 
 
 func _prepara_pezzi() -> void:
-	PEZZI = {&"sagne": 5, &"tarallo": 6, &"salame": 3}.get(tipo, 8)
+	PEZZI = {&"sagne": 5, &"tarallo": 6, &"salame": 3, &"cuddhura": 2, &"rustico": 6}.get(tipo, 8)
 	_fatti.resize(PEZZI)
 	_a_che_punto.resize(PEZZI)
 	istruzione = {&"sagne": "Passa il dito: attorciglia i nastri", &"tarallo": "Trascina: chiudi ogni anello",
 		&"cappelletto": "Trascina: piega e chiudi la pasta", &"salame": "Avanti e indietro: arrotola il salame",
+		&"cuddhura": "Trascina: ferma l'uovo con le striscioline", &"rustico": "Trascina: copri e chiudi il bordo",
 		&"pallina": "Gira col dito: fai le palline"}.get(tipo, "Trascina gli gnocchi sulla " + ("grattugia" if _grattugia else "forchetta"))
 	if tipo == &"gnocchi":
 		_fai_forchetta()
@@ -143,12 +148,14 @@ func _prepara_pezzi() -> void:
 	if Cibo.dice(testo_passo() + " " + ricetta_nome, "amarett"):
 		ostia = Forme.tornio([Vector2(0.04, 0.0003), Vector2(0.0392, 0.0009), Vector2(0.001, 0.001)], 32)
 	var carta := Forme.materiale(Color("ded0ab"), 0.9)
-	var largo: float = {&"sagne": 0.17, &"salame": 0.15, &"tarallo": 0.072}.get(tipo, 0.065)
+	var largo: float = {&"sagne": 0.17, &"salame": 0.15, &"tarallo": 0.072, &"cuddhura": 0.15, &"rustico": 0.085}.get(tipo, 0.065)
 	for i in PEZZI:
-		Forme.ombra(self, largo, {&"sagne": 0.045, &"tarallo": 0.072}.get(tipo, 0.055), posto(i) + Vector3(0, 0.001, 0), 0.5)
+		Forme.ombra(self, largo, {&"sagne": 0.045, &"tarallo": 0.072, &"cuddhura": 0.135, &"rustico": 0.085}.get(tipo, 0.055), posto(i) + Vector3(0, 0.001, 0), 0.5)
+		if ha_parola(["quadratini di carta"]):
+			Forme.pezzo(self, Forme.lastra(0.086, 0.086, 0.001, 0.003, 0.0003), carta, posto(i) + Vector3(0, 0.0012, 0))
 		if ostia:
 			Forme.pezzo(self, ostia, carta, posto(i))
-		var alzato: float = {&"sagne": 0.0, &"gnocchi": 0.012, &"cappelletto": 0.001, &"salame": 0.023, &"tarallo": 0.008}.get(tipo, 0.015)
+		var alzato: float = {&"sagne": 0.0, &"gnocchi": 0.012, &"cappelletto": 0.001, &"salame": 0.023, &"tarallo": 0.008, &"cuddhura": 0.002, &"rustico": 0.002}.get(tipo, 0.015)
 		var m := Forme.pezzo(self, _maglia_pezzo(0.0, i), Cibo.granoso() if tipo == &"salame" else Cibo.materiale(0.75), posto(i) + Vector3(0, alzato, 0))
 		if tipo == &"sagne":
 			m.rotation.y = sin(i * 7.7) * 0.18
@@ -157,7 +164,7 @@ func _prepara_pezzi() -> void:
 			m.rotation.x = Cibo.caso(i, 5) * 0.2  # non tutti appoggiati dritti
 		else:
 			m.rotation.y = Cibo.caso(i, 15) * 0.3
-		m.scale = Cibo.misura(i, 0.8) * float({&"sagne": 1.45, &"gnocchi": 1.55, &"salame": 1.25, &"cappelletto": 1.55}.get(tipo, 1.2))
+		m.scale = Cibo.misura(i, 0.8) * float({&"sagne": 1.45, &"gnocchi": 1.55, &"salame": 1.25, &"cappelletto": 1.55, &"cuddhura": 1.05, &"rustico": 1.1}.get(tipo, 1.2))
 		_nodi.append(m)
 	var pol := Forme.ombra(self, 0.05, 0.065, Vector3(0, 0.04, 0), 0.4)
 	pol.visible = false
@@ -169,7 +176,7 @@ func _prepara_pezzi() -> void:
 func _scegli_pasta() -> void:
 	var detto := testo_passo() + " " + ricetta_nome
 	_schiacciata = ha_parola(["schiacciale"])
-	for c: Array in [["(polpett|brodo ripieno|carne)", "b5705c"], ["(salame|cioccolat|cacao)", "5a3320"], ["impanat", "d9a44e"],
+	for c: Array in [["(polpett|brodo ripieno|carne)", "b5705c"], ["(salame|cioccolat|cacao)", "5a3320"], ["impan", "d9a44e"], ["cerchi doppi", "ecd08a"],
 			["(crocchett|patat)", "e8d08a"], ["(amarett|mandorl)", "bd8746"]]:
 		if Cibo.dice(detto, c[0]):
 			_colore = Color(str(c[1]))
@@ -182,6 +189,8 @@ func _maglia_pezzo(k: float, i: int) -> ArrayMesh:
 			return Cibo.sagna(k * 3.0, i + 1)
 		&"gnocchi":
 			return Cibo.gnocco(k, i + 1)
+	if tipo == &"cappelletto" and ha_parola(["estremit"]):
+		k = 0.6 + 0.4 * k  # la mezzaluna è già piegata: si uniscono le punte
 	return Pezzetti.maglia(tipo, k, i + 1, _colore, _schiacciata)
 
 

@@ -146,6 +146,8 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	if azione in [&"pour", &"water", &"sprinkle"] and str(passo.get("luogo", "")) == "focolare":
 		return ["versa", &"stir"]
 	if azione == &"shape":
+		if Cibo.dice(testo, "unico pezzo"):  # gli avanzi si rimettono insieme impastando
+			return ["impasta", &"knead"]
 		if Cibo.dice(testo, "(uno strato|vagliettino)"):
 			return ["rigira", &"knead"]
 		if Cibo.dice(testo, "strisce") and not Cibo.dice(testo, "nastri"):
