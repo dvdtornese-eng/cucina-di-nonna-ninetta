@@ -4,6 +4,7 @@ extends GestoMani
 ## zucchero) disegnato in tondo.
 
 const Portata := preload("res://cucina/portata.gd")
+const FiloOlio := preload("res://cucina/gesti/filo_olio.gd")
 ## il manico esce in basso a sinistra, verso la mano
 const GIRO_MESTOLO := -0.3
 
@@ -17,7 +18,8 @@ var _fondo: MeshInstance3D
 var _pezzi: Array[MultiMeshInstance3D] = []
 var _nel_mestolo: Node3D
 var _goccia: MeshInstance3D
-var _olio: MultiMeshInstance3D
+var _olio: MultiMeshInstance3D  ## i granelli di ciò che va sopra; con l'olio, le sue chiazze
+var _filo_olio: FiloOlio
 var _fase := 0  ## 0 mestolata, 1 sopra
 var _sopra := 0.0
 var _gocce := 0
@@ -120,24 +122,12 @@ func _fuma() -> void:
 func _prepara_sopra() -> void:
 	var d: Array = Portata.SOPRA[sopra_cosa]
 	var mat := Forme.materiale(d[1], 0.06 if sopra_cosa == "olio" else 0.6, 0.25 if sopra_cosa == "olio" else 0.0)
-	var goccia := SphereMesh.new()
-	goccia.radius = 0.5
-	goccia.height = 1.0
-	goccia.radial_segments = 6
-	goccia.rings = 2
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = goccia
-	mm.use_colors = sopra_cosa == "confettini"
-	mm.instance_count = 270
-	if mm.use_colors:
-		Portata.variopinti(mm, mat)
-	mm.visible_instance_count = 0
-	_olio = MultiMeshInstance3D.new()
-	_olio.multimesh = mm
-	_olio.material_override = mat
-	_olio.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.15, 0.4))
-	add_child(_olio)
+	if sopra_cosa == "olio":
+		_filo_olio = FiloOlio.new()
+		add_child(_filo_olio)
+		_olio = _filo_olio.chiazze
+	else:
+		_fai_granelli(d, mat)
 	var c := CylinderMesh.new()
 	c.top_radius = 0.004
 	c.bottom_radius = 0.0025
@@ -180,6 +170,27 @@ func _prepara_sopra() -> void:
 		ciotola.rotation.z = deg_to_rad(40.0)
 
 
+func _fai_granelli(d: Array, mat: StandardMaterial3D) -> void:
+	var goccia := SphereMesh.new()
+	goccia.radius = 0.5
+	goccia.height = 1.0
+	goccia.radial_segments = 6
+	goccia.rings = 2
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = goccia
+	mm.use_colors = sopra_cosa == "confettini"
+	mm.instance_count = 270
+	if mm.use_colors:
+		Portata.variopinti(mm, mat)
+	mm.visible_instance_count = 0
+	_olio = MultiMeshInstance3D.new()
+	_olio.multimesh = mm
+	_olio.material_override = mat
+	_olio.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.15, 0.4))
+	add_child(_olio)
+
+
 ## La sinistra porta il mestolo (o la paletta) per il manico; la destra l'oliera, o il pizzico di quello che va sopra
 func _mani_al_lavoro(delta: float) -> void:
 	if _mestolo.visible:
@@ -204,25 +215,32 @@ func muovi(p: Vector3) -> void:
 	var lontano := Vector2(p.x, p.z).length()
 	if _fase != 1 or _olio == null or not premuto or lontano > 0.12:
 		return
-	var q := Vector3(p.x, Portata.su(_riga, lontano) + (0.006 if _pezzi.is_empty() else 0.022), p.z)
+	var olio := sopra_cosa == "olio"
+	var alza := 0.006 if _pezzi.is_empty() else (0.019 if olio else 0.022)
+	var q := Vector3(p.x, Portata.su(_riga, lontano) + alza, p.z)
 	if _ultimo == Vector3.INF:
 		_ultimo = q
 	var mm := _olio.multimesh
 	var misura: Vector3 = Portata.SOPRA[sopra_cosa][2]
-	var fitto := 0.0058 if sopra_cosa == "olio" else 0.009
-	while _ultimo.distance_to(q) > fitto and _gocce < mm.instance_count:
+	var fitto := 0.0058 if olio else 0.009
+	while _ultimo.distance_to(q) > fitto and _gocce < 270:
 		_ultimo = _ultimo.move_toward(q, fitto)
-		var sparso := Vector3(sin(_gocce * 1.3), 0.0, cos(_gocce * 0.9)) * 0.0022 if sopra_cosa == "olio" else Vector3(sin(_gocce * 7.0), sin(_gocce * 3.0) * 0.2, cos(_gocce * 5.0)) * 0.012
-		var base := Basis(Vector3.UP, _gocce * 2.3).scaled_local(misura)
-		mm.set_instance_transform(_gocce, Transform3D(base, _ultimo + sparso))
+		if olio:
+			_filo_olio.aggiungi(_ultimo + Vector3(sin(_gocce * 1.3), 0.0, cos(_gocce * 0.9)) * 0.0016)
+		else:
+			var sparso := Vector3(sin(_gocce * 7.0), sin(_gocce * 3.0) * 0.2, cos(_gocce * 5.0)) * 0.012
+			var base := Basis(Vector3.UP, _gocce * 2.3).scaled_local(misura)
+			mm.set_instance_transform(_gocce, Transform3D(base, _ultimo + sparso))
+			mm.visible_instance_count = _gocce + 1
 		_gocce += 1
-		mm.visible_instance_count = _gocce
 		avanza(0.5 * fitto / 1.5)
 
 
 func rilascia() -> void:
 	super()
 	_ultimo = Vector3.INF
+	if _filo_olio:
+		_filo_olio.stacca()
 
 
 ## La prima volta: dal mestolo al centro del piatto
