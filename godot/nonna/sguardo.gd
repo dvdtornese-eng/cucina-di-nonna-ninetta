@@ -15,6 +15,10 @@ const DAL_PETTO := 1.7  ## rad: di quanto al massimo la testa è girata rispetto
 ## rad: di quanto al massimo è inclinata di lato mentre lavora (nell'orto e con la legna la clip arriva a 37°, e
 ## vista dall'alto pare che abbia il collo rotto)
 const INCLINATA := 0.24
+## rad: per guardare chi sta in alto alza il viso di 15°, il resto lo fanno gli occhi
+const SU_MAX := 0.26
+## rad: piegata in due può alzare il viso oltre DAL_PETTO, sennò di lei si vede solo la crocchia; non oltre 115°
+const CHINATA_MAX := 2.0
 
 var peso := 0.0
 var limite := LIMITE
@@ -80,7 +84,7 @@ func applica(dt: float, vuole: int, occupata: bool, occhio: Vector3, annuisce: f
 		var fuori := absf(gira) > limite
 		var su := 0.15 if occupata else 0.5
 		gira = clampf(gira, -limite, limite)
-		alza = clampf(alza, 0.04 if fuori else -su, su)
+		alza = clampf(alza, 0.04 if fuori else -su, minf(su, SU_MAX))
 		# con atan2: piegata oltre l'orizzontale il petto guarda indietro, e la china non deve «tornare su»
 		var fronte := q_petto * _ax_avanti
 		var china_petto := atan2(fronte.y, fronte.dot(avanti))
@@ -100,8 +104,32 @@ func applica(dt: float, vuole: int, occupata: bool, occhio: Vector3, annuisce: f
 		_sk.set_bone_pose_rotation(_testa, (nuovo_collo.inverse() * (tutto * q_testa)).normalized())
 	var giu := annuisce * 0.8 * peso + china * 0.8
 	if giu != 0.0:
+		var prima := _come_va()
 		_sk.set_bone_pose_rotation(_testa, _sk.get_bone_pose_rotation(_testa) * Quaternion(Vector3.RIGHT, giu))
+		if giu < 0.0:
+			var torso := _sk.get_bone_global_pose(_petto).basis.get_rotation_quaternion() * _sk.get_bone_global_rest(_petto).basis.get_rotation_quaternion().inverse()
+			_gira_testa(_entro_il_petto(_come_va(), prima, torso, CHINATA_MAX))
 	_raddrizza()
+	_non_oltre(SU_MAX)
+
+
+## Il viso non sale oltre «massimo» sull'orizzonte, qualunque cosa sommino la clip, lo sguardo e la china al
+## contrario (che serve a chi è piegata sul lavoro: da ritta rovesciava la testa a guardare il cielo)
+func _non_oltre(massimo: float) -> void:
+	var come := _come_va()
+	var troppo := asin(clampf((come * Vector3.BACK).y, -1.0, 1.0)) - massimo
+	if troppo > 0.0:
+		_gira_testa(Quaternion((come * Vector3.RIGHT).normalized(), troppo) * come)
+
+
+## Quanto è girata la testa dal riposo, nello spazio dello scheletro
+func _come_va() -> Quaternion:
+	return _sk.get_bone_global_pose(_testa).basis.get_rotation_quaternion() * _riposo_testa.inverse()
+
+
+func _gira_testa(come: Quaternion) -> void:
+	var collo := _sk.get_bone_global_pose(_collo).basis.get_rotation_quaternion()
+	_sk.set_bone_pose_rotation(_testa, (collo.inverse() * (come * _riposo_testa)).normalized())
 
 
 ## La stessa testa («come» = quanto è girata dal riposo) con le orecchie non più inclinate di INCLINATA: ruota
@@ -135,14 +163,14 @@ func _raddrizza() -> void:
 
 ## Se per arrivare a «meta» la testa dovesse torcersi troppo rispetto al petto (china fino a terra), si ferma prima,
 ## sulla strada dalla posa dell'animazione
-func _entro_il_petto(meta: Quaternion, da: Quaternion, torso: Quaternion) -> Quaternion:
-	if torso.angle_to(meta) <= DAL_PETTO:
+func _entro_il_petto(meta: Quaternion, da: Quaternion, torso: Quaternion, massimo: float = DAL_PETTO) -> Quaternion:
+	if torso.angle_to(meta) <= massimo:
 		return meta
 	var fa := 0.0
 	var troppo := 1.0
 	for i in 7:
 		var mezzo := (fa + troppo) / 2.0
-		if torso.angle_to(da.slerp(meta, mezzo)) <= DAL_PETTO:
+		if torso.angle_to(da.slerp(meta, mezzo)) <= massimo:
 			fa = mezzo
 		else:
 			troppo = mezzo
