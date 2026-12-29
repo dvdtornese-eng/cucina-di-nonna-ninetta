@@ -270,6 +270,9 @@ void fragment() {
 	if (bagliore > 0.0) emis += COLOR.rgb * vec3(1.0, 0.75, 0.5) * bagliore * fuoco_k;
 	if (lume > 0.0) emis += col * vec3(1.0, 0.88, 0.76) * (lume * (1.0 - COLOR.a) * (1.0 - ora_giorno));
 
+	// la sera, oltre a lampade e fiamme, il rimbalzo caldo dei muri: angoli e mobili scuri non si chiudono nel nero
+	emis += (col * vec3(1.0, 0.82, 0.64) * 0.08 + vec3(0.019, 0.0163, 0.014)) * (1.0 - ora_giorno);
+
 	// --- le facce che guardano in giù (mensole, sotto i ripiani) non restano nere: risale la luce del pavimento
 	float giu = clamp(-normale_mondo.y, 0.0, 1.0);
 	emis += col * aria_col * (rimbalzo * giu * giu * (1.0 - smoothstep(2.15, 2.45, alto)));
@@ -291,8 +294,10 @@ void fragment() {
 		emis += env * f0 * riflesso * (1.0 - r * 0.65);
 	}
 
+	// il legno scuro e il ferro, sotto la luce calda, diventavano macchie nere: la sera si alzano solo loro
+	col += vec3(1.0, 0.85, 0.75) * 0.18 * (1.0 - ora_giorno) * (1.0 - smoothstep(0.05, 0.28, dot(col, vec3(0.25, 0.65, 0.1))));
 	// a lume di lampada e di fiamma i rossi paiono accesi: la sera il colore delle cose si smorza un poco
-	ALBEDO = mix(col, vec3(dot(col, vec3(0.25, 0.65, 0.1))), 0.22 * (1.0 - ora_giorno));
+	ALBEDO = mix(col, vec3(dot(col, vec3(0.25, 0.65, 0.1))), 0.4 * (1.0 - ora_giorno));
 	ROUGHNESS = r;
 	METALLIC = m * (1.0 - riflesso * 0.55);   // senza cubemap il metallo pieno sarebbe nero
 	SPECULAR = speculare;

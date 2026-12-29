@@ -24,7 +24,7 @@ const GRANA := {"WoodenTable_01": [0, 0.3, 0.8, 0.25], "painted_wooden_table": [
 	"tagliere": [0, 0.6, 0.45, 0.4], "interni_casa": [1, 0.28, 1.1, 0.0]}
 
 ## le macchie scure della tessitura del tavolo grande, che sul bordo paiono righe, si smorzano verso il suo tono medio
-const LIVELLA_TAVOLO := Vector4(0.21, 0.105, 0.022, 0.5)
+const LIVELLA_TAVOLO := Vector4(0.24, 0.16, 0.1, 0.65)
 
 ## quanto riflette ogni materiale (gli altri: 0)
 const LUCIDI := {"oggetti_smalto": 0.35, "maioliche": 0.5, "Lantern_01_brass": 0.7, "brass_pot_01": 0.75, "jug_01": 0.3,

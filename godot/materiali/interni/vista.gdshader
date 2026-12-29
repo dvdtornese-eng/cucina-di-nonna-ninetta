@@ -292,7 +292,7 @@ void fragment() {
 	vec3 d = normalize(mondo - cam);
 	float dz = max(d.z, 0.02);
 	// il sole di giorno è più forte di quanto si veda in casa: fuori è tutto un po' abbagliante
-	vec3 luce = mix(vec3(0.15, 0.27, 0.52), vec3(1.08, 1.0, 0.86), ora_giorno);
+	vec3 luce = mix(vec3(0.24, 0.34, 0.55), vec3(1.08, 1.0, 0.86), ora_giorno);
 	luce = mix(luce, vec3(1.0, 0.55, 0.3) * 0.8, ora_crepuscolo * 0.7);
 	luce *= 1.0 - coperto * 0.3;
 	luce *= stagione == 0 ? vec3(0.92, 0.96, 1.05) : (stagione == 3 ? vec3(1.07, 0.95, 0.84) : vec3(1.0));
@@ -463,5 +463,7 @@ void fragment() {
 		float goccia = (1.0 - smoothstep(0.008, 0.02, abs(fract(p0.x * 9.0) - 0.5) / 9.0)) * (1.0 - smoothstep(0.02, 0.07, abs(alto - y_goccia)));
 		c += vec3(0.7, 0.8, 0.95) * goccia * step(0.55, h(vec2(colonna, 5.0))) * (luce * 0.8 + 0.06) * piove;
 	}
+	// di notte il fuori non si chiude nel nero: la campagna si indovina al chiaro di luna
+	c += vec3(0.055, 0.064, 0.086) * ora_notte * (1.0 - c);
 	ALBEDO = c;
 }

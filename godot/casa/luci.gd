@@ -120,17 +120,17 @@ static func limpido(tempo: StringName) -> float:
 	return 0.45 if tempo == &"pioggia" else (0.7 if tempo == &"nuvoloso" else 1.0)
 
 
-## Quanto è forte la luce diffusa: piena di giorno, poco più di metà a lampade accese, sennò la notte in casa
+## Quanto è forte la luce diffusa: piena di giorno, meno della metà a lampade accese, sennò la notte in casa
 ## era uguale al giorno. Il buio resta caldo e leggibile, e le chiazze le fanno fuoco, lampade e la luna sulla porta.
 static func forza_diffusa(g: float, lk: float) -> float:
-	return lerpf(0.78, 0.6, g) * lerpf(1.0, 0.56, lk)
+	return lerpf(0.78, 0.6, g) * lerpf(1.0, 0.45, lk)
 
 
 ## La luce diffusa: chiara di giorno, la sera appena calda (l'arancio è del fuoco e delle lampade); la notte resta
 ## leggibile (mai pareti nere).
 ## Il grigio delle nuvole vale solo quanto c'è giorno `g`: sennò la notte di pioggia la casa diventava buia pesta.
 static func diffusa(g: float, cr: float, coperto: float) -> Color:
-	var c := Color(0.41, 0.34, 0.31).lerp(Color(0.63, 0.62, 0.6), g).lerp(Color(0.58, 0.35, 0.23), cr * 0.6)
+	var c := Color(0.459, 0.416, 0.392).lerp(Color(0.63, 0.62, 0.6), g).lerp(Color(0.58, 0.35, 0.23), cr * 0.6)
 	return c.lerp(Color(0.5, 0.52, 0.56), (1.0 - coperto) * g)
 
 
@@ -148,29 +148,32 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 	fuoco.visible = cucina and intensita > 0.01
 	# la sera il focolare comanda attorno a sé, non tutta la stanza: raggio più corto e fiamma meno rossa,
 	# così il fondo della cucina resta in penombra e non si tinge d'arancio
-	fuoco.light_energy = 1.5 * (1.0 - 0.45 * g + lk * 0.45) * tremolio * intensita
+	fuoco.light_energy = 1.5 * (1.0 - 0.45 * g + lk * 0.45) * tremolio * intensita * lerpf(1.0, 0.92, lk)
 	fuoco.omni_range = lerpf(lerpf(5.5, 4.0, g), 4.4, lk)  # di giorno l'arancio resta attorno al camino
-	fuoco.light_color = Color(1.0, 0.5, 0.18).lerp(Color(1.0, 0.65, 0.4), lk)
+	fuoco.light_color = Color(1.0, 0.5, 0.18).lerp(Color(1.0, 0.68, 0.46), lk)
 	fuoco.position = Vector3(0.05 + sin(Ambiente.secondi * 9.0) * 0.015, 0.85 + (tremolio - 1.0) * 0.08, -1.95 + 0.25 * lk)
 	porta.visible = cucina
 	porta.light_color = giorno_col
-	porta.light_energy = lerpf(lerpf(2.6, 1.8, g) * giorno_forza, 0.95 * coperto, lk * (1.0 - cr))  # di notte la luna, azzurra
+	porta.light_energy = lerpf(lerpf(2.6, 1.8, g) * giorno_forza, 1.25 * coperto, lk * (1.0 - cr))  # di notte la luna, azzurra
 	porta.omni_range = lerpf(6.5, 4.2, lk * (1.0 - cr))  # che resti presso la porta: mescolata al caldo faceva viola
 	for stanza: StringName in lampade:
 		var l: OmniLight3D = lampade[stanza]
 		l.visible = visibili.has(stanza)
 		var base := 0.42 - 0.15 * g + lk * 0.65 + (1.0 - coperto) * 0.3 * g
-		l.light_energy = base * (0.96 + 0.04 * tremolio) * (2.3 if stanza == StanzeCasa.CANTINA else 1.0)
-		# accese, fanno una chiazza: raggio più corto e calo più ripido, gli angoli restano in penombra
-		l.omni_range = lerpf(6.5, 5.4, lk)
-		l.omni_attenuation = lerpf(1.1, 1.6, lk)
+		l.light_energy = base * (0.96 + 0.04 * tremolio) * (2.3 if stanza == StanzeCasa.CANTINA else 1.0) * lerpf(1.0, 1.2, lk)
+		# larghe e morbide: la sera sono loro a far leggere la stanza fino agli angoli
+		l.omni_range = 6.5
+		l.omni_attenuation = 1.1
 	# la sala ha una finestra sola e il lato lontano restava buio: di giorno la lampada di mezzo fa da luce riflessa,
 	# chiara come il cielo
 	var sala: OmniLight3D = lampade[StanzeCasa.SALA]
 	sala.light_energy += 0.55 * g * coperto
 	sala.light_color = Color(1.0, 0.72, 0.42).lerp(Color(0.94, 0.93, 0.9), g)
 	# in cucina di sera l'arancio lo fa già il fuoco: la lampada è più chiara
-	lampade[StanzeCasa.CUCINA].light_color = Color(1.0, 0.76, 0.5).lerp(Color(0.95, 0.93, 0.88), g).lerp(Color(1.0, 0.83, 0.66), lk)
+	lampade[StanzeCasa.CUCINA].light_color = Color(1.0, 0.76, 0.5).lerp(Color(0.95, 0.93, 0.88), g).lerp(Color(1.0, 0.89, 0.776), lk)
+	# la sera le altre lampade sono meno arancio: muri e legno restano del loro colore
+	for stanza: StringName in [StanzeCasa.SALA, StanzeCasa.CANTINA]:
+		lampade[stanza].light_color = lampade[stanza].light_color.lerp(Color(1.0, 0.894, 0.784), lk * 0.8)
 	for stanza: StringName in finestre:
 		var l: OmniLight3D = finestre[stanza]
 		l.visible = visibili.has(stanza)
@@ -181,4 +184,4 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 	ambiente.ambient_light_energy = forza
 	# gli shader (rimbalzo e riflessi) si abbassano insieme alla luce diffusa
 	aria = ambiente.ambient_light_color * (forza / lerpf(0.78, 0.6, g))
-	ambiente.tonemap_exposure = lerpf(1.12, 1.08, g)
+	ambiente.tonemap_exposure = lerpf(lerpf(1.12, 1.08, g), 1.24, lk)  # a lumi accesi si apre il diaframma

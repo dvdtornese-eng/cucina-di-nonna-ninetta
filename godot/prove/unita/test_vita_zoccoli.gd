@@ -15,6 +15,7 @@ func test_gli_zoccoli_toccano_terra() -> void:
 	for stato: StringName in [&"guarda", &"bruca"]:
 		asino.cambia(stato, 60.0)
 		for i in 90:
+			asino.get("vezzi").smetti()  # se in quel momento batte lo zoccolo, è giusto che stia per aria
 			asino.aggiorna(1.0 / 30.0)
 		var fondo := _fondo_zoccoli(corpo)
 		assert_eq(fondo.size(), 4, "quattro zoccoli")
