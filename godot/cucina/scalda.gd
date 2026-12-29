@@ -39,7 +39,7 @@ func di_sempre() -> void:
 			_tenuti.append(load("res://cucina/gesti/%s.gd" % nome))
 			return true)
 	if ManiNonna.ci_sono():
-		_accoda(func() -> bool: return ManiNonna.ritaglio_a_fette(BILANCIO_US, Gioco.nonna))
+		_accoda(ManiNonna.apri)
 		for posa: StringName in ManiNonna.POSE:
 			for lato: int in [1, -1]:
 				_accoda(ManiNonna.scalda_posa.bind(lato, posa))

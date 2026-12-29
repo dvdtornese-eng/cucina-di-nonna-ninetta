@@ -1,21 +1,22 @@
 extends RefCounted
-## Le mani della nonna nei gesti: ritagliate dal suo modello (stessa pelle, stesse maniche rimboccate), messe in
-## posa una volta sola muovendo le dita e tenute come maglie ferme: due disegni e circa 5 mila triangoli.
+## Le mani della nonna nei gesti: una mano e un avambraccio fatti per i primi piani (cucina/mano/, col colore della sua
+## pelle e la sua manica rimboccata), messi in posa una volta sola muovendo le dita e tenuti come maglie ferme.
 ## La maglia ha il polso in origine, le dita verso -Z e il dorso verso +Y; il pollice della destra sta a -X.
 
-const MODELLO := "res://modelli/nonna-ninetta.glb"
+const MODELLO := "res://cucina/mano/mano.res"  ## la destra; la sinistra è la stessa allo specchio
+const MATERIALE := "res://cucina/mano/mano.tres"
 const SCALA := 0.9  ## un poco meno della nonna nel mondo (0,979): così da vicino non paiono enormi
 const DITA := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
-const Ritaglio := preload("res://cucina/mani_ritaglio.gd")
 
-## Le pose: per dito [piega alle tre nocche, apertura] in gradi; `pollice` in più lo porta davanti al palmo.
+## Le pose: per dito [piega alle tre nocche, apertura] in gradi, a partire dalla mano rilassata (dita già un poco curve e
+## larghe). Il pollice ha in più `pollice`, che lo abbassa, e `opposto`, che lo porta sotto il palmo di fronte alle dita.
 const POSE := {
-	&"piatta": {"Index": [6, 8, 5, -2], "Middle": [8, 10, 6, 0], "Ring": [10, 12, 6, 2], "Pinky": [13, 12, 8, 5], "Thumb": [2, 8, 8, -6], "pollice": 0},
-	&"conca": {"Index": [14, 20, 12, -3], "Middle": [18, 24, 14, 0], "Ring": [22, 27, 16, 3], "Pinky": [27, 30, 18, 8], "Thumb": [4, 10, 10, -4], "pollice": 8},
-	# la presa: le falangi stanno a 2,2 cm dall'asse del pugno, attorno a un manico di un paio di centimetri
-	&"presa": {"Index": [34, 50, 52, 0], "Middle": [44, 48, 54, 0], "Ring": [46, 44, 50, 0], "Pinky": [42, 34, 40, 1], "Thumb": [10, 14, 26, 0], "pollice": 14},
-	&"pizzico": {"Index": [34, 40, 26, 0], "Middle": [52, 70, 46, 0], "Ring": [62, 76, 48, 1], "Pinky": [66, 78, 50, 3], "Thumb": [8, 18, 22, 0], "pollice": 36},
-	&"artiglio": {"Index": [20, 78, 62, 0], "Middle": [24, 84, 66, 0], "Ring": [28, 82, 62, 0], "Pinky": [34, 76, 56, 2], "Thumb": [10, 36, 30, 0], "pollice": 20},
+	&"piatta": {"Index": [-8, -8, -6, -6], "Middle": [-9, -8, -6, 0], "Ring": [-8, -7, -6, 6], "Pinky": [-8, -9, -6, 11], "Thumb": [0, 0, 0, 0], "pollice": 0, "opposto": 0},
+	&"conca": {"Index": [4, 8, 6, -7], "Middle": [6, 10, 8, 0], "Ring": [9, 12, 9, 7], "Pinky": [13, 14, 10, 13], "Thumb": [2, 4, 4, 0], "pollice": 2, "opposto": 8},
+	# la presa: ogni polpastrello sta a 1,1 cm dall'asse del pugno, attorno a un manico di un paio di centimetri
+	&"presa": {"Index": [40, 76, 72, -7], "Middle": [20, 67, 38, 0], "Ring": [27, 55, 31, 7], "Pinky": [22, 37, 22, 13], "Thumb": [21, 8, 4, 0], "pollice": -4, "opposto": 4},
+	&"pizzico": {"Index": [47, 18, 6, -6], "Middle": [55, 26, 10, 0], "Ring": [67, 34, 14, 6], "Pinky": [75, 36, 16, 11], "Thumb": [-1, -4, -6, 0], "pollice": -11, "opposto": 45},
+	&"artiglio": {"Index": [8, 42, 22, -7], "Middle": [10, 46, 24, 0], "Ring": [14, 46, 24, 7], "Pinky": [18, 42, 22, 13], "Thumb": [10, 24, 20, 0], "pollice": 4, "opposto": 22},
 }
 
 ## Quanto si chiudono in più le dita quando stringono, per posa: [gradi a ogni nocca, gradi del pollice].
@@ -23,11 +24,8 @@ const POSE := {
 const STRETTA := {&"piatta": [13.0, 6.0], &"conca": [13.0, 7.0], &"presa": [6.0, 4.0], &"pizzico": [9.0, 7.0], &"artiglio": [9.0, 5.0]}
 
 const PUGNO := Vector3(0, -0.026, 0.004)  ## dal mezzo delle nocche al centro del pugno chiuso
-const LUCE_PROPRIA := 0.3  ## quanta della sua tinta rende da sola (lineare)
-const FETTA := 1500  ## vertici guardati prima di controllare l'orologio
 
-static var _pezzi: Dictionary = {}  ## per lato: il ritaglio in posa di riposo
-static var _lavoro: Ritaglio
+static var _pezzi: Dictionary = {}  ## per lato: la mano in posa di riposo
 static var _maglie: Dictionary = {}  ## "lato posa polso" → [maglia, punti]
 static var _mezze: Dictionary = {}  ## le maglie a metà: la posa è fatta, manca la stretta
 static var _materiale: Material
@@ -86,7 +84,7 @@ static func base_mano(lato: int, giro: float, china: float = 0.0, rollio: float 
 	return b * Basis(Vector3.BACK, -deg_to_rad(rollio * lato))
 
 
-## Prepara in anticipo una posa (chiamato da `scalda`, dopo il ritaglio), in due volte per non pesare su un
+## Prepara in anticipo una posa (chiamato da `scalda`), in due volte per non pesare su un
 ## fotogramma solo: prima la mano in posa, poi la sua stretta. Vero quando è pronta
 static func scalda_posa(lato: int, posa: StringName, polso: int = 8) -> bool:
 	var chiave := "%d %s %d" % [lato, posa, polso]
@@ -97,47 +95,43 @@ static func scalda_posa(lato: int, posa: StringName, polso: int = 8) -> bool:
 	return true
 
 
-## Legge il modello una volta sola, per tutte e due le mani: i vertici di mano, avambraccio e risvolto, con le
-## loro ossa e pesi. A fette di `tempo_us` (lo fa `scalda` in ozio): vero quando è pronto.
-## `da`: la nonna in scena, che ha già il modello in memoria; senza, lo si apre.
-static func ritaglio_a_fette(tempo_us: int, da: Node = null) -> bool:
+## Legge il modello una volta sola, per tutte e due le mani: vertici, ossa e pesi, e dove sta ogni giuntura
+static func apri() -> bool:
 	if not _pezzi.is_empty():
 		return true
-	var inizio := Time.get_ticks_usec()
-	if _lavoro == null:
-		_lavoro = Ritaglio.new()
-		if not _lavoro.apri(da, MODELLO):
-			_lavoro = null
-			_pezzi = {1: {}, -1: {}}
-			return true
-		if Time.get_ticks_usec() - inizio >= tempo_us:
-			return false
-	while _lavoro.avanti(FETTA):
-		if Time.get_ticks_usec() - inizio >= tempo_us:
-			return false
-	var fatti := _lavoro.chiudi()
-	while fatti.is_empty():
-		if Time.get_ticks_usec() - inizio >= tempo_us:
-			return false
-		fatti = _lavoro.chiudi()
-	_pezzi = fatti
-	_materiale = _schiarito(_lavoro.pelle_mat)
-	_lavoro = null
+	var maglia := load(MODELLO) as ArrayMesh
+	var a := maglia.surface_get_arrays(0)
+	var nomi := {"avambraccio": 1, "braccio": 0, "mano": 2}
+	var ossa: PackedStringArray = maglia.get_meta(&"ossa")
+	for i in range(3, ossa.size()):
+		nomi[ossa[i].trim_prefix("Hand")] = i
+	var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var al_rovescio := indici.duplicate()
+	al_rovescio.reverse()
+	for lato: int in [1, -1]:
+		var d := {"v": a[Mesh.ARRAY_VERTEX], "n": a[Mesh.ARRAY_NORMAL], "t": a[Mesh.ARRAY_TANGENT], "uv": a[Mesh.ARRAY_TEX_UV],
+			"ossa": a[Mesh.ARRAY_BONES], "pesi": a[Mesh.ARRAY_WEIGHTS], "indici": indici if lato > 0 else al_rovescio, "nomi": nomi}
+		var centri: PackedVector3Array = maglia.get_meta(&"centri")
+		if lato < 0:
+			d.v = _specchio(d.v)
+			d.n = _specchio(d.n)
+			centri = _specchio(centri)
+			var t: PackedFloat32Array = (d.t as PackedFloat32Array).duplicate()
+			for i in range(0, t.size(), 4):
+				t[i] = -t[i]
+				t[i + 3] = -t[i + 3]
+			d.t = t
+		d.per = (d.pesi as PackedFloat32Array).size() / (d.v as PackedVector3Array).size()
+		d.riposo = {}
+		for i in centri.size():
+			d.riposo[i] = Transform3D(Basis.IDENTITY, centri[i])
+		_pezzi[lato] = d
+	_materiale = load(MATERIALE)
 	return true
 
 
-## L'avambraccio arriva dai bordi scuriti dello schermo, lontano dalle lampade, e veniva nero: un filo di luce
-## propria, con la sua stessa pelle e la sua stoffa
-static func _schiarito(m: Material) -> Material:
-	var base := m as BaseMaterial3D
-	if base == null:
-		return m
-	var c := base.duplicate() as BaseMaterial3D
-	c.emission_enabled = true
-	c.emission = Color.BLACK
-	c.emission_texture = base.albedo_texture
-	c.emission_energy_multiplier = LUCE_PROPRIA
-	return c
+static func _specchio(p: PackedVector3Array) -> PackedVector3Array:
+	return Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO) * p
 
 
 ## Il telaio della mano a riposo: polso in origine, dita verso -Z, dorso verso +Y
@@ -180,7 +174,8 @@ static func _piega(lato: int, d: Dictionary, posa: Dictionary, polso_gradi: int)
 			var mossa := _attorno(qui, lungo.cross(verso).normalized(), deg_to_rad(float(angoli[i - 1])))
 			if i == 1:
 				if dito == "Thumb":
-					mossa = _attorno(qui, (-t.basis.z).cross(palmo).normalized(), deg_to_rad(float(posa.pollice))) * mossa
+					mossa = (_attorno(qui, t.basis.z, deg_to_rad(float(posa.opposto) * lato))
+						* _attorno(qui, (-t.basis.z).cross(palmo).normalized(), deg_to_rad(float(posa.pollice))) * mossa)
 				else:
 					mossa = _attorno(qui, palmo, deg_to_rad(float(angoli[3]) * lato * -1.0)) * mossa
 			fin_qui = fin_qui * mossa
@@ -223,12 +218,10 @@ static func _fatta(lato: int, posa: StringName, polso: int) -> Array:
 
 ## La prima metà del lavoro: le ossa piegate e la maglia in posa (vuoto se il modello non c'è)
 static func _mezza(lato: int, posa: StringName, polso: int) -> Dictionary:
-	var scena := Engine.get_main_loop() as SceneTree
-	var gioco := scena.root.get_node_or_null(^"Gioco") if scena else null
-	ritaglio_a_fette(1 << 40, gioco.get(&"nonna") if gioco else null)
-	var d: Dictionary = _pezzi[lato]
-	if d.is_empty():
+	if not ci_sono():
 		return {}
+	apri()
+	var d: Dictionary = _pezzi[lato]
 	var mosse := _piega(lato, d, POSE[posa], polso)
 	var t := _telaio(lato, d)
 	var in_mano := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SCALA), Vector3.ZERO) * t.affine_inverse()
@@ -245,10 +238,8 @@ static func _mezza(lato: int, posa: StringName, polso: int) -> Dictionary:
 
 static func _finali(d: Dictionary, mosse: Dictionary, in_mano: Transform3D) -> Array[Transform3D]:
 	var finali: Array[Transform3D] = []
-	for b in (d.legame as Array).size():
-		var osso: int = d.legame_osso[b]
-		var m: Transform3D = mosse.get(osso, Transform3D.IDENTITY)
-		finali.append(in_mano * m * (d.legame[b] as Transform3D))
+	for osso in (d.riposo as Dictionary).size():
+		finali.append(in_mano * (mosse.get(osso, Transform3D.IDENTITY) as Transform3D))
 	return finali
 
 
@@ -266,7 +257,7 @@ static func _dita(d: Dictionary) -> PackedInt32Array:
 	var pesi: PackedFloat32Array = d.pesi
 	for i in (d.v as PackedVector3Array).size():
 		for j in per:
-			if pesi[i * per + j] > 0.0 and ossa_dita.has(d.legame_osso[ossa[i * per + j]]):
+			if pesi[i * per + j] > 0.0 and ossa_dita.has(ossa[i * per + j]):
 				quali.append(i)
 				break
 	d["dita"] = quali

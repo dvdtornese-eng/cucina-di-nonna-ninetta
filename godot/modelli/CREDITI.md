@@ -7,6 +7,7 @@
 | Gallo: scheletro e movimenti da «Rooster (Animated)» | CDmir (Čestmír Dammer), con TinyWorlds | CC0 | https://opengameart.org/content/rooster-animated |
 | Gatto: da «Cat» | Quaternius | CC0 1.0 | https://poly.pizza/m/2f54vbV0In |
 | Cane: da «Shiba Inu» | Quaternius | CC0 1.0 | https://poly.pizza/m/y4wdQpg767 |
+| Mani nei primi piani (`cucina/mano`): dalla figura umana di MakeHuman, colori e manica fatti per il gioco | MakeHuman, Data Collection AB, Joel Palmius, Jonas Hauquier | CC0 1.0 | http://www.makehumancommunity.org |
 | Mobili e oggetti di casa (elenco sotto) | Poly Haven | CC0 | https://polyhaven.com/license |
 | Terreno, muretti, scogliera, pozzo, piante, asino, forno e le loro tessiture | fatti da zero per il gioco | del progetto | |
 

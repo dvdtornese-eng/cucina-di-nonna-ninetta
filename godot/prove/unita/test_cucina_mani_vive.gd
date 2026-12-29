@@ -108,20 +108,12 @@ func test_le_mani_aspettano_che_la_camera_sia_arrivata() -> void:
 
 
 func test_le_giunture_arrivano_in_fondo_alle_dita() -> void:
-	ManiNonna.ritaglio_a_fette(1 << 40)
+	ManiNonna.apri()
 	for lato: int in [1, -1]:
 		var d: Dictionary = ManiNonna._pezzi[lato]
 		var riposo: Dictionary = d.riposo
 		var per: int = d.per
-		var punti := PackedVector3Array()
-		for i in (d.v as PackedVector3Array).size():
-			var p := Vector3.ZERO
-			var somma := 0.0
-			for j in per:
-				var w: float = d.pesi[i * per + j]
-				p += ((d.legame[d.ossa[i * per + j]] as Transform3D) * (d.v[i] as Vector3)) * w
-				somma += w
-			punti.append(p / somma)
+		var punti: PackedVector3Array = d.v
 		for dito: String in ["Index", "Middle", "Ring", "Pinky"]:
 			var nocca: Vector3 = (riposo[d.nomi[dito + "1"]] as Transform3D).origin
 			var cima: Vector3 = (riposo[d.nomi[dito + "4"]] as Transform3D).origin
@@ -141,6 +133,6 @@ func test_le_giunture_arrivano_in_fondo_alle_dita() -> void:
 			var sue := 0.0
 			for j in per:
 				for k in range(1, 5):
-					if d.legame_osso[d.ossa[vicino * per + j]] == d.nomi[dito + str(k)]:
+					if d.ossa[vicino * per + j] == d.nomi[dito + str(k)]:
 						sue += d.pesi[vicino * per + j]
 			assert_gt(sue, 0.8, "%s %d: la punta va con lui" % [dito, lato])
