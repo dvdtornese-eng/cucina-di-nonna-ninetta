@@ -1,0 +1,202 @@
+# Pubblicazione del gioco sul sito (www.tornil.it).
+# Ogni push su main che tocca il gioco lo carica via FTP nella cartella protetta delle app del sito,
+# _privato/apps/nonna-ninetta/: si apre solo dopo l'accesso a tornil.it.
+# Le credenziali stanno nei Secrets di questo repository (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD):
+# non compaiono mai nel codice e le pull request che arrivano da fork non le ricevono.
+name: Pubblica su Aruba
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/nonna-ninetta/**'
+      - 'godot/**'
+      - '.github/workflows/pubblica.yml'
+  workflow_dispatch: {}
+
+concurrency:
+  group: pubblica-aruba
+  # un push più recente aspetta che questa finisca: un caricamento FTP interrotto a metà lascerebbe il sito misto
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    uses: ./.github/workflows/verifica.yml
+    with:
+      senza_godot: true
+    secrets:
+      PAROLE_VIETATE: ${{ secrets.PAROLE_VIETATE }}
+
+  # La versione web si compila qui e non si salva nel repository. Se non riesce, quella già in linea resta com'è.
+  godot:
+    name: Compila la versione Godot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT: ${{ github.workspace }}/.godot-motore/godot
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v5
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Cache di Godot e dei modelli di esportazione
+        uses: actions/cache@v5
+        with:
+          path: |
+            .godot-motore
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-4.8-stable-web-v1
+
+      - name: Prepara Godot
+        run: godot/strumenti/ci-godot.sh .godot-motore
+
+      # le stesse prove delle pull request: anche un push diretto su main non pubblica una versione rotta
+      - name: Schermo finto per gli shader
+        run: command -v xvfb-run >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri)
+
+      - name: Controlla script, scene, shader e prove
+        run: godot/strumenti/controlla.sh && godot/strumenti/unita.sh
+
+      - name: Cerca il motore ridotto
+        id: profilo
+        run: |
+          node godot/strumenti/profilo-motore.mjs > "$RUNNER_TEMP/profilo.gdbuild"
+          echo "impronta=$(cat "$RUNNER_TEMP/profilo.gdbuild" godot/strumenti/motore/*.patch | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      # c'è solo se godot-motore.yml l'ha compilato per questo stesso profilo; sennò si usa quello ufficiale
+      - name: Riprendi il motore ridotto
+        uses: actions/cache/restore@v5
+        with:
+          path: .motore-ridotto
+          key: godot-motore-4.8-${{ steps.profilo.outputs.impronta }}
+
+      - name: Esporta per il web
+        run: |
+          if [ -f .motore-ridotto/web_nothreads_release.zip ]; then export MODELLO_WEB="$PWD/.motore-ridotto/web_nothreads_release.zip"; fi
+          godot/strumenti/pubblica.sh
+
+      - name: Prova nel browser
+        run: |
+          godot/strumenti/ci-browser.sh "$RUNNER_TEMP/pw"
+          PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright" node godot/strumenti/prova-web.mjs --breve --vista telefono --foto "$RUNNER_TEMP/foto" --attesa 600
+
+      - name: Passa l'esportazione alla pubblicazione
+        uses: actions/upload-artifact@v6
+        with:
+          name: godot-web
+          path: godot/esporta
+          if-no-files-found: error
+          retention-days: 3
+
+  pubblica:
+    needs: [verifica, godot]
+    # solo da main: «Run workflow» da un altro ramo controlla e basta
+    if: ${{ !cancelled() && needs.verifica.result == 'success' && needs.godot.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # la prima volta carica tutto il gioco (circa 50 MB), poi solo i file cambiati
+    timeout-minutes: 45
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_PROTOCOLLO: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+      FTP_CARTELLA: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v5
+
+      - name: Controlla i Secrets e la cartella sul server
+        id: dove
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            # Senza credenziali non si pubblica, ma il run resta verde: niente avvisi «run failed» a ogni push.
+            echo "pronto=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Mancano i Secrets FTP_SERVER, FTP_USERNAME o FTP_PASSWORD: controllato ma NON pubblicato."
+            exit 0
+          fi
+          echo "pronto=si" >> "$GITHUB_OUTPUT"
+          CARTELLA="${FTP_CARTELLA%/}/_privato/apps/nonna-ninetta/"
+          echo "cartella=$CARTELLA" >> "$GITHUB_OUTPUT"
+          SSL=(); [ "$FTP_PROTOCOLLO" = "ftp" ] || SSL=(--ssl-reqd -k)
+          # Il gioco deve già esserci: se la cartella è sbagliata non si carica niente altrove.
+          ELENCO=$(curl -sS "${SSL[@]}" --list-only --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER$CARTELLA" || true)
+          if ! printf '%s\n' "$ELENCO" | tr -d '\r' | grep -qx 'index.html'; then
+            echo "::error::Sul server non trovo $CARTELLA con dentro index.html: controlla FTP_CARTELLA (ora: $FTP_CARTELLA)."
+            exit 1
+          fi
+          echo "Cartella sul server trovata: $CARTELLA"
+
+      - name: Segna la versione pubblicata
+        if: steps.dove.outputs.pronto == 'si'
+        run: echo "$GITHUB_SHA" > apps/nonna-ninetta/versione.txt
+
+      - name: Carica su Aruba via FTP
+        if: steps.dove.outputs.pronto == 'si'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          # il certificato FTP di Aruba è intestato ad aruba.it, non a tornil.it
+          security: loose
+          local-dir: ./apps/nonna-ninetta/
+          server-dir: ${{ steps.dove.outputs.cartella }}
+          # godot/ si carica a parte (sotto): questo passo non la tocca e non la cancella
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            godot/**
+
+      - name: Controlla che sul server ci sia questa versione
+        if: steps.dove.outputs.pronto == 'si'
+        run: |
+          SSL=(); [ "$FTP_PROTOCOLLO" = "ftp" ] || SSL=(--ssl-reqd -k)
+          LETTA=$(curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}versione.txt" | tr -d '\r\n ')
+          if [ "$LETTA" != "$GITHUB_SHA" ]; then echo "::error::Sul server c'è la versione «$LETTA», attesa $GITHUB_SHA"; exit 1; fi
+          # il gioco resta dietro l'accesso: senza sessione il sito deve rimandare all'ingresso (302)
+          CODICE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://www.tornil.it/apps/nonna-ninetta/)
+          echo "Versione sul server: $LETTA. Gioco senza sessione: HTTP $CODICE (atteso 302)."
+          [ "$CODICE" = "302" ] || { echo "::error::Il gioco senza accesso risponde $CODICE invece di 302"; exit 1; }
+
+      - name: Riprendi la versione Godot
+        if: steps.dove.outputs.pronto == 'si' && needs.godot.result == 'success'
+        uses: actions/download-artifact@v7
+        with:
+          name: godot-web
+          path: godot-web
+
+      - name: Carica la versione Godot
+        if: steps.dove.outputs.pronto == 'si' && needs.godot.result == 'success'
+        run: echo "$GITHUB_SHA" > godot-web/versione.txt
+
+      # elenco dei file suo (.ftp-deploy-sync-state.json dentro godot/): cancella solo i vecchi file di Godot
+      - name: Carica la versione Godot su Aruba
+        if: steps.dove.outputs.pronto == 'si' && needs.godot.result == 'success'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          security: loose
+          local-dir: ./godot-web/
+          server-dir: ${{ steps.dove.outputs.cartella }}godot/
+
+      - name: Controlla la versione Godot sul server
+        if: steps.dove.outputs.pronto == 'si' && needs.godot.result == 'success'
+        run: |
+          SSL=(); [ "$FTP_PROTOCOLLO" = "ftp" ] || SSL=(--ssl-reqd -k)
+          LETTA=$(curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}godot/versione.txt" | tr -d '\r\n ')
+          if [ "$LETTA" != "$GITHUB_SHA" ]; then echo "::error::Sul server la versione Godot è «$LETTA», attesa $GITHUB_SHA"; exit 1; fi
+          CODICE=$(curl -sS -o /dev/null -w '%{http_code} (HTTP/%{http_version})' --max-time 30 https://www.tornil.it/apps/nonna-ninetta/godot/)
+          echo "Versione Godot sul server: $LETTA. Senza sessione: HTTP $CODICE (atteso 302)."
+          [ "${CODICE%% *}" = "302" ] || { echo "::error::La versione Godot senza accesso risponde $CODICE invece di 302"; exit 1; }

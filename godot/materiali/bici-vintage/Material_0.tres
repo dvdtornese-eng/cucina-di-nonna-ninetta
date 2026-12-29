@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://modelli/tex/bici-colore-5c7341c3.webp" id="c"]
+[ext_resource type="Texture2D" path="res://modelli/tex/bici-orm-1c9d2041.webp" id="o"]
+
+[resource]
+resource_name = "Material_0"
+albedo_texture = ExtResource("c")
+roughness = 1.0
+roughness_texture = ExtResource("o")
+roughness_texture_channel = 1
+albedo_color = Color(0.6, 0.62, 0.6, 1)
+metallic = 0.5
+metallic_specular = 0.4
+metallic_texture = ExtResource("o")
+metallic_texture_channel = 2
+texture_filter = 3

@@ -1,0 +1,2632 @@
+{
+ "ok": true,
+ "ricette": [
+  {
+   "id": 6,
+   "slug": "pasticciotto",
+   "titolo": "Pasticciotto leccese",
+   "titolo_dialetto": null,
+   "descrizione": "Frolla ripiena di crema pasticcera, cotta in stampini ovali.",
+   "storia": "Dolce di Galatina, nel Salento.",
+   "origine": "Salento.",
+   "categoria": "dolci",
+   "classificazione": "tradizionale",
+   "porzioni": 10,
+   "unita_porzioni": "pezzi",
+   "tempo_preparazione": 60,
+   "tempo_cottura": 10,
+   "tempo_attesa": 60,
+   "difficolta": 3,
+   "stagioni": [],
+   "festivita": [],
+   "temperature": [
+    "Forno a 220 °C"
+   ],
+   "utensili": [
+    "stampini ovali",
+    "pentolino",
+    "frusta",
+    "mattarello",
+    "pennello"
+   ],
+   "tecniche": [
+    "pasta frolla",
+    "crema pasticcera",
+    "cottura in forno"
+   ],
+   "consigli": "La versione antica usa lo strutto al posto del burro.",
+   "passi": [
+    {
+     "testo": "Lavora veloce farina, burro, zucchero, uovo, tuorlo e scorza di limone. Panetto in fresco per un'ora.",
+     "nota": "Veloce con le mani, che il burro non deve scaldarsi.",
+     "luogo": "tavola",
+     "azione": "knead",
+     "timer": 3600
+    },
+    {
+     "testo": "Scalda latte e panna con la vaniglia. A parte sbatti tuorli, zucchero e amido.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Unisci, rimetti sul fuoco basso e gira finché la crema si addensa. Lasciala raffreddare.",
+     "nota": "Non smettere mai di girare, sennò fa i grumi.",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": 420
+    },
+    {
+     "testo": "Stendi la frolla a mezzo centimetro e fodera gli stampini.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "roll",
+     "timer": null
+    },
+    {
+     "testo": "Riempi di crema e chiudi con un disco di frolla, sigillando bene.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "shape",
+     "timer": null
+    },
+    {
+     "testo": "Spennella con un poco di latte e inforna a 220 °C per circa dieci minuti, finché sono dorati.",
+     "nota": "Ogni forno è diverso: guarda il colore.",
+     "luogo": "forno",
+     "azione": "oven",
+     "timer": 600
+    },
+    {
+     "testo": "Lasciali intiepidire, sformali e servili.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": 600
+    }
+   ],
+   "frase_inizio": "Il pasticciotto vuole mani fredde e pazienza.",
+   "frase_fine": "Hai fatto il pasticciotto! Sei bravo davvero.",
+   "colori": [
+    "#d89a3e",
+    "#f5d77d",
+    "#7a4a1c"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "farina",
+     "nome": "Farina",
+     "quantita": 300,
+     "unita": "g",
+     "nota": "frolla",
+     "facoltativo": false
+    },
+    {
+     "slug": "burro",
+     "nome": "Burro",
+     "quantita": 150,
+     "unita": "g",
+     "nota": "frolla; in origine strutto",
+     "facoltativo": false
+    },
+    {
+     "slug": "zucchero",
+     "nome": "Zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "nota": "frolla",
+     "facoltativo": false
+    },
+    {
+     "slug": "uova",
+     "nome": "Uova",
+     "quantita": 1,
+     "unita": "uovo e 1 tuorlo",
+     "nota": "frolla",
+     "facoltativo": false
+    },
+    {
+     "slug": "limone",
+     "nome": "Limone",
+     "quantita": 1,
+     "unita": "scorza",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "latte",
+     "nome": "Latte intero",
+     "quantita": 400,
+     "unita": "ml",
+     "nota": "crema; più un poco per spennellare",
+     "facoltativo": false
+    },
+    {
+     "slug": "panna",
+     "nome": "Panna fresca",
+     "quantita": 100,
+     "unita": "ml",
+     "nota": "crema",
+     "facoltativo": false
+    },
+    {
+     "slug": "uova",
+     "nome": "Uova",
+     "quantita": 4,
+     "unita": "tuorli",
+     "nota": "crema",
+     "facoltativo": false
+    },
+    {
+     "slug": "amido-mais",
+     "nome": "Amido di mais",
+     "quantita": 40,
+     "unita": "g",
+     "nota": "crema",
+     "facoltativo": false
+    },
+    {
+     "slug": "zucchero",
+     "nome": "Zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "nota": "crema",
+     "facoltativo": false
+    },
+    {
+     "slug": "vaniglia",
+     "nome": "Vaniglia",
+     "quantita": null,
+     "unita": "",
+     "nota": "crema",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    },
+    {
+     "slug": "galatina",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": "Galatina",
+     "localita": null,
+     "lat": 40.17,
+     "lon": 18.17,
+     "legame": "origine attribuita",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 4,
+   "slug": "ciceri-e-tria",
+   "titolo": "Ciceri e tria",
+   "titolo_dialetto": "cìceri e trìa",
+   "descrizione": "Pasta fresca di semola cotta con i ceci, con una parte della pasta fritta e croccante.",
+   "storia": "Pasta e ceci del Salento, con una parte della pasta fritta.",
+   "origine": "Salento.",
+   "categoria": "legumi",
+   "classificazione": "tradizionale",
+   "porzioni": 4,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 45,
+   "tempo_cottura": 120,
+   "tempo_attesa": 600,
+   "difficolta": 2,
+   "stagioni": [
+    "inverno",
+    "primavera"
+   ],
+   "festivita": [
+    {
+     "chiave": "san-giuseppe",
+     "nome": "San Giuseppe",
+     "data": "03-19"
+    }
+   ],
+   "temperature": [],
+   "utensili": [
+    "pentola capiente",
+    "mattarello",
+    "coltello",
+    "padella per friggere"
+   ],
+   "tecniche": [
+    "ammollo",
+    "pasta fresca",
+    "frittura"
+   ],
+   "consigli": "Una parte dei ceci si schiaccia o si frulla, così il piatto viene cremoso. Pepe abbondante alla fine.",
+   "passi": [
+    {
+     "testo": "La sera prima metti i ceci in ammollo per otto-dieci ore.",
+     "nota": "I ceci non hanno fretta, e nemmeno noi.",
+     "luogo": "pozzo",
+     "azione": "water",
+     "timer": null
+    },
+    {
+     "testo": "Prendi sedano e alloro dall'orto.",
+     "nota": "",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": null
+    },
+    {
+     "testo": "Cuoci i ceci coperti d'acqua con aglio, alloro e sedano, a fuoco basso, per circa due ore.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": 7200
+    },
+    {
+     "testo": "Impasta la semola con l'acqua che serve e lascia riposare l'impasto mezz'ora.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "knead",
+     "timer": 1800
+    },
+    {
+     "testo": "Stendi la sfoglia e tagliala a strisce, come tagliatelle.",
+     "nota": "Questa è la tria. Il nome viene dall'arabo itriyya.",
+     "luogo": "tavola",
+     "azione": "roll",
+     "timer": null
+    },
+    {
+     "testo": "Friggi una parte della tria nell'olio finché è dorata, e tienila da parte.",
+     "nota": "È la parte croccante. Non mangiartela tutta!",
+     "luogo": "focolare",
+     "azione": "fry",
+     "timer": 120
+    },
+    {
+     "testo": "Frulla una parte dei ceci, poi cuoci il resto della tria nei ceci con il loro brodo.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": 210
+    },
+    {
+     "testo": "Aggiungi la tria fritta, olio crudo e pepe abbondante. Servi subito.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Ciceri e tria: morbido e croccante insieme.",
+   "frase_fine": "Ciceri e tria è il piatto più salentino che c'è.",
+   "colori": [
+    "#d8b46a",
+    "#a8692f",
+    "#e9d39b"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": 3,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "ceci-secchi",
+     "nome": "Ceci secchi",
+     "quantita": 250,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "semola-rimacinata",
+     "nome": "Semola rimacinata di grano duro",
+     "quantita": 400,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "acqua",
+     "nome": "Acqua",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "aglio",
+     "nome": "Aglio",
+     "quantita": 1,
+     "unita": "spicchio",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "alloro",
+     "nome": "Alloro",
+     "quantita": 2,
+     "unita": "foglie",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sedano",
+     "nome": "Sedano",
+     "quantita": 1,
+     "unita": "costa",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pepe",
+     "nome": "Pepe nero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "origine",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": [
+    {
+     "id": 3,
+     "tipo": "foto",
+     "titolo": "Ciceri e tria",
+     "didascalia": "Ciceri e tria",
+     "alt": "Ciceri e tria",
+     "licenza": "CC0 1.0",
+     "attribuzione": "Immagine di prova"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "slug": "frisa",
+   "titolo": "Frisa salentina",
+   "titolo_dialetto": "frisedda",
+   "descrizione": "Pane di grano duro e/o d'orzo cotto due volte, ammorbidito nell'acqua e condito con pomodoro, olio, sale e origano.",
+   "storia": "Pane cotto due volte, che si conserva a lungo.",
+   "origine": "Salento.",
+   "categoria": "pane",
+   "classificazione": "tradizionale",
+   "porzioni": 2,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 15,
+   "tempo_cottura": 0,
+   "tempo_attesa": 5,
+   "difficolta": 1,
+   "stagioni": [
+    "estate"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "ciotola",
+    "piatto",
+    "coltello"
+   ],
+   "tecniche": [
+    "ammollo breve"
+   ],
+   "consigli": "Bagnala poco, da trenta secondi a un minuto: dentro deve restare croccante. Olive e cacioricotta si possono aggiungere.",
+   "passi": [
+    {
+     "testo": "Passa le frise nell'acqua fresca, da trenta secondi a un minuto.",
+     "nota": "Una volta i pescatori le bagnavano nell'acqua di mare. Poco, eh: dentro deve restare croccante.",
+     "luogo": "pozzo",
+     "azione": "water",
+     "timer": 45
+    },
+    {
+     "testo": "Mettile su un piatto e lasciale scolare un momento.",
+     "nota": "Se la schiacci col dito e cede un poco, è pronta.",
+     "luogo": "tavola",
+     "azione": "wait",
+     "timer": 60
+    },
+    {
+     "testo": "Raccogli i pomodorini più maturi.",
+     "nota": "D'estate sono i più dolci.",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": null
+    },
+    {
+     "testo": "Taglia i pomodorini e mettili sulla frisa, con la rucola se ti piace.",
+     "nota": "Il succo deve entrare nei buchi della frisa.",
+     "luogo": "tavola",
+     "azione": "cut",
+     "timer": null
+    },
+    {
+     "testo": "Sale, origano e un bel giro d'olio. Qualche minuto di riposo e si mangia.",
+     "nota": "Olive e cacioricotta, se ce li hai.",
+     "luogo": "belvedere",
+     "azione": "plate",
+     "timer": 300
+    }
+   ],
+   "frase_inizio": "La frisa! D'estate non c'è niente di più semplice.",
+   "frase_fine": "Semplice, ma ci vogliono pomodori buoni e olio buono.",
+   "colori": [
+    "#d9a05b",
+    "#c8402f",
+    "#4f7a3a"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": 1,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "frise",
+     "nome": "Frise",
+     "quantita": 2,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pomodorini",
+     "nome": "Pomodorini",
+     "quantita": 300,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": 3,
+     "unita": "cucchiai",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "origano",
+     "nome": "Origano",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "rucola",
+     "nome": "Rucola",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": true
+    },
+    {
+     "slug": "olive",
+     "nome": "Olive",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": true
+    },
+    {
+     "slug": "cacioricotta",
+     "nome": "Cacioricotta",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": true
+    }
+   ],
+   "fonti": [
+    {
+     "titolo": "Fonte di prova",
+     "autore": "",
+     "url": ""
+    }
+   ],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": [
+    {
+     "id": 1,
+     "tipo": "foto",
+     "titolo": "Frisa salentina",
+     "didascalia": "Frisa salentina",
+     "alt": "Frisa salentina",
+     "licenza": "CC0 1.0",
+     "attribuzione": "Immagine di prova"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "slug": "fave-e-cicorie",
+   "titolo": "Fave e cicorie",
+   "titolo_dialetto": "fae e fogghie",
+   "descrizione": "Crema di fave secche con cicorie selvatiche lessate e olio crudo.",
+   "storia": "Piatto di campagna.",
+   "origine": "Salento.",
+   "categoria": "legumi",
+   "classificazione": "tradizionale",
+   "porzioni": 4,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 20,
+   "tempo_cottura": 60,
+   "tempo_attesa": 720,
+   "difficolta": 1,
+   "stagioni": [
+    "autunno",
+    "inverno",
+    "primavera"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "pentola dal fondo spesso",
+    "cucchiaio di legno",
+    "frullatore a immersione (facoltativo)"
+   ],
+   "tecniche": [
+    "ammollo",
+    "cottura lenta",
+    "mantecatura con olio"
+   ],
+   "consigli": "L'ammollo dura almeno dodici ore: si comincia la sera prima.",
+   "passi": [
+    {
+     "testo": "Metti le fave in ammollo in acqua fredda per almeno dodici ore.",
+     "nota": "La pazienza è il primo ingrediente.",
+     "luogo": "pozzo",
+     "azione": "water",
+     "timer": null
+    },
+    {
+     "testo": "Scolale e mettile in pentola coperte d'acqua, con una foglia d'alloro.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "pour",
+     "timer": null
+    },
+    {
+     "testo": "Cuoci a fuoco basso per circa un'ora, finché si disfano.",
+     "nota": "Devono sfaldarsi da sole.",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": 3600
+    },
+    {
+     "testo": "Togli l'alloro, sala e riduci in crema con due cucchiai d'olio e un poco della loro acqua.",
+     "nota": "Deve venire liscia come il velluto.",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Raccogli e lava le cicorie, poi lessale in acqua salata per circa cinque minuti e scolale.",
+     "nota": "Le cicorie sono amarognole: è quello il bello, con la dolcezza delle fave.",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": 300
+    },
+    {
+     "testo": "Servi la crema con le cicorie accanto e un filo d'olio crudo.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Fave e cicorie si cominciano la sera prima.",
+   "frase_fine": "Semplice, sano e buono che non ti dico.",
+   "colori": [
+    "#e8cf8a",
+    "#3f6b2f",
+    "#c9a64a"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "fave-secche",
+     "nome": "Fave secche decorticate",
+     "quantita": 250,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cicoria-selvatica",
+     "nome": "Cicoria selvatica",
+     "quantita": 500,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "alloro",
+     "nome": "Alloro",
+     "quantita": 1,
+     "unita": "foglia",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 3,
+   "slug": "pittule",
+   "titolo": "Pittule",
+   "titolo_dialetto": "pìttule",
+   "descrizione": "Palline di pasta lievitata, morbida e molto idratata, fritte nell'olio caldo.",
+   "storia": "Si friggono per le feste d'inverno.",
+   "origine": "Salento.",
+   "categoria": "fritti",
+   "classificazione": "tradizionale",
+   "porzioni": 30,
+   "unita_porzioni": "pezzi",
+   "tempo_preparazione": 20,
+   "tempo_cottura": 30,
+   "tempo_attesa": 120,
+   "difficolta": 2,
+   "stagioni": [
+    "autunno",
+    "inverno"
+   ],
+   "festivita": [
+    {
+     "chiave": "san-martino",
+     "nome": "San Martino",
+     "data": "11-11"
+    },
+    {
+     "chiave": "immacolata",
+     "nome": "Vigilia dell'Immacolata",
+     "data": "12-07"
+    },
+    {
+     "chiave": "natale",
+     "nome": "Natale",
+     "data": "12-25"
+    }
+   ],
+   "temperature": [],
+   "utensili": [
+    "ciotola grande",
+    "pentola alta",
+    "schiumarola",
+    "cucchiaio"
+   ],
+   "tecniche": [
+    "lievitazione",
+    "frittura"
+   ],
+   "consigli": "Si possono farcire: alla pizzaiola, con cavolfiore, broccoli, baccalà o acciughe.",
+   "passi": [
+    {
+     "testo": "Sciogli il lievito nell'acqua tiepida.",
+     "nota": "Tiepida, non calda.",
+     "luogo": "pozzo",
+     "azione": "water",
+     "timer": null
+    },
+    {
+     "testo": "Versa l'acqua col lievito sulla farina, aggiungi il sale e impasta a mano.",
+     "nota": "Viene morbidissimo e appiccicoso: va bene così.",
+     "luogo": "tavola",
+     "azione": "knead",
+     "timer": 600
+    },
+    {
+     "testo": "Copri e lascia lievitare finché raddoppia.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "wait",
+     "timer": 7200
+    },
+    {
+     "testo": "Scalda almeno due litri d'olio in una pentola alta.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Con un cucchiaio bagnato prendi un poco d'impasto e lascialo cadere nell'olio caldo.",
+     "nota": "Le prime vengono storte, va bene così.",
+     "luogo": "focolare",
+     "azione": "shape",
+     "timer": null
+    },
+    {
+     "testo": "Friggi poche alla volta finché sono dorate e scolale con la schiumarola.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "fry",
+     "timer": 210
+    },
+    {
+     "testo": "Servile calde.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Le pittule aprono le feste!",
+   "frase_fine": "Quando senti l'odore delle pittule, vuol dire che arrivano le feste.",
+   "colori": [
+    "#e0a24a",
+    "#f2cf7f",
+    "#8c5a24"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": 2,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "farina-00",
+     "nome": "Farina 00",
+     "quantita": 500,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "acqua",
+     "nome": "Acqua",
+     "quantita": 400,
+     "unita": "ml",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "lievito-birra",
+     "nome": "Lievito di birra",
+     "quantita": 0.5,
+     "unita": "cubetto",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-semi",
+     "nome": "Olio di semi per friggere",
+     "quantita": 2,
+     "unita": "l",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    },
+    {
+     "slug": "gallipoli",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": "Gallipoli",
+     "localita": null,
+     "lat": 40.06,
+     "lon": 17.99,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [
+    {
+     "id": 1,
+     "ricetta_id": 3,
+     "territorio_id": 3,
+     "nome": "Pettole di Santa Cecilia",
+     "descrizione": "A Taranto le pittule si chiamano pettole e si friggono per Santa Cecilia, il 22 novembre.",
+     "differenze": "Cambiano il nome e il giorno della festa.",
+     "verifica": "",
+     "stato": "pubblicata",
+     "territorio": "taranto",
+     "comune": "Taranto",
+     "provincia": "Taranto",
+     "fonti": []
+    }
+   ],
+   "media": [
+    {
+     "id": 2,
+     "tipo": "foto",
+     "titolo": "Pittule",
+     "didascalia": "Pittule",
+     "alt": "Pittule",
+     "licenza": "CC0 1.0",
+     "attribuzione": "Immagine di prova"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "slug": "sagne-ncannulate",
+   "titolo": "Sagne 'ncannulate",
+   "titolo_dialetto": "sagne 'ncannulate",
+   "descrizione": "Lunghi nastri di pasta di semola attorcigliati a mano, con sugo di pomodoro e ricotta stagionata grattugiata.",
+   "storia": "Pasta fresca attorcigliata a mano.",
+   "origine": "Salento.",
+   "categoria": "pasta",
+   "classificazione": "tradizionale",
+   "porzioni": 4,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 60,
+   "tempo_cottura": 40,
+   "tempo_attesa": 600,
+   "difficolta": 2,
+   "stagioni": [],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "mattarello",
+    "coltello",
+    "pentola",
+    "tegame"
+   ],
+   "tecniche": [
+    "pasta fresca",
+    "attorcigliatura a mano",
+    "essiccazione"
+   ],
+   "consigli": "Lasciale asciugare tutta la notte: in pentola tengono la forma. Al posto della ricotta stagionata, chi la ama usa la ricotta forte.",
+   "passi": [
+    {
+     "testo": "Impasta la semola con l'acqua fino a un impasto liscio e sodo.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "knead",
+     "timer": 600
+    },
+    {
+     "testo": "Stendi la sfoglia sottile, circa un millimetro.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "roll",
+     "timer": null
+    },
+    {
+     "testo": "Taglia nastri larghi due centimetri e attorciglia ciascuno a mano, come un ricciolo.",
+     "nota": "Si attorciglia come un nastro.",
+     "luogo": "tavola",
+     "azione": "shape",
+     "timer": null
+    },
+    {
+     "testo": "Lasciale asciugare per tutta la notte.",
+     "nota": "",
+     "luogo": "cantina",
+     "azione": "wait",
+     "timer": null
+    },
+    {
+     "testo": "Raccogli il basilico.",
+     "nota": "",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": null
+    },
+    {
+     "testo": "Soffriggi la cipolla nell'olio, aggiungi la passata e cuoci 25-30 minuti. Alla fine il basilico.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": 1680
+    },
+    {
+     "testo": "Cuoci le sagne in acqua salata, assaggiando.",
+     "nota": "La pasta fresca è sempre diversa, il tempo lo decide lei.",
+     "luogo": "focolare",
+     "azione": "taste",
+     "timer": null
+    },
+    {
+     "testo": "Condisci col sugo e una grattata di ricotta stagionata.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Le sagne si attorcigliano una per una, con calma.",
+   "frase_fine": "Mo' puoi invitare tutta la famiglia.",
+   "colori": [
+    "#c63b2a",
+    "#f1d27a",
+    "#f7f1e3"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "semola-rimacinata",
+     "nome": "Semola rimacinata di grano duro",
+     "quantita": 400,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "acqua",
+     "nome": "Acqua",
+     "quantita": 200,
+     "unita": "ml",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "passata",
+     "nome": "Passata di pomodoro",
+     "quantita": 700,
+     "unita": "ml",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cipolla",
+     "nome": "Cipolla",
+     "quantita": 1,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "basilico",
+     "nome": "Basilico",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "ricotta-stagionata",
+     "nome": "Ricotta stagionata da grattugiare",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "ricotta-forte",
+     "nome": "Ricotta forte",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": true
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 12,
+   "slug": "zuppa-di-ceci",
+   "titolo": "Zuppa di ceci con le erbe",
+   "titolo_dialetto": null,
+   "descrizione": "Ceci cotti piano con aglio, sedano, pomodoro ed erbe.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "legumi",
+   "classificazione": "variante",
+   "porzioni": 8,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 15,
+   "tempo_cottura": 120,
+   "tempo_attesa": 720,
+   "difficolta": 1,
+   "stagioni": [
+    "autunno",
+    "inverno"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "pentola di coccio",
+    "garza",
+    "filo da cucina"
+   ],
+   "tecniche": [
+    "ammollo",
+    "cottura lenta"
+   ],
+   "consigli": "Lasciala brodosa.",
+   "passi": [
+    {
+     "testo": "Metti i ceci a bagno la sera, con un cucchiaino di bicarbonato.",
+     "nota": "",
+     "luogo": "pozzo",
+     "azione": "water",
+     "timer": null
+    },
+    {
+     "testo": "Scolali, sciacquali e versali nella pentola con aglio, sedano, pomodori ed erbe.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "pour",
+     "timer": null
+    },
+    {
+     "testo": "Coprili d'acqua e falli cuocere piano per due ore, poi sala.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": 7200
+    },
+    {
+     "testo": "Versa la zuppa nei piatti con un filo d'olio.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "I ceci vogliono tempo.",
+   "frase_fine": "Un filo d'olio e si mangia.",
+   "colori": [
+    "#d8b36a",
+    "#3f6b2f",
+    "#c8402f"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": 4,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "ceci-secchi",
+     "nome": "Ceci secchi",
+     "quantita": 1,
+     "unita": "kg",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "aglio",
+     "nome": "Aglio",
+     "quantita": 3,
+     "unita": "spicchi",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sedano",
+     "nome": "Sedano",
+     "quantita": 1,
+     "unita": "costa",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pomodori-san-marzano",
+     "nome": "Pomodori San Marzano",
+     "quantita": 2,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "prezzemolo",
+     "nome": "Prezzemolo",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "finocchietto-selvatico",
+     "nome": "Finocchietto selvatico",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "bicarbonato",
+     "nome": "Bicarbonato",
+     "quantita": 1,
+     "unita": "cucchiaino",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoncino-piccante",
+     "nome": "Peperoncino piccante",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": [
+    {
+     "id": 4,
+     "tipo": "foto",
+     "titolo": "Zuppa di ceci con le erbe",
+     "didascalia": "Zuppa di ceci con le erbe",
+     "alt": "Zuppa di ceci con le erbe",
+     "licenza": "CC0 1.0",
+     "attribuzione": "Immagine di prova"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "slug": "grano-e-peperoni",
+   "titolo": "Grano con ceci e peperoni arrosto",
+   "titolo_dialetto": null,
+   "descrizione": "Grano lessato con peperoni, ceci e prezzemolo.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "legumi",
+   "classificazione": "variante",
+   "porzioni": 6,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 20,
+   "tempo_cottura": 60,
+   "tempo_attesa": 720,
+   "difficolta": 1,
+   "stagioni": [
+    "estate",
+    "autunno"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "pentola larga",
+    "padella"
+   ],
+   "tecniche": [
+    "ammollo"
+   ],
+   "consigli": "È buono anche tiepido.",
+   "passi": [
+    {
+     "testo": "Tieni il grano a bagno mezza giornata, poi lessalo in acqua salata.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": null
+    },
+    {
+     "testo": "Lava i peperoni e tagliali a pezzi.",
+     "nota": "",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": null
+    },
+    {
+     "testo": "Rosola cipolla e aglio, aggiungi i peperoni e cuocili dieci minuti a fuoco vivo. Unisci i ceci.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": 600
+    },
+    {
+     "testo": "Mescola il grano con il condimento, lascialo riposare un quarto d'ora e servi col prezzemolo.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": 900
+    }
+   ],
+   "frase_inizio": "Il grano si mette a bagno prima.",
+   "frase_fine": "Portalo in tavola caldo.",
+   "colori": [
+    "#c9a64a",
+    "#c8402f",
+    "#3f6b2f"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "grano-decorticato-o-farro",
+     "nome": "Grano decorticato o farro",
+     "quantita": 400,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoni-rossi",
+     "nome": "Peperoni rossi",
+     "quantita": 2,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoncini-a-cornetto-rossi-dolci",
+     "nome": "Peperoncini a cornetto rossi dolci",
+     "quantita": 3,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "ceci-secchi",
+     "nome": "Ceci secchi",
+     "quantita": 150,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cipolla",
+     "nome": "Cipolla",
+     "quantita": 1,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "aglio",
+     "nome": "Aglio",
+     "quantita": 2,
+     "unita": "spicchi",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "prezzemolo",
+     "nome": "Prezzemolo",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pepe",
+     "nome": "Pepe nero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": 0.5,
+     "unita": "bicchiere",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 33,
+   "slug": "agnello-e-patate",
+   "titolo": "Agnello e patate al forno",
+   "titolo_dialetto": null,
+   "descrizione": "Agnello al forno con patate, pomodorini e rosmarino.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "secondi",
+   "classificazione": "variante",
+   "porzioni": 8,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 30,
+   "tempo_cottura": 90,
+   "tempo_attesa": null,
+   "difficolta": 2,
+   "stagioni": [
+    "primavera"
+   ],
+   "festivita": [],
+   "temperature": [
+    "forno 220 °C"
+   ],
+   "utensili": [
+    "teglia grande"
+   ],
+   "tecniche": [
+    "cottura in due tempi"
+   ],
+   "consigli": "Gira le patate a metà cottura.",
+   "passi": [
+    {
+     "testo": "Condisci l'agnello nella teglia con aglio, cipolla, pomodorini, sale e olio. Rigira bene con le mani.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "knead",
+     "timer": null
+    },
+    {
+     "testo": "Bagna con acqua e vino e metti in forno a 220 gradi per mezz'ora.",
+     "nota": "",
+     "luogo": "forno",
+     "azione": "oven",
+     "timer": 1800
+    },
+    {
+     "testo": "Aggiungi le patate a spicchi e il rosmarino, e rimetti in forno.",
+     "nota": "",
+     "luogo": "forno",
+     "azione": "oven",
+     "timer": 3000
+    },
+    {
+     "testo": "Cospargi di pangrattato e lascia dorare ancora cinque minuti.",
+     "nota": "",
+     "luogo": "forno",
+     "azione": "oven",
+     "timer": 300
+    }
+   ],
+   "frase_inizio": "Ci vuole la teglia grande.",
+   "frase_fine": "Lascialo riposare un momento.",
+   "colori": [
+    "#8a5a3a",
+    "#e8cf8a",
+    "#4f7a3a"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "agnello-con-l-osso",
+     "nome": "Agnello con l'osso",
+     "quantita": 3,
+     "unita": "kg",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "patate",
+     "nome": "Patate",
+     "quantita": 1.5,
+     "unita": "kg",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": 0.5,
+     "unita": "bicchiere",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "aglio",
+     "nome": "Aglio",
+     "quantita": 2,
+     "unita": "spicchi",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cipolla",
+     "nome": "Cipolla",
+     "quantita": 0.5,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pangrattato",
+     "nome": "Pangrattato",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pomodorini",
+     "nome": "Pomodorini",
+     "quantita": 20,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "rosmarino-fresco",
+     "nome": "Rosmarino fresco",
+     "quantita": 1,
+     "unita": "rametto",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "vino-bianco-secco",
+     "nome": "Vino bianco secco",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pepe",
+     "nome": "Pepe nero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoncino-piccante",
+     "nome": "Peperoncino piccante",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 39,
+   "slug": "carciofi-in-agrodolce",
+   "titolo": "Carciofi in agrodolce",
+   "titolo_dialetto": null,
+   "descrizione": "Spicchi di carciofo in padella con limone e poco zucchero.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "verdure",
+   "classificazione": "variante",
+   "porzioni": 4,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 20,
+   "tempo_cottura": 15,
+   "tempo_attesa": null,
+   "difficolta": 1,
+   "stagioni": [
+    "inverno",
+    "primavera"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "padella"
+   ],
+   "tecniche": [
+    "agrodolce"
+   ],
+   "consigli": "Assaggia prima di aggiungere altro zucchero.",
+   "passi": [
+    {
+     "testo": "Pulisci i carciofi, falli a spicchi e mettili in acqua e limone.",
+     "nota": "",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": null
+    },
+    {
+     "testo": "Rosola i carciofi nell'olio con poco aglio e sala.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Aggiungi il succo di limone e lascia cuocere un quarto d'ora.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": 900
+    },
+    {
+     "testo": "Completa con un pizzico di zucchero e servi.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Carciofi e limone vanno d'accordo.",
+   "frase_fine": "Sono buoni anche tiepidi.",
+   "colori": [
+    "#6f8a4a",
+    "#e9e07a",
+    "#f1e7c9"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "carciofi",
+     "nome": "Carciofi",
+     "quantita": 4,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "limone",
+     "nome": "Limone",
+     "quantita": 3,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "aglio",
+     "nome": "Aglio",
+     "quantita": 0.5,
+     "unita": "spicchi",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "zucchero",
+     "nome": "Zucchero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pepe",
+     "nome": "Pepe nero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 8,
+   "slug": "crema-di-melanzane",
+   "titolo": "Crema di melanzane",
+   "titolo_dialetto": null,
+   "descrizione": "Crema di melanzane al forno, con cipolla e pomodoro.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "antipasti",
+   "classificazione": "variante",
+   "porzioni": 6,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 20,
+   "tempo_cottura": 50,
+   "tempo_attesa": null,
+   "difficolta": 1,
+   "stagioni": [
+    "estate"
+   ],
+   "festivita": [],
+   "temperature": [
+    "forno 200 °C"
+   ],
+   "utensili": [
+    "forno",
+    "casseruola",
+    "forchetta"
+   ],
+   "tecniche": [
+    "cottura in forno"
+   ],
+   "consigli": "Si può usare anche sulla pasta.",
+   "passi": [
+    {
+     "testo": "Fora le melanzane e cuocile in forno a 200 gradi per venti minuti.",
+     "nota": "",
+     "luogo": "forno",
+     "azione": "oven",
+     "timer": 1200
+    },
+    {
+     "testo": "Aprile a metà e togli la polpa col cucchiaio.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "cut",
+     "timer": null
+    },
+    {
+     "testo": "Rosola la cipolla nell'olio, aggiungi i pomodori e lasciali sciogliere.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Metti la polpa delle melanzane, sala e fai asciugare. Schiaccia con la forchetta.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Aggiungi olio e limone, mescolando, e lascia raffreddare.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "stir",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Le melanzane si cuociono intere.",
+   "frase_fine": "Mettila sul pane.",
+   "colori": [
+    "#5b3a52",
+    "#c8402f",
+    "#d9a05b"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "melanzane",
+     "nome": "Melanzane",
+     "quantita": 1,
+     "unita": "kg",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cipolla",
+     "nome": "Cipolla",
+     "quantita": 200,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pomodori",
+     "nome": "Pomodori",
+     "quantita": 150,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": 30,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "succo-di-limone",
+     "nome": "Succo di limone",
+     "quantita": 15,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pepe",
+     "nome": "Pepe nero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoncino-piccante",
+     "nome": "Peperoncino piccante",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pane-casereccio",
+     "nome": "Pane casereccio",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 34,
+   "slug": "coniglio-e-patate",
+   "titolo": "Coniglio con cipolle e patate",
+   "titolo_dialetto": null,
+   "descrizione": "Coniglio cotto con le cipolle, con patate fritte.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "secondi",
+   "classificazione": "variante",
+   "porzioni": 6,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 30,
+   "tempo_cottura": 70,
+   "tempo_attesa": null,
+   "difficolta": 2,
+   "stagioni": [],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "casseruola ampia e bassa",
+    "padella"
+   ],
+   "tecniche": [
+    "stufatura"
+   ],
+   "consigli": "Se si asciuga, aggiungi poca acqua calda.",
+   "passi": [
+    {
+     "testo": "Fai ammorbidire le cipolle nell'olio con l'aglio e poca acqua.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Aggiungi il coniglio, rosolalo e bagna col vino. Sala.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "stir",
+     "timer": null
+    },
+    {
+     "testo": "Copri e lascia cuocere piano per cinquanta minuti.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": 3000
+    },
+    {
+     "testo": "Friggi le patate a tocchetti e aggiungile alla carne.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "fry",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Prima si cuociono le cipolle.",
+   "frase_fine": "Le patate vanno messe alla fine.",
+   "colori": [
+    "#8a5a3a",
+    "#e7d6a3",
+    "#d9a05b"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": 1,
+     "unita": "bicchiere",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "aglio",
+     "nome": "Aglio",
+     "quantita": 2,
+     "unita": "spicchi",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cipolla",
+     "nome": "Cipolla",
+     "quantita": 3,
+     "unita": "grosse",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "coniglio-a-pezzi",
+     "nome": "Coniglio a pezzi",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "vino-rosso",
+     "nome": "Vino rosso",
+     "quantita": 1,
+     "unita": "bicchiere",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoncino-fresco",
+     "nome": "Peperoncino fresco",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "patate",
+     "nome": "Patate",
+     "quantita": 2,
+     "unita": "kg",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 9,
+   "slug": "fave-sul-pane",
+   "titolo": "Fave bianche con verdure sul pane",
+   "titolo_dialetto": null,
+   "descrizione": "Fave secche cotte piano, servite sul pane con le verdure.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "legumi",
+   "classificazione": "variante",
+   "porzioni": 4,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 20,
+   "tempo_cottura": 90,
+   "tempo_attesa": 720,
+   "difficolta": 1,
+   "stagioni": [
+    "autunno",
+    "inverno"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "pentola di coccio"
+   ],
+   "tecniche": [
+    "ammollo",
+    "cottura lenta"
+   ],
+   "consigli": "Il pane va bene anche del giorno prima.",
+   "passi": [
+    {
+     "testo": "Tieni le fave in acqua fredda tutta la notte.",
+     "nota": "",
+     "luogo": "pozzo",
+     "azione": "water",
+     "timer": null
+    },
+    {
+     "testo": "Scolale e versale in pentola, coperte d'acqua salata.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "pour",
+     "timer": null
+    },
+    {
+     "testo": "A metà cottura aggiungi cipolla, pomodorini e sedano. Copri e lascia finire.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": 2700
+    },
+    {
+     "testo": "Lessa le cicorie in acqua salata e scolale.",
+     "nota": "",
+     "luogo": "orto",
+     "azione": "pick",
+     "timer": null
+    },
+    {
+     "testo": "Metti il pane nel piatto, versaci le fave e le verdure e finisci con l'olio.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Le fave si bagnano la sera.",
+   "frase_fine": "Un filo d'olio e basta.",
+   "colori": [
+    "#e8cf8a",
+    "#3f6b2f",
+    "#c9a64a"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "fave-secche",
+     "nome": "Fave secche decorticate",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cipolla",
+     "nome": "Cipolla",
+     "quantita": 1,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pomodorini",
+     "nome": "Pomodorini",
+     "quantita": 10,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sedano",
+     "nome": "Sedano",
+     "quantita": 1,
+     "unita": "costa",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "cicoria-selvatica",
+     "nome": "Cicoria selvatica",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pane-casereccio-raffermo",
+     "nome": "Pane casereccio raffermo",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "olio-evo",
+     "nome": "Olio extravergine d'oliva",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "peperoncino-piccante",
+     "nome": "Peperoncino piccante",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  },
+  {
+   "id": 27,
+   "slug": "gnocchi-di-patate",
+   "titolo": "Gnocchi di patate fatti in casa col sugo",
+   "titolo_dialetto": null,
+   "descrizione": "Gnocchi di patate conditi col sugo.",
+   "storia": "",
+   "origine": "Salento.",
+   "categoria": "pasta",
+   "classificazione": "variante",
+   "porzioni": 6,
+   "unita_porzioni": "persone",
+   "tempo_preparazione": 60,
+   "tempo_cottura": 40,
+   "tempo_attesa": null,
+   "difficolta": 2,
+   "stagioni": [
+    "autunno",
+    "inverno"
+   ],
+   "festivita": [],
+   "temperature": [],
+   "utensili": [
+    "schiacciapatate",
+    "spianatoia",
+    "forchetta",
+    "scolagnocchi"
+   ],
+   "tecniche": [
+    "impasto a mano"
+   ],
+   "consigli": "Usa poca farina.",
+   "passi": [
+    {
+     "testo": "Lessa le patate, sbucciale e schiacciale ancora calde.",
+     "nota": "",
+     "luogo": "focolare",
+     "azione": "wait",
+     "timer": 1800
+    },
+    {
+     "testo": "Impasta le patate con uovo, formaggio, sale e farina.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "knead",
+     "timer": null
+    },
+    {
+     "testo": "Fai dei rotolini, tagliali a pezzetti e passali sulla forchetta.",
+     "nota": "",
+     "luogo": "tavola",
+     "azione": "shape",
+     "timer": null
+    },
+    {
+     "testo": "Cuoci gli gnocchi finché vengono a galla e condiscili col sugo.",
+     "nota": "",
+     "luogo": "sala",
+     "azione": "plate",
+     "timer": null
+    }
+   ],
+   "frase_inizio": "Le patate si schiacciano calde.",
+   "frase_fine": "Ora il sugo.",
+   "colori": [
+    "#f1d27a",
+    "#8a3b3b",
+    "#f7f1e3"
+   ],
+   "allergeni": null,
+   "nutrizione": null,
+   "immagine_id": null,
+   "stato": "pubblicata",
+   "verifica": "",
+   "autore_id": null,
+   "approvato_da": null,
+   "pubblicata_il": "2026-01-01 08:00:00",
+   "creato": "2026-01-01 08:00:00",
+   "aggiornato": "2026-01-01 08:00:00",
+   "ingredienti": [
+    {
+     "slug": "patate",
+     "nome": "Patate",
+     "quantita": 1.5,
+     "unita": "kg",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "farina-00",
+     "nome": "Farina 00",
+     "quantita": 400,
+     "unita": "g",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "uova",
+     "nome": "Uova",
+     "quantita": 1,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sale",
+     "nome": "Sale",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pepe",
+     "nome": "Pepe nero",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "pecorino-grattugiato",
+     "nome": "Pecorino grattugiato",
+     "quantita": 1,
+     "unita": "cucchiaio",
+     "nota": "",
+     "facoltativo": false
+    },
+    {
+     "slug": "sugo-di-carne",
+     "nome": "Sugo di carne",
+     "quantita": null,
+     "unita": "",
+     "nota": "",
+     "facoltativo": false
+    }
+   ],
+   "fonti": [],
+   "territori": [
+    {
+     "slug": "salento",
+     "regione": "Puglia",
+     "provincia": "Lecce",
+     "comune": null,
+     "localita": "Salento",
+     "lat": 40.35,
+     "lon": 18.17,
+     "legame": "diffusione",
+     "nota": ""
+    }
+   ],
+   "varianti": [],
+   "media": []
+  }
+ ],
+ "categorie": [
+  {
+   "slug": "pane",
+   "nome": "Pane e prodotti da forno",
+   "ricette": 2
+  },
+  {
+   "slug": "pasta",
+   "nome": "Pasta fresca",
+   "ricette": 11
+  },
+  {
+   "slug": "legumi",
+   "nome": "Legumi e minestre",
+   "ricette": 9
+  },
+  {
+   "slug": "verdure",
+   "nome": "Verdure e ortaggi",
+   "ricette": 5
+  },
+  {
+   "slug": "fritti",
+   "nome": "Fritti",
+   "ricette": 2
+  },
+  {
+   "slug": "dolci",
+   "nome": "Dolci",
+   "ricette": 4
+  },
+  {
+   "slug": "feste",
+   "nome": "Ricette delle feste",
+   "ricette": 2
+  },
+  {
+   "slug": "conserve",
+   "nome": "Conserve",
+   "ricette": 4
+  },
+  {
+   "slug": "secondi",
+   "nome": "Carne, pesce e uova",
+   "ricette": 9
+  },
+  {
+   "slug": "antipasti",
+   "nome": "Antipasti e stuzzichini",
+   "ricette": 2
+  },
+  {
+   "slug": "minestre",
+   "nome": "Minestre e brodi",
+   "ricette": 0
+  },
+  {
+   "slug": "bevande",
+   "nome": "Bevande e liquori",
+   "ricette": 0
+  },
+  {
+   "slug": "salse",
+   "nome": "Salse e sughi",
+   "ricette": 0
+  },
+  {
+   "slug": "risotti",
+   "nome": "Risotti e riso",
+   "ricette": 0
+  }
+ ],
+ "stagione_oggi": "inverno",
+ "account": false,
+ "redazione": false
+}
