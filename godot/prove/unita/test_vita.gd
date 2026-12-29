@@ -37,6 +37,24 @@ func test_la_griglia_conosce_muri_e_pozzo() -> void:
 	assert_false(Recinto.ostacolo(2.1, 31.4), "il prato dell'asino, al belvedere")
 
 
+func test_chi_non_si_vede_rifa_la_posa_di_rado() -> void:
+	var cam := Camera3D.new()
+	add_child_autofree(cam)
+	cam.make_current()
+	cam.look_at_from_position(Vector3(0, 2, -200), Vector3(0, 2, -201))
+	animali.passo(PASSO)
+	var visibili: Array = animali.bestie.filter(func(b: Bestia) -> bool: return b.is_visible_in_tree())
+	for b: Bestia in visibili:
+		assert_eq(b.rado, 4, "%s: fuori vista" % b.specie)
+	var b: Bestia = visibili[0]
+	cam.look_at_from_position(b.global_position + Vector3(3, 1.5, 0), b.global_position)
+	animali.passo(PASSO)
+	assert_eq(b.rado, 1, "vicino e inquadrato: a ogni fotogramma")
+	cam.look_at_from_position(b.global_position + Vector3(20, 3, 0), b.global_position)
+	animali.passo(PASSO)
+	assert_eq(b.rado, 2, "lontano: un fotogramma sì e uno no")
+
+
 func test_cinque_minuti_nel_recinto() -> void:
 	var fuori: Array[String] = []
 	var mossi := {}

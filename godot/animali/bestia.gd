@@ -138,6 +138,12 @@ func scosta(v: Vector2) -> void:
 			return
 
 
+## Ogni quanti fotogrammi rifà la posa (lo decide `animali.gd`): camminare si cammina comunque a ogni fotogramma
+var rado := 1
+var _dt_posa := 0.0
+var _salti := 0
+
+
 func altezza_corpo() -> float:
 	return 0.3
 
@@ -159,7 +165,12 @@ func aggiorna(dt: float) -> void:
 	elif _resta <= 0.0 and not in_cammino():
 		scegli()
 	_muovi(dt)
-	anima(dt)
+	_dt_posa += dt
+	_salti += 1
+	if _salti >= rado or fermo_per > 0.0:  # chi è toccato risponde subito
+		anima(_dt_posa)
+		_dt_posa = 0.0
+		_salti = 0
 
 
 func _quota(x: float, z: float) -> float:

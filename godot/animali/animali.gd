@@ -7,6 +7,8 @@ const GALLINE := Rect2(2.6, -3.9, 9.0, 7.6)
 const RIPARO := Vector2(10.4, -3.2)  ## l'angolo accanto al portale dove passano la notte
 ## raggio (in punti dell'interfaccia) attorno all'animale sullo schermo che vale come tocco
 const TOCCO_PUNTI := 34.0
+const MARGINE_VISTA := 1.5  ## m: un animale sta «fuori vista» solo se lo è tutto
+const LONTANO := 14.0  ## m dalla camera: oltre, la posa a metà frequenza non si distingue
 
 var bestie: Array[Bestia] = []
 var volanti: Node3D
@@ -197,6 +199,7 @@ func _posa_macchie() -> void:
 
 func _aggiungi(b: Bestia, dove: Node3D) -> void:
 	dove.add_child(b)
+	b._salti = bestie.size() % 4  # non tutte nello stesso fotogramma
 	bestie.append(b)
 
 
@@ -234,6 +237,7 @@ func _process(delta: float) -> void:
 ## Un passo di simulazione (le prove lo chiamano a ritmo fisso)
 func passo(dt: float) -> void:
 	_osserva_nonna(dt)
+	_quanto_spesso()
 	for b in bestie:
 		if b.is_visible_in_tree():
 			b.aggiorna(dt)
@@ -242,6 +246,22 @@ func passo(dt: float) -> void:
 		toccato = null
 	if _macchie and _macchie.is_visible_in_tree():
 		_posa_macchie()
+
+
+## Fuori dall'inquadratura o lontano dalla camera la posa si rifà più di rado: sul telefono è il costo più grosso
+func _quanto_spesso() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var piani := cam.get_frustum()  # le normali guardano fuori
+	for b in bestie:
+		var p := b.global_position + Vector3.UP * 0.4
+		var fuori := false
+		for piano: Plane in piani:
+			if piano.distance_to(p) > MARGINE_VISTA:
+				fuori = true
+				break
+		b.rado = 4 if fuori else (2 if cam.global_position.distance_to(p) > LONTANO else 1)
 
 
 ## Come si muove la nonna e da quanto sta ferma: chi le sta davanti si toglie di lato; le galline accorrono e il gatto

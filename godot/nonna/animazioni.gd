@@ -170,15 +170,22 @@ func applica() -> void:
 		return
 	for t: Dictionary in _tracce:
 		var tipo: int = t.tipo
-		var v: Variant = null
+		var muove := false
 		for p: Dictionary in pila:
-			var w: Variant = _leggi(t, p.nome, p.t)
-			if v == null:
-				v = w
-			else:
-				var q: float = p.quota
-				q = q * q * (3.0 - 2.0 * q)
-				v = (v as Quaternion).slerp(w, q) if tipo == T_ROT else (v as Vector3).lerp(w, q)
+			if t.mossa.get(p.nome, false):
+				muove = true
+				break
+		# nessuna clip in gioco la muove (più di metà delle tracce): è il riposo, senza leggerla
+		var v: Variant = null if muove else t.riposo
+		if muove:
+			for p: Dictionary in pila:
+				var w: Variant = _leggi(t, p.nome, p.t)
+				if v == null:
+					v = w
+				else:
+					var q: float = p.quota
+					q = q * q * (3.0 - 2.0 * q)
+					v = (v as Quaternion).slerp(w, q) if tipo == T_ROT else (v as Vector3).lerp(w, q)
 		for s: Dictionary in strati:
 			if s.peso <= 0.001 or not t.mossa.get(s.nome, false) or (t.gambe and s.get("alto", false)):
 				continue
