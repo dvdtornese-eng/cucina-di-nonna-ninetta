@@ -35,9 +35,9 @@ void fragment() {
 		float orlo = smoothstep(0.8, 0.99, r);
 		float riga = 1.0 - smoothstep(0.0, 0.035, abs(r - 0.958));
 		float luce = smoothstep(0.66, 0.9, rumore(p.xz * 5.0 + vec2(t * 0.5, -t * 0.3)));
-		ALBEDO = mix(colore.rgb * 0.82, colore.rgb * 1.15, orlo) + riga * 0.45 + max(onda, 0.0) * 0.35;
-		ALPHA = clamp(colore.a * (0.7 + 0.4 * orlo) + riga * 0.35 + abs(onda) * 0.25 + luce * 0.1, 0.0, 0.95);
-		EMISSION = vec3(riga * 0.22 + luce * 0.07 + max(onda, 0.0) * 0.12);
+		ALBEDO = mix(colore.rgb * 0.82, colore.rgb * 1.15, orlo) + riga * 0.16 + max(onda, 0.0) * 0.35;
+		ALPHA = clamp(colore.a * (0.7 + 0.4 * orlo) + riga * 0.16 + abs(onda) * 0.25 + luce * 0.1, 0.0, 0.95);
+		EMISSION = vec3(riga * 0.05 + luce * 0.07 + max(onda, 0.0) * 0.12);
 	} else {
 		float corre = 0.5 + 0.5 * sin(p.y * 22.0 + t * 19.0 + p.x * 900.0);
 		ALBEDO = colore.rgb * (1.05 + corre * 0.3);

@@ -1,7 +1,8 @@
 shader_type spatial;
 // La masseria fuori fuoco dietro il lavoro. Sta in scena (non sopra il disegno): così mani e braccia le passano
 // davanti invece di sbiadire. La foto è stesa sullo schermo, in alto, come una quinta.
-render_mode unshaded, depth_draw_never, fog_disabled, shadows_disabled, cull_disabled;
+// Scrive la profondità: le macchie di sole e i fasci di luce della stanza, che si sommano, le trasparivano attraverso.
+render_mode unshaded, depth_draw_always, fog_disabled, shadows_disabled, cull_disabled;
 
 uniform sampler2D foto : source_color, filter_linear, repeat_disable;
 uniform float quanto = 0.36;  // quanta altezza dello schermo prende
@@ -15,4 +16,7 @@ void fragment() {
 	vec4 c = texture(foto, (vec2(SCREEN_UV.x, SCREEN_UV.y / quanto) - 0.5) * vede + 0.5);
 	ALBEDO = c.rgb;
 	ALPHA = c.a * velo * (1.0 - step(quanto, SCREEN_UV.y));
+	if (ALPHA < 0.02) {
+		discard;
+	}
 }

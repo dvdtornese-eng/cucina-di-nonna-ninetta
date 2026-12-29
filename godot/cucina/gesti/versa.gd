@@ -35,7 +35,6 @@ var _dove := Vector3.ZERO
 var _dentro: StringName = &""  ## che cosa c'è già nella terrina (fave a bagno, frisa, lievito…)
 var _ammollo: Array[MultiMeshInstance3D] = []
 var _farina: MeshInstance3D  ## il mucchio su cui si versa
-var _bagnato: MeshInstance3D
 
 
 func prepara() -> void:
@@ -143,8 +142,8 @@ func prepara() -> void:
 			Vector2(0.001, 0.03)]
 		Forme.pezzo(_brocca, Forme.tornio(brocca, 40), Forme.coccio())
 		var ansa := TorusMesh.new()
-		ansa.inner_radius = 0.028
-		ansa.outer_radius = 0.041
+		ansa.inner_radius = 0.0265
+		ansa.outer_radius = 0.044
 		ansa.rings = 32
 		ansa.ring_segments = 12
 		var a := Forme.pezzo(_brocca, ansa, Forme.coccio(), Vector3(0.056, 0.01, 0))
@@ -329,15 +328,21 @@ func _mani_al_lavoro(delta: float) -> void:
 	if modo == &"sprinkle":
 		porta_mano(1, &"pizzico", &"pizzico", t * Vector3(0.046, 0.016, 0.004), ManiNonna.base_mano(1, 62.0, 14.0, -24.0 + rad_to_deg(china) * 0.3), delta, 24.0)
 		return
-	# il polso piega la metà di quanto piega la brocca, e l'avambraccio resta di lato
-	impugna(1, t * Vector3(0.09, 0.012, 0.0), Basis(Vector3.BACK, china * 0.5) * Vector3.UP, Vector3(-1.0, -0.45, -0.25), delta, 26.0)
+	# il polso piega la metà di quanto piega la brocca, e il braccio arriva da chi versa
+	impugna(1, t * Vector3(0.0915, 0.012, 0.0), Basis(Vector3.BACK, china * 0.5) * Vector3.UP, Vector3(-0.6, -0.4, -0.75), delta, 26.0)
 
 
 ## Il mucchio nella terrina: bianco, opaco e granuloso, con le briciole attorno e la conca dove arriva il liquido
 func _mucchio_di_farina() -> void:
-	var sagoma := [Vector2(0.056, 0.0), Vector2(0.049, 0.008), Vector2(0.037, 0.02), Vector2(0.024, 0.031), Vector2(0.012, 0.038), Vector2(0.0005, 0.04)]
-	var bianca := Forme.farina().duplicate() as StandardMaterial3D
-	_farina = Forme.pezzo(self, Forme.grumi(Forme.tornio(sagoma, 40), 0.009), bianca, Vector3(0, 0.009, 0))
+	var sagoma: Array = []
+	for i in 21:  # fitta, perché la conca abbia una forma
+		var u := i / 20.0
+		sagoma.append(Vector2(lerpf(0.056, 0.0005, u), 0.04 * smoothstep(0.0, 1.0, u * (1.25 - 0.25 * u))))
+	var bianca := Forme.farina()
+	var mucchio := ShaderMaterial.new()
+	mucchio.shader = load("res://cucina/farina_bagnata.gdshader")
+	mucchio.set_shader_parameter(&"grana", bianca.albedo_texture)
+	_farina = Forme.pezzo(self, Forme.grumi(Forme.tornio(sagoma, 40), 0.009), mucchio, Vector3(0, 0.009, 0))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var briciola := SphereMesh.new()
@@ -359,17 +364,11 @@ func _mucchio_di_farina() -> void:
 	briciole.material_override = bianca
 	briciole.visible = not Preferenze.leggera()  # in leggera basta il mucchio: un disegno in meno
 	add_child(briciole)
-	_bagnato = Forme.pezzo(self, Forme.tornio(Forme.sagoma_palla(0.022, 0.005, 8), 24), Forme.materiale(Color("cfb27c"), 0.3))
-	_bagnato.visible = false
 
 
-## La farina beve: si abbassa, si scurisce e al centro si fa la conca lucida
+## La farina beve: al centro si apre la conca e il bagnato si allarga
 func _bagna_farina() -> void:
-	_farina.scale.y = 1.0 - 0.4 * fatto
-	(_farina.material_override as StandardMaterial3D).albedo_color = Color.WHITE.lerp(Color(0.95, 0.88, 0.7), fatto)
-	_bagnato.visible = fatto > 0.02
-	_bagnato.position = Vector3(0, 0.009 + 0.04 * _farina.scale.y - 0.002, 0)
-	_bagnato.scale = Vector3.ONE * clampf(fatto * 1.8, 0.05, 1.3)
+	(_farina.material_override as ShaderMaterial).set_shader_parameter(&"umido", fatto)
 
 
 ## Che cosa si sta bagnando: lo dice il passo («metti le fave in ammollo») o la ricetta («scolale»)
