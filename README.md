@@ -34,6 +34,10 @@ node strumenti/prova-web.mjs --breve --vista telefono   # lo apre in un browser 
 Servono tre Secrets del repository: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
 Se mancano, i controlli girano lo stesso e non si pubblica niente.
 
+Senza GitHub Actions si pubblica da un Mac. `node strumenti/pacchetto.mjs CARTELLA` raccoglie la versione già compilata; dentro la
+cartella, `bash pubblica.sh` chiede la password FTP, salva la versione che è online, carica i file cambiati e controlla il risultato.
+`bash pubblica.sh --prova` dice soltanto che cosa farebbe, `bash pubblica.sh --indietro` rimette la versione di prima.
+
 `.github/workflows/godot-motore.yml`, lanciato a mano, compila un motore Godot più leggero con le sole parti che il gioco usa.
 
 ## Crediti e licenze
