@@ -35,8 +35,8 @@ func _ready() -> void:
 ## Il contesto nasce dentro un gesto; i due lettori passano da un guadagno ciascuno
 func _apri() -> void:
 	if _contesto:
-		if str(_contesto.state) == "suspended" and not Suoni.nascosta:
-			_contesto.resume()
+		if str(_contesto.state) != "running" and not Suoni.nascosta:
+			_riprendi()  # su iPhone, dopo una chiamata, lo stato è «interrupted»
 		return
 	_contesto = JavaScriptBridge.create_object("AudioContext")
 	for el in _lettori:
@@ -49,13 +49,17 @@ func _apri() -> void:
 		_guadagni.append(guadagno)
 
 
-## Regola di iOS: play() fuori da un gesto funziona solo su un lettore già avviato da un gesto
+## Regola di iOS: play() fuori da un gesto funziona solo su un lettore già avviato da un gesto.
+## Un brano che il telefono ha messo in pausa da sé (chiamata, assistente vocale) riparte al primo tocco.
 func gesto() -> void:
 	_apri()
 	for el in _lettori:
 		if str(el.src) == "":
 			el.src = _silenzio()
 			_parti(el)
+	var attivo: JavaScriptObject = _lettori[_attivo]
+	if _suonava and not Suoni.nascosta and bool(attivo.paused) and not bool(attivo.ended):
+		_parti(attivo)
 
 
 func suona(indirizzo: String, ripeti: bool, dissolvi: float, volume_ora: float) -> void:
@@ -143,9 +147,14 @@ func pausa(si: bool) -> void:
 		_lettori[1].pause()
 		_contesto.suspend()
 	else:
-		_contesto.resume()
+		_riprendi()
 		if _suonava:
 			_parti(_lettori[_attivo])
+
+
+## resume() torna una promessa: fuori da un tocco il telefono può rifiutarla, e ci riprova il tocco dopo
+func _riprendi() -> void:
+	_contesto.resume().then(null, _niente)
 
 
 func _sfuma(i: int, v: float, secondi: float) -> void:

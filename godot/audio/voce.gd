@@ -178,6 +178,9 @@ func _prossima() -> void:
 	_lettore.pitch_scale = clampf(float(Suoni.canali.voce.velocita) / VELOCITA_BASE, 0.85, 1.2)
 	if _lettore.playing or _ripresa >= 0.0 or giro != _giro:
 		return
+	if Suoni.nascosta:  # arrivata mentre si era via: la dice al ritorno
+		_ripresa = 0.0
+		return
 	_lettore.play()
 	if Suoni.dentro:
 		for i in _eco.size():

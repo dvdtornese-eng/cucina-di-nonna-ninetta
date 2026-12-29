@@ -123,6 +123,7 @@ func suona(nome: StringName) -> void:
 	_turno = (_turno + 1) % _piani.size()
 	var p := _piani[_turno]
 	p.stream = stream
+	p.bus = Suoni.AVVISI if nome in INTERFACCIA else &"Effetti"
 	p.pitch_scale = _tono(nome)
 	p.volume_db = _db + _caso.randf_range(-VOLUME_DB, 0.0)
 	p.play()

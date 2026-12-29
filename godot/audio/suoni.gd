@@ -14,8 +14,9 @@ const BASE := {
 	"voce": {"on": false, "vol": 1.0, "fornitore": "browser", "velocita": 0.95},
 }
 const BUS := {"musica": &"Musica", "ambiente": &"Ambiente", "effetti": &"Effetti", "voce": &"Voce"}
-## quanto resta di musica e ambiente mentre parla la nonna
-const SOTTO_VOCE := {"musica": 0.3, "ambiente": 0.55}
+## quanto resta di musica, ambiente ed effetti mentre parla la nonna
+const SOTTO_VOCE := {"musica": 0.3, "ambiente": 0.55, "effetti": 0.35}
+const AVVISI := &"Avvisi"  ## timer e pulsanti: al volume degli effetti, ma non si abbassano per la voce
 const GIU_S := 0.25  ## secondi per abbassare
 const SU_S := 0.9    ## secondi per rialzare
 ## ritardi (s) e perdita (dB) delle due prime riflessioni di una stanza di tufo
@@ -41,7 +42,7 @@ var _applicata := -1.0
 func _enter_tree() -> void:
 	canali = unisci(Memoria.leggi(CHIAVE, {}))
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for bus: StringName in BUS.values():
+	for bus: StringName in BUS.values() + [AVVISI]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
@@ -65,6 +66,7 @@ func _ready() -> void:
 		ambiente.aggiorna())
 	_ascolta_pagina()
 	_volumi()
+	_sessione()
 
 
 ## Le scelte salvate sopra quelle di partenza, canale per canale; le voci sconosciute restano
@@ -121,6 +123,7 @@ func imposta(canale: String, chiave: String, valore: Variant) -> void:
 	# scegliere nelle impostazioni è un gesto
 	sbloccato = true
 	_volumi()
+	_sessione()
 	if canale == "musica":
 		musica.aggiorna(chiave == "modo")
 	elif canale == "ambiente":
@@ -195,12 +198,30 @@ func livello(canale: String) -> float:
 func _volumi() -> void:
 	_applicata = attenuazione
 	for canale: String in BUS:
-		var i := AudioServer.get_bus_index(BUS[canale])
-		var v := livello(canale)
-		AudioServer.set_bus_mute(i, v <= 0.001)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)) + MARGINE_DB.get(canale, 0.0))
+		_volume_bus(BUS[canale], livello(canale), MARGINE_DB.get(canale, 0.0))
+	_volume_bus(AVVISI, clampf(canali.effetti.vol, 0.0, 1.0) if canali.effetti.on else 0.0)
 	if musica:
 		musica.volume(livello("musica"))
+
+
+func _volume_bus(bus: StringName, v: float, margine_db := 0.0) -> void:
+	var i := AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_mute(i, v <= 0.001)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)) + margine_db)
+
+
+## Su iPhone l'audio delle pagine tace con l'interruttore del silenzioso. Chi accende la voce o la musica le vuole
+## sentire: si chiede la sessione «playback». Con soli effetti e ambiente l'interruttore si rispetta.
+static func sessione(scelte: Dictionary) -> String:
+	return "playback" if scelte.voce.on or scelte.musica.on else "auto"
+
+
+func _sessione() -> void:
+	if not OS.has_feature("web"):
+		return
+	var audio: Variant = JavaScriptBridge.get_interface("navigator").audioSession  # solo Safari
+	if audio is JavaScriptObject:
+		(audio as JavaScriptObject).type = sessione(canali)
 
 
 func _input(evento: InputEvent) -> void:

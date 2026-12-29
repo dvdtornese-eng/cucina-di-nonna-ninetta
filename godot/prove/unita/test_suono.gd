@@ -166,7 +166,10 @@ func test_ducking() -> void:
 	assert_almost_eq(Suoni.livello("musica"), 0.6, 0.001)
 	Suoni.attenuazione = 1.0
 	assert_almost_eq(Suoni.livello("musica"), 0.6 * Suoni.SOTTO_VOCE.musica, 0.001)
-	assert_almost_eq(Suoni.livello("effetti"), 0.6, 0.001, "gli effetti non si abbassano")
+	assert_almost_eq(Suoni.livello("effetti"), 0.6 * Suoni.SOTTO_VOCE.effetti, 0.001)
+	Suoni._volumi()
+	var avvisi := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Suoni.AVVISI))
+	assert_almost_eq(avvisi, linear_to_db(0.6), 0.01, "il timer si sente anche mentre lei parla")
 	Suoni.canali.musica.on = false
 	assert_eq(Suoni.livello("musica"), 0.0)
 	Suoni.canali = prima
@@ -247,6 +250,28 @@ func test_una_frase_non_registrata_resta_muta() -> void:
 	await wait_process_frames(2)
 	assert_false(Suoni.sta_parlando())
 	assert_eq(Suoni.bocca(), 0.0)
+	Suoni.canali = prima
+
+
+func test_il_silenzioso_si_supera_solo_con_voce_o_musica() -> void:
+	var scelte: Dictionary = Suoni.get_script().unisci({})
+	assert_eq(Suoni.get_script().sessione(scelte), "auto")
+	scelte.voce.on = true
+	assert_eq(Suoni.get_script().sessione(scelte), "playback")
+
+
+func test_la_frase_arrivata_a_scheda_nascosta_aspetta() -> void:
+	var prima: Dictionary = Suoni.canali.duplicate(true)
+	Suoni.canali.voce.on = true
+	Suoni.sbloccato = true
+	Suoni.scheda(true)
+	Suoni.voce.parla("Ciao, beddhu meu!")  # come se la registrazione arrivasse a scheda già nascosta
+	await wait_seconds(0.5)
+	assert_false(Suoni.voce._lettore.playing)
+	assert_true(Suoni.sta_parlando(), "la frase non si perde")
+	Suoni.scheda(false)
+	assert_true(Suoni.voce._lettore.playing)
+	Suoni.zitta()
 	Suoni.canali = prima
 
 
