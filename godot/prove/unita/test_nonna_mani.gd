@@ -201,6 +201,44 @@ func test_con_le_mani_occupate_non_gesticola() -> void:
 	assert_eq(nonna.mani.peso, 0.0, "sta impastando")
 
 
+func test_parlando_al_lavoro_la_destra_resta_sul_mestolo() -> void:
+	nonna.salta(&"focolare", &"stir")
+	_passi(2.5)
+	var sk: Skeleton3D = nonna._scheletro
+	var destra := sk.find_bone("mixamorig_RightHand")
+	var sinistra := sk.find_bone("mixamorig_LeftHand")
+	var dove := func(o: int) -> Vector3: return sk.get_bone_global_pose(o).origin
+	nonna.di("Una frase abbastanza lunga da far gesticolare le mani.")
+	_passi(1.1)
+	var t: float = nonna._anim.voce().t
+	assert_gt(nonna.mani.peso, 0.9, "parla con la sinistra")
+	var parlando: Array = [dove.call(destra), dove.call(sinistra)]
+	nonna.forza_clip(&"Focolare", t)
+	gut.p("    a %.1f s: destra spostata di %.1f cm, sinistra di %.1f cm" % [t, parlando[0].distance_to(dove.call(destra)) * 100.0, parlando[1].distance_to(dove.call(sinistra)) * 100.0])
+	assert_lt(parlando[0].distance_to(dove.call(destra)), 0.03, "la destra non lascia il mestolo")
+	assert_gt(parlando[1].distance_to(dove.call(sinistra)), 0.08, "la sinistra gesticola")
+	nonna.forza_clip(&"", 0.0)
+
+
+func test_il_cenno_non_le_stacca_le_mani_dal_lavoro() -> void:
+	var sk: Skeleton3D = nonna._scheletro
+	for caso: Array in [[&"focolare", &"stir", &"Focolare"], [&"tavola", &"knead", &"Tavola"]]:
+		nonna.salta(caso[0], caso[1])
+		_passi(2.5)
+		nonna._approva(10.0)
+		_passi(0.9)
+		assert_true(nonna._saluto.attivo(), "sta accennando")
+		var t: float = nonna._anim.voce().t
+		var ossa: Array = ["mixamorig_RightHand", "mixamorig_LeftHand"].map(func(n: String) -> int: return sk.find_bone(n))
+		var col_cenno: Array = ossa.map(func(o: int) -> Vector3: return sk.get_bone_global_pose(o).origin)
+		nonna.forza_clip(caso[2], t)
+		for k in 2:
+			var d: float = col_cenno[k].distance_to(sk.get_bone_global_pose(ossa[k]).origin)
+			gut.p("    %s: mano %d spostata di %.1f cm" % [caso[2], k, d * 100.0])
+			assert_lt(d, 0.03, "%s: le mani restano al lavoro" % caso[2])
+		nonna.forza_clip(&"", 0.0)
+
+
 func test_reazioni_varie_al_tocco() -> void:
 	for caso: Array in [[&"belvedere", &"touch"], [&"uliveto", &"pick"]]:
 		var scelti: Array[StringName] = []

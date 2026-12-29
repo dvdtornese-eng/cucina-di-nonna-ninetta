@@ -15,7 +15,9 @@ var scheletro: Skeleton3D
 var clip: Dictionary = {}  ## StringName → Animation
 ## {nome, t, vel, quota 0..1, fusione s, cicli}: dal più vecchio al più nuovo
 var pila: Array[Dictionary] = []
-## strati sopra la pila: {nome, t, peso 0..1, alto = solo dalla vita in su: le gambe restano alla pila}
+## strati sopra la pila: {nome, t, peso 0..1, alto = solo dalla vita in su: le gambe restano alla pila,
+## ossa = gli oggetti restano alla pila, sinistra = muove solo il braccio sinistro (la destra resta al suo lavoro),
+## capo = aggiunge solo il moto di collo e testa sopra la posa che c'è}
 var strati: Array[Dictionary] = []
 
 var _tracce: Array[Dictionary] = []
@@ -40,10 +42,13 @@ func prepara(modello: Node3D, sk: Skeleton3D) -> void:
 			var via := a.track_get_path(i)
 			var chiave := "%s#%d" % [via, tipo]
 			if not per_chiave.has(chiave):
-				var t := {"tipo": tipo, "osso": -1, "nodo": null, "idx": {}, "mossa": {}, "nome": String(via), "gambe": false}
+				var t := {"tipo": tipo, "osso": -1, "nodo": null, "idx": {}, "mossa": {}, "nome": String(via), "gambe": false,
+					"sinistra": false, "capo": false}
 				if via.get_subname_count() > 0:
 					t.osso = sk.find_bone(via.get_subname(0))
 					t.gambe = _di_gamba(String(via.get_subname(0)))
+					t.sinistra = not t.gambe and String(via.get_subname(0)).contains("Left")
+					t.capo = tipo == T_ROT and (String(via.get_subname(0)).ends_with("Neck") or String(via.get_subname(0)).ends_with("Head"))
 					var r := sk.get_bone_rest(t.osso)
 					t.riposo = r.origin if tipo == T_POS else (r.basis.get_rotation_quaternion() if tipo == T_ROT else r.basis.get_scale())
 				else:
@@ -177,7 +182,11 @@ func applica() -> void:
 		for s: Dictionary in strati:
 			if s.peso <= 0.001 or not t.mossa.get(s.nome, false) or (t.gambe and s.get("alto", false)):
 				continue
+			if (t.osso < 0 and s.get("ossa", false)) or (not t.sinistra and s.get("sinistra", false)) or (not t.capo and s.get("capo", false)):
+				continue
 			var w: Variant = _leggi(t, s.nome, s.t)
+			if s.get("capo", false):  # solo ciò che la clip aggiunge al suo primo istante
+				w = (v as Quaternion) * (_leggi(t, s.nome, 0.0) as Quaternion).inverse() * (w as Quaternion)
 			v = (v as Quaternion).slerp(w, s.peso) if tipo == T_ROT else (v as Vector3).lerp(w, s.peso)
 		if t.osso >= 0:
 			match tipo:

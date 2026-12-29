@@ -37,7 +37,7 @@ func strato(dt: float, anim: Animazioni, parla: bool, sola_sinistra: bool = fals
 		return
 	_t = fposmod(_t + dt, maxf(0.1, anim.durata(clip)))
 	var w := peso * peso * (3.0 - 2.0 * peso)
-	anim.strati.append({"nome": clip, "t": _t, "peso": w * PESO, "alto": true})
+	anim.strati.append({"nome": clip, "t": _t, "peso": w * PESO, "alto": true, "ossa": true, "sinistra": clip in SINISTRE})
 
 
 ## Dopo un salto (o una prova): le mani ripartono da giù

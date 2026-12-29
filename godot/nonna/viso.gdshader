@@ -225,12 +225,23 @@ void fragment() {
 			liscia = max(liscia, ciglia);
 		}
 	}
-	// i capelli (quasi neri) dall'alto erano una macchia piatta, come un buco: un filo di colore fa leggere la forma
+	// i capelli sono quasi neri: appena più chiari e con un filo di luce sull'orlo, così si leggono testa, crocchia
+	// e nuca anche dall'alto e in casa
 	if (m.b <= 0.99) {
-		albedo += vec3(0.05, 0.038, 0.033) * (1.0 - smoothstep(0.05, 0.13, max(albedo.r, max(albedo.g, albedo.b))));
+		float capelli = 1.0 - smoothstep(0.05, 0.13, max(albedo.r, max(albedo.g, albedo.b)));
+		albedo += vec3(0.074, 0.062, 0.056) * capelli;
+		float orlo = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		// nelle stanze la luce è poca: un fondo appena acceso, e l'orlo più chiaro
+		float dentro = 1.0 - all_aperto;
+		brillio = capelli * (vec3(0.12, 0.102, 0.092) * orlo * orlo * orlo * (1.0 + dentro) + vec3(0.032, 0.027, 0.025) * dentro);
 	}
-	// il bianco del grembiule al sole saturava: senza pieghe pareva un cartone, e da seduta una bolla
-	albedo *= mix(1.0, 0.86, smoothstep(0.7, 0.9, min(albedo.r, min(albedo.g, albedo.b))));
+	// la stoffa bianca: un tono più bassa perché al sole non saturi, e le pieghe della normale ripassate nel colore,
+	// così si leggono anche con la luce di fronte
+	float bianco = smoothstep(0.62, 0.82, min(albedo.r, min(albedo.g, albedo.b)));
+	if (bianco > 0.0 && m.b <= 0.99) {  // non sul viso: il bianco degli occhi resta com’è
+		vec2 piega = texture(normali, UV).rg * 2.0 - 1.0;
+		albedo *= mix(1.0, 0.8 + clamp(dot(piega, vec2(-0.7, 0.7)) * 1.3, -0.17, 0.1), bianco);
+	}
 	ALBEDO = albedo;
 	NORMAL_MAP = mix(texture(normali, UV).rgb, vec3(0.5, 0.5, 1.0), liscia);
 	NORMAL_MAP_DEPTH = forza_normali;
@@ -272,6 +283,6 @@ void light() {
 	SPECULAR_LIGHT += LIGHT_COLOR * cnl_netto * d * g * f * smoothstep(0.0, 0.6, cnl_netto) * ATTENUATION * SPECULAR_AMOUNT;
 	// e un riflesso largo e morbido sulle cose quasi nere (i capelli)
 	float nero = 1.0 - smoothstep(0.1, 0.22, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)));
-	// (dalle lampade, vicine, diventava una chiazza chiara in testa: lì quasi niente)
-	SPECULAR_LIGHT += LIGHT_COLOR * vec3(1.0, 0.9, 0.82) * (LIGHT_IS_DIRECTIONAL ? 0.07 : 0.015) * nero * pow(nh, 9.0) * cnl_netto * ATTENUATION;
+	// (dalle lampade, che sono vicine, più tenue)
+	SPECULAR_LIGHT += LIGHT_COLOR * vec3(1.0, 0.9, 0.82) * (LIGHT_IS_DIRECTIONAL ? 0.09 : 0.05) * nero * pow(nh, 9.0) * cnl_netto * ATTENUATION;
 }

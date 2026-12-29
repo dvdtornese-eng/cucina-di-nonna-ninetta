@@ -39,7 +39,9 @@ func liscio(x: float) -> float:
 
 
 func comincia(anim: RefCounted, piano: Percorso, nome: StringName, base: Dictionary) -> void:
-	in_corso = {"nome": nome, "t": 0.0, "dur": anim.durata(nome) - 0.04, "tutto": INTERI.has(nome), "base": base, "giri": [],
+	# al lavoro il cenno è del solo capo: braccia e schiena restano su ciò che ha in mano
+	var capo: bool = nome == &"Cenno" and not anim.corrente() in [&"Idle", &"Parla"]
+	in_corso = {"nome": nome, "t": 0.0, "dur": anim.durata(nome) - 0.04, "tutto": INTERI.has(nome), "base": base, "giri": [], "capo": capo,
 		"fasi": [{"clip": nome, "da": 0.0, "a": anim.durata(nome)}], "h0": 0.0}
 
 
@@ -126,7 +128,7 @@ func avanza(dt: float, anim: RefCounted) -> void:
 			scelta[f.clip] = {"q": q, "t": clampf(float(s.t) - float(f.da), 0.0, anim.durata(f.clip))}
 	for c: StringName in scelta:
 		if scelta[c].q > 0.0:
-			anim.strati.append({"nome": c, "t": scelta[c].t, "peso": w * float(scelta[c].q), "alto": not s.tutto})
+			anim.strati.append({"nome": c, "t": scelta[c].t, "peso": w * float(scelta[c].q), "alto": not s.tutto, "ossa": true, "capo": s.get("capo", false)})
 	if not s.base.is_empty():
 		s.base.vel = 1.0 - minf(liscio(s.t / 0.3), liscio((float(s.dur) - float(s.t)) / 0.3))
 	if s.t >= s.dur:
