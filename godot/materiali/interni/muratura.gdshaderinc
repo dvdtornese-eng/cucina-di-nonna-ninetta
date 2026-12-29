@@ -173,9 +173,9 @@ void muratura(float tipo, vec3 l, vec3 n, float alto, float cotta, float aa, ino
 		base *= 1.0 - 0.22 * smoothstep(0.5, 0.8, macchia(p * 1.9 + 7.0));
 		float su = step(0.6, h21(vec2(tono, 17.0)));
 		float scalpello = macchia(mat2(vec2(0.77, mix(0.64, -0.64, su)), vec2(mix(-0.64, 0.64, su), 0.77)) * p * vec2(5.0, 46.0));
-		base *= 1.0 + (scalpello - 0.5) * 0.24 * grana_muri * (1.0 - smoothstep(0.004, 0.012, aa));
+		base *= 1.0 + (scalpello - 0.5) * 0.1 * grana_muri * (1.0 - smoothstep(0.004, 0.012, aa));
 		if (fine > 0.0) {
-			base *= 1.0 - (0.34 * fori(p, 0.017, 0.55 - 0.35 * caso) + 0.26 * fori(p + 0.31, 0.047, 0.2)) * fine;
+			base *= 1.0 - (0.09 * fori(p, 0.017, 0.3 - 0.18 * caso) + 0.07 * fori(p + 0.31, 0.047, 0.12)) * fine;  // pori appena accennati
 			base *= 1.0 + (macchia(p * 26.0) - macchia((p + vec2(0.0, 0.009)) * 26.0)) * 0.4 * fine;
 		}
 		float largo = 0.004 + 0.007 * macchia(p * 12.0);
@@ -226,10 +226,10 @@ void muratura(float tipo, vec3 l, vec3 n, float alto, float cotta, float aa, ino
 			base *= 0.88 + 0.15 * nuvole + 0.1 * macchia(vec2(p.x * 2.0, p.y * 19.0) + tono * 7.0);
 			float an = (h21(vec2(tono, 17.0)) - 0.5) * 2.4;
 			float taglio = macchia(mat2(vec2(cos(an), sin(an)), vec2(-sin(an), cos(an))) * p * vec2(4.0, 34.0));
-			base *= 1.0 + (taglio - 0.5) * 0.2 * h21(vec2(tono, 29.0)) * grana_muri * (1.0 - smoothstep(0.004, 0.012, aa));
+			base *= 1.0 + (taglio - 0.5) * 0.1 * h21(vec2(tono, 29.0)) * grana_muri * (1.0 - smoothstep(0.004, 0.012, aa));
 			if (fine > 0.0) {
 				float porosa = h21(vec2(tono, 11.0));
-				base *= 1.0 - (0.32 * fori(p + tono, 0.019, 0.1 + 0.6 * porosa * porosa) + 0.22 * fori(p + 0.31, 0.051, 0.18)) * fine;
+				base *= 1.0 - (0.09 * fori(p + tono, 0.019, 0.08 + 0.3 * porosa * porosa) + 0.07 * fori(p + 0.31, 0.051, 0.12)) * fine;
 				base *= 1.0 + (macchia(p * 27.0) - macchia((p + vec2(0.0, 0.009)) * 27.0)) * 0.22 * fine;
 			}
 			float largo = 0.0025 + 0.007 * macchia(p * 12.0);
