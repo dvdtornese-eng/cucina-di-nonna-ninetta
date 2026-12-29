@@ -30,8 +30,8 @@ node strumenti/prova-web.mjs --breve --vista telefono   # lo apre in un browser 
 
 ## Pubblicazione
 
-Ogni push su `main` che tocca il gioco passa dai controlli e viene caricato via FTP
-(`.github/workflows/pubblica.yml`). Servono tre Secrets del repository: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+`.github/workflows/pubblica.yml`, lanciato a mano da `main`, controlla il gioco, lo compila e lo carica via FTP.
+Servono tre Secrets del repository: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
 Se mancano, i controlli girano lo stesso e non si pubblica niente.
 
 `.github/workflows/godot-motore.yml`, lanciato a mano, compila un motore Godot più leggero con le sole parti che il gioco usa.

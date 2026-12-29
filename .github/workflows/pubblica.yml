@@ -1,22 +1,16 @@
 # Pubblicazione del gioco sul sito (www.tornil.it).
-# Ogni push su main che tocca il gioco lo carica via FTP nella cartella protetta delle app del sito,
+# Si lancia a mano da main: carica il gioco via FTP nella cartella protetta delle app del sito,
 # _privato/apps/nonna-ninetta/: si apre solo dopo l'accesso a tornil.it.
 # Le credenziali stanno nei Secrets di questo repository (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD):
 # non compaiono mai nel codice e le pull request che arrivano da fork non le ricevono.
 name: Pubblica su Aruba
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/nonna-ninetta/**'
-      - 'godot/**'
-      - '.github/workflows/pubblica.yml'
   workflow_dispatch: {}
 
 concurrency:
   group: pubblica-aruba
-  # un push più recente aspetta che questa finisca: un caricamento FTP interrotto a metà lascerebbe il sito misto
+  # un lancio più recente aspetta che questo finisca: un caricamento FTP interrotto a metà lascerebbe il sito misto
   cancel-in-progress: false
 
 permissions:
@@ -57,7 +51,7 @@ jobs:
       - name: Prepara Godot
         run: godot/strumenti/ci-godot.sh .godot-motore
 
-      # le stesse prove delle pull request: anche un push diretto su main non pubblica una versione rotta
+      # le stesse prove della verifica: una versione rotta non si pubblica
       - name: Schermo finto per gli shader
         run: command -v xvfb-run >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri)
 
@@ -116,7 +110,7 @@ jobs:
         id: dove
         run: |
           if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
-            # Senza credenziali non si pubblica, ma il run resta verde: niente avvisi «run failed» a ogni push.
+            # Senza credenziali non si pubblica, ma il run resta verde: niente avvisi «run failed».
             echo "pronto=no" >> "$GITHUB_OUTPUT"
             echo "::warning::Mancano i Secrets FTP_SERVER, FTP_USERNAME o FTP_PASSWORD: controllato ma NON pubblicato."
             exit 0

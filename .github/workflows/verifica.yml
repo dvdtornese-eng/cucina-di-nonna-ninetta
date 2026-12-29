@@ -1,8 +1,7 @@
-# Controlli veloci del gioco: girano su ogni pull request e prima di ogni pubblicazione.
+# Controlli del gioco: si lanciano a mano e girano prima di ogni pubblicazione.
 name: Verifica
 
 on:
-  pull_request:
   workflow_call:
     inputs:
       senza_godot:
