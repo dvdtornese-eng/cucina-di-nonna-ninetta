@@ -179,7 +179,7 @@ func test_il_mestolo_esce_prima_del_filo_d_olio() -> void:
 	assert_false((g.get(&"_mestolo") as Node3D).visible)
 	g.muovi(Vector3(0.06, g.piano, 0.0))
 	g.muovi(Vector3(0.0, g.piano, 0.06))
-	assert_gt((g.get(&"_olio") as MultiMeshInstance3D).multimesh.visible_instance_count, 0, "l'olio scende")
+	assert_gt(int(g.get(&"_filo_olio").get(&"punti")), 0, "l'olio scende")
 	_mani.lascia()
 
 

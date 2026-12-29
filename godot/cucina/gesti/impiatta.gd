@@ -18,7 +18,7 @@ var _fondo: MeshInstance3D
 var _pezzi: Array[MultiMeshInstance3D] = []
 var _nel_mestolo: Node3D
 var _goccia: MeshInstance3D
-var _olio: MultiMeshInstance3D  ## i granelli di ciò che va sopra; con l'olio, le sue chiazze
+var _olio: MultiMeshInstance3D  ## i granelli di ciò che va sopra (l'olio no: ha il suo filo)
 var _filo_olio: FiloOlio
 var _fase := 0  ## 0 mestolata, 1 sopra
 var _sopra := 0.0
@@ -125,15 +125,15 @@ func _prepara_sopra() -> void:
 	if sopra_cosa == "olio":
 		_filo_olio = FiloOlio.new()
 		add_child(_filo_olio)
-		_olio = _filo_olio.chiazze
 	else:
 		_fai_granelli(d, mat)
 	var c := CylinderMesh.new()
-	c.top_radius = 0.004
-	c.bottom_radius = 0.0025
+	c.top_radius = 0.0026
+	c.bottom_radius = 0.0016
 	c.height = 0.1
 	c.radial_segments = 8
-	_goccia = Forme.pezzo(self, c if sopra_cosa == "olio" else null, mat)
+	# il getto ha il colore dell'olio nel piatto, non quello del rame
+	_goccia = Forme.pezzo(self, c if sopra_cosa == "olio" else null, Forme.materiale(Color("e2c52c"), 0.06) if sopra_cosa == "olio" else mat)
 	_goccia.visible = false
 	if sopra_cosa == "olio":
 		# l'oliera di rame col beccuccio lungo, sopra il filo
@@ -213,25 +213,25 @@ func _mani_al_lavoro(delta: float) -> void:
 func muovi(p: Vector3) -> void:
 	super(p)
 	var lontano := Vector2(p.x, p.z).length()
-	if _fase != 1 or _olio == null or not premuto or lontano > 0.12:
+	if _fase != 1 or (_olio == null and _filo_olio == null) or not premuto or lontano > 0.12:
 		return
 	var olio := sopra_cosa == "olio"
-	var alza := 0.006 if _pezzi.is_empty() else (0.019 if olio else 0.022)
-	var q := Vector3(p.x, Portata.su(_riga, lontano) + alza, p.z)
+	var q := Vector3(p.x, Portata.su(_riga, lontano) + (0.006 if _pezzi.is_empty() else 0.022), p.z)
 	if _ultimo == Vector3.INF:
 		_ultimo = q
-	var mm := _olio.multimesh
 	var misura: Vector3 = Portata.SOPRA[sopra_cosa][2]
 	var fitto := 0.0058 if olio else 0.009
+	if olio and _filo_olio.mesh == null:
+		_filo_olio.stendi(_riga, _pezzi)
 	while _ultimo.distance_to(q) > fitto and _gocce < 270:
 		_ultimo = _ultimo.move_toward(q, fitto)
 		if olio:
-			_filo_olio.aggiungi(_ultimo + Vector3(sin(_gocce * 1.3), 0.0, cos(_gocce * 0.9)) * 0.0016)
+			_filo_olio.aggiungi(_ultimo + Vector3(sin(_gocce * 0.23), 0.0, cos(_gocce * 0.17)) * 0.0035)
 		else:
 			var sparso := Vector3(sin(_gocce * 7.0), sin(_gocce * 3.0) * 0.2, cos(_gocce * 5.0)) * 0.012
 			var base := Basis(Vector3.UP, _gocce * 2.3).scaled_local(misura)
-			mm.set_instance_transform(_gocce, Transform3D(base, _ultimo + sparso))
-			mm.visible_instance_count = _gocce + 1
+			_olio.multimesh.set_instance_transform(_gocce, Transform3D(base, _ultimo + sparso))
+			_olio.multimesh.visible_instance_count = _gocce + 1
 		_gocce += 1
 		avanza(0.5 * fitto / 1.5)
 

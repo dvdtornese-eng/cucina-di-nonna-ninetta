@@ -1,139 +1,128 @@
-extends Node3D
-## L'olio a crudo che cade dove va il dito: un filo lucido e trasparente che segue la mano e, lungo la strada,
-## chiazze di forma diversa che si allargano sul piatto.
+extends MeshInstance3D
+## L'olio a crudo che cade dove va il dito: un filo che segue la mano e qualche chiazza tonda che si allarga. Tutto
+## sta in una maschera stesa su una superficie sola, che posa sul piatto e sui pezzi.
 
+const Portata := preload("res://cucina/portata.gd")
+const LATO := 0.256  ## m, il quadrato coperto dalla maschera
+const LATI := 192  ## punti della maschera per lato
+const SFUMA := 0.004  ## m, come nello shader
 const MEZZO := 0.0023  ## m, mezza larghezza media del filo
-const OGNI := 8  ## punti del filo fra una chiazza e l'altra
-const CHIAZZE := 36
+const OGNI := 20  ## punti del filo fra una chiazza e l'altra
 const ALLARGA := 1.3  ## s, quanto ci mette una chiazza ad aprirsi
 
-var chiazze := MultiMeshInstance3D.new()
-var _nastro := ArrayMesh.new()
-var _vertici := PackedVector3Array()
-var _normali := PackedVector3Array()
-var _colori := PackedColorArray()
-var _indici := PackedInt32Array()
-var _prima := Vector3.INF  ## il punto precedente dello stesso tratto
-var _nel_tratto := 0
-var _punti := 0
-var _nate := PackedFloat32Array()  ## secondi di vita di ogni chiazza
-var _poste: Array[Transform3D] = []
+var punti := 0
+var _maschera := PackedByteArray()
+var _immagine: Image
+var _tessitura: ImageTexture
+var _sporca := false
+var _prima := Vector2.INF  ## il punto precedente dello stesso tratto
+var _chiazze: Array = []  ## [centro, raggio finale, secondi di vita]
 var _caso := RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	_caso.seed = 31
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.05
-	mat.metallic_specular = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var n := MeshInstance3D.new()
-	n.name = "Filo"
-	n.mesh = _nastro
-	n.material_override = mat
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(n)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _chiazza()
-	mm.instance_count = CHIAZZE
-	mm.visible_instance_count = 0
-	chiazze.name = "Chiazze"
-	chiazze.multimesh = mm
-	chiazze.material_override = mat
-	chiazze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	chiazze.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.15, 0.4))
-	add_child(chiazze)
+	_maschera.resize(LATI * LATI)
+	_immagine = Image.create_from_data(LATI, LATI, false, Image.FORMAT_R8, _maschera)
+	_tessitura = ImageTexture.create_from_image(_immagine)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://cucina/filo_olio.gdshader")
+	m.set_shader_parameter(&"maschera", _tessitura)
+	material_override = m
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	visible = false
 
 
-## Una macchia di raggio circa 1: bordo irregolare e sottile, un poco gonfia nel mezzo
-func _chiazza() -> ArrayMesh:
-	const GIRO := 20
-	var v := PackedVector3Array([Vector3(0, 0.09, 0)])
-	var nn := PackedVector3Array([Vector3.UP])
-	var c := PackedColorArray([Color(0.74, 0.62, 0.0, 0.34)])
+## La superficie dell'olio segue il fondo del piatto e scavalca i pezzi: a cerchi e spicchi attorno al centro
+func stendi(riga: Array, pezzi: Array[MultiMeshInstance3D]) -> void:
+	const CERCHI := 26
+	const SPICCHI := 48
+	var gobbe: Array = []  # [x, z, raggio, cima] di ogni pezzo già posato
+	for n in pezzi:
+		var mm := n.multimesh
+		var cassa := mm.mesh.get_aabb()
+		var quanti := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+		for i in quanti:
+			var c := n.transform * mm.get_instance_transform(i) * cassa
+			gobbe.append([c.get_center().x, c.get_center().z, maxf(c.size.x, c.size.z) * 0.55, c.end.y])
+	var v := PackedVector3Array()
+	var nn := PackedVector3Array()
+	var uv := PackedVector2Array()
 	var ind := PackedInt32Array()
-	for i in GIRO:
-		var a := TAU * i / GIRO
-		var d := Vector3(cos(a), 0, sin(a))
-		var r := 1.0 + 0.28 * sin(a * 3.0 + 0.7) + 0.17 * sin(a * 5.0 + 2.1)
-		v.append(d * r)
-		nn.append((Vector3.UP + d * 0.55).normalized())
-		c.append(Color(0.66, 0.54, 0.0, 0.6))  # sull'orlo l'olio fa il menisco: più denso
-		ind.append_array([0, 1 + i, 1 + (i + 1) % GIRO])
+	for i in CERCHI + 1:
+		var r := LATO / 2.0 * i / CERCHI
+		for j in SPICCHI:
+			var a := TAU * j / SPICCHI
+			var x := cos(a) * r
+			var z := sin(a) * r
+			var y := Portata.su(riga, minf(r, 0.12)) + 0.004
+			for g: Array in gobbe:
+				var d := Vector2(x - g[0], z - g[1]).length()
+				if d < g[2]:
+					y = maxf(y, lerpf(y, g[3] - 0.001, smoothstep(g[2], g[2] * 0.4, d)))
+			v.append(Vector3(x, y, z))
+			nn.append(Vector3.UP)
+			uv.append(Vector2(x, z) / LATO + Vector2(0.5, 0.5))
+			if i < CERCHI:
+				var qui := i * SPICCHI + j
+				var poi := i * SPICCHI + (j + 1) % SPICCHI
+				ind.append_array([qui, qui + SPICCHI, poi + SPICCHI, qui, poi + SPICCHI, poi])
 	var dati := []
 	dati.resize(Mesh.ARRAY_MAX)
 	dati[Mesh.ARRAY_VERTEX] = v
 	dati[Mesh.ARRAY_NORMAL] = nn
-	dati[Mesh.ARRAY_COLOR] = c
+	dati[Mesh.ARRAY_TEX_UV] = uv
 	dati[Mesh.ARRAY_INDEX] = ind
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
-	return m
+	mesh = m
 
 
 ## Un altro punto del filo
 func aggiungi(p: Vector3) -> void:
-	var lungo := p - _prima if _prima != Vector3.INF else Vector3.RIGHT
-	var lato := Vector3(-lungo.z, 0, lungo.x).normalized()
+	var qui := Vector2(p.x, p.z)
 	# la mano non versa mai uguale: il filo si ingrossa e si assottiglia
-	var largo := MEZZO * (1.0 + 0.45 * sin(_punti * 0.53) + 0.3 * sin(_punti * 1.31 + 1.0))
-	if _nel_tratto == 0:
-		largo *= 0.4
-	var k := _vertici.size()
-	_vertici.append_array([p - lato * largo, p + Vector3(0, largo * 0.55, 0), p + lato * largo])
-	_normali.append_array([(Vector3.UP - lato).normalized(), Vector3.UP, (Vector3.UP + lato).normalized()])
-	_colori.append_array([Color(0.62, 0.5, 0.0, 0.6), Color(0.8, 0.66, 0.02, 0.88), Color(0.62, 0.5, 0.0, 0.6)])
-	if _nel_tratto > 0:
-		var j := k - 3
-		_indici.append_array([j, k, j + 1, k, k + 1, j + 1, j + 1, k + 1, j + 2, k + 1, k + 2, j + 2])
-	if _punti % OGNI == 0:
-		_posa_chiazza(p + lato * _caso.randf_range(-0.005, 0.005))
-	_prima = p
-	_nel_tratto += 1
-	_punti += 1
-	if _indici.is_empty():
-		return
-	var dati := []
-	dati.resize(Mesh.ARRAY_MAX)
-	dati[Mesh.ARRAY_VERTEX] = _vertici
-	dati[Mesh.ARRAY_NORMAL] = _normali
-	dati[Mesh.ARRAY_COLOR] = _colori
-	dati[Mesh.ARRAY_INDEX] = _indici
-	_nastro.clear_surfaces()
-	_nastro.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
+	var largo := MEZZO * (1.0 + 0.3 * sin(punti * 0.47) + 0.18 * sin(punti * 1.21 + 1.0))
+	_macchia(_prima if _prima != Vector2.INF else qui, qui, largo)
+	if punti % OGNI == 0:
+		var dove := qui + Vector2(_caso.randf_range(-0.003, 0.003), _caso.randf_range(-0.003, 0.003))
+		_chiazze.append([dove, _caso.randf_range(0.0062, 0.0105), 0.0])
+		_macchia(dove, dove, _chiazze[-1][1] * 0.45)
+	_prima = qui
+	punti += 1
+	visible = true
 
 
 ## Il dito si è alzato: il prossimo punto comincia un tratto nuovo
 func stacca() -> void:
-	_prima = Vector3.INF
-	_nel_tratto = 0
+	_prima = Vector2.INF
 
 
-func _posa_chiazza(p: Vector3) -> void:
-	var mm := chiazze.multimesh
-	var i := _poste.size()
-	if i >= CHIAZZE:
-		return
-	var r := _caso.randf_range(0.005, 0.013)
-	var base := Basis(Vector3.UP, _caso.randf() * TAU).scaled_local(Vector3(r * _caso.randf_range(1.0, 1.6), r, r * _caso.randf_range(0.65, 1.0)))
-	_poste.append(Transform3D(base, p - Vector3(0, 0.0004, 0)))
-	_nate.append(0.0)
-	_apri(i)
-	mm.visible_instance_count = i + 1
-
-
-func _apri(i: int) -> void:
-	var k := lerpf(0.4, 1.0, ease(minf(1.0, _nate[i] / ALLARGA), 0.4))
-	var t := _poste[i]
-	chiazze.multimesh.set_instance_transform(i, Transform3D(t.basis.scaled_local(Vector3(k, 1.0, k)), t.origin))
+## Segna nella maschera il tratto da `a` a `b` con le punte tonde: dove si incontra con altro olio vale il più grande
+func _macchia(a: Vector2, b: Vector2, raggio: float) -> void:
+	var passo := LATO / LATI
+	var oltre := raggio + SFUMA
+	var da := (Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2.ONE * oltre + Vector2.ONE * LATO / 2.0) / passo
+	var fino := (Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2.ONE * oltre + Vector2.ONE * LATO / 2.0) / passo
+	var ab := b - a
+	var lungo := maxf(1e-9, ab.length_squared())
+	for py in range(maxi(0, int(da.y)), mini(LATI, int(fino.y) + 1)):
+		for px in range(maxi(0, int(da.x)), mini(LATI, int(fino.x) + 1)):
+			var p := Vector2((px + 0.5) * passo, (py + 0.5) * passo) - Vector2.ONE * LATO / 2.0
+			var d := p.distance_to(a + ab * clampf((p - a).dot(ab) / lungo, 0.0, 1.0))
+			var valore := int(clampf(0.5 + (raggio - d) / (2.0 * SFUMA), 0.0, 1.0) * 255.0)
+			var k := py * LATI + px
+			if valore > _maschera[k]:
+				_maschera[k] = valore
+	_sporca = true
 
 
 func _process(delta: float) -> void:
-	for i in _nate.size():
-		if _nate[i] < ALLARGA:
-			_nate[i] += delta
-			_apri(i)
+	for c: Array in _chiazze:
+		if c[2] < ALLARGA:
+			c[2] += delta
+			_macchia(c[0], c[0], c[1] * lerpf(0.45, 1.0, ease(minf(1.0, c[2] / ALLARGA), 0.4)))
+	if _sporca:
+		_sporca = false
+		_immagine.set_data(LATI, LATI, false, Image.FORMAT_R8, _maschera)
+		_tessitura.update(_immagine)
