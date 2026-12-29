@@ -64,22 +64,34 @@ const FORME := [
 	[&"stampini", "pasticciott"],
 	[&"cartocci", "cartocc"],
 	[&"crostata", "crostat"],
-	[&"taralli", "(tarall|puddhich|buccellat)"],
+	[&"taralli", "(tarall|puddhich|buccellat|cuddhur)"],
 	[&"ciambella", "ciambell"],
 	[&"plum", "plum"],
 	[&"rettangolo", "(b[uû]che\\b|cassett)"],  # «bucherella» non è una bûche
-	[&"biscotti", "(mustacciol|ricciarell|amarett|cavallucc|biscott|dolcett|pirottin|fich)"],
-	[&"torta", "(torta|pan(e)? di spagna|budino|latte br|pasticcio|bagnomaria)"],
+	[&"biscotti", "(mustacciol|mustazz|ricciarell|amarett|cavallucc|biscott|dolcett|pirottin|fich)"],
+	[&"budino", "(budino|latte br)"],
+	[&"torta", "(torta|pan(e)? di spagna|pasticcio|bagnomaria)"],
+	[&"rustico", "rustico\\b"],
 	[&"polpette", "polpett"],
 	[&"melanzane", "melanzan"],
 	[&"peperoni", "peperon"],
 	[&"fette", "fette di pane"],
-	[&"pane", "(friselle|frisell|focacc|pucc)"],
+	[&"friselle", "frisell"],
+	[&"pane", "(focacc|pucc)"],
+	[&"tiella", "tiella"],
+	[&"costolette", "costolett"],
 	[&"teglia", "(teglia|tiella|taj|tegame|parmigiana|pirofila|carne|agnello|costolett|patat|pangrattato)"],
 ]
 
 
+## Lo stampo che il passo dice per nome vale più del titolo («biscotti» cotti in uno stampo da plumcake)
+const STAMPI := [[&"plum", "plum ?cake"], [&"budino", "stampo da budino"]]
+
+
 static func che_cosa(testo: String, nome: String) -> StringName:
+	for c: Array in STAMPI:
+		if Cibo.dice(testo, c[1]):
+			return c[0]
 	for dove: String in [nome, testo]:
 		for c: Array in FORME:
 			if Cibo.dice(dove, c[1]):
@@ -102,6 +114,19 @@ func _carica() -> void:
 				n.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, PI / 2.0 + (i - 1) * 0.12), Vector3((i - 1) * 0.074, 0.046, 0)))
 		&"peperoni":
 			_peperoni()
+		&"budino":
+			_budino()
+		&"friselle":
+			_friselle()
+		&"rustico":
+			for i in 4:
+				var r := Forme.pezzo(_teglia, Cibo.maglia(&"rustico"), Cibo.veste(&"rustico"), Vector3((i % 2 - 0.5) * 0.11, 0.019, (i / 2 - 0.5) * 0.095))
+				r.scale = Vector3.ONE * 0.8
+				r.rotation.y = i * 1.7
+		&"tiella":
+			_tiella()
+		&"costolette":
+			_costolette()
 		&"pane":
 			var cupola := Forme.tornio(Forme.sagoma_palla(0.036, 0.028, 8), 18)
 			for i in 6:
@@ -213,7 +238,7 @@ func _plum() -> void:
 
 ## Taralli, buccellati e puddhiche: anelli di pasta; nelle puddhiche al centro c'è l'uovo col guscio
 func _taralli() -> void:
-	var uovo := Cibo.dice(ricetta_nome, "puddhich")
+	var uovo := Cibo.dice(ricetta_nome, "(puddhich|cuddhur)")
 	var anello := TorusMesh.new()
 	anello.inner_radius = 0.016
 	anello.outer_radius = 0.036
@@ -223,8 +248,10 @@ func _taralli() -> void:
 	for i in 6:
 		Forme.pezzo(_teglia, anello, pasta, _posto_di(i, 6) + Vector3(0, 0.029, 0))
 		if uovo:
-			var u := Forme.pezzo(_teglia, Cibo.maglia(&"uovo"), Cibo.materiale(0.45), _posto_di(i, 6) + Vector3(0, 0.038, 0))
-			u.rotation.y = i * 1.9
+			# l'uovo col suo guscio, coricato nell'anello
+			var u := Forme.pezzo(_teglia, Forme.tornio(Forme.sagoma_palla(1.0, 1.0, 10), 20), Forme.materiale(Color("f1ddc0"), 0.3), _posto_di(i, 6) + Vector3(0, 0.042, 0))
+			u.scale = Vector3(0.022, 0.016, 0.0165)
+			u.rotation = Vector3(0, i * 1.9, 0.12)
 
 
 func _biscotti() -> void:
@@ -238,7 +265,7 @@ func _biscotti() -> void:
 	var forma: Mesh = Forme.tornio(Forme.sagoma_palla(0.028, 0.02, 8), 20)
 	var scala := Vector3(1.15, 1.0, 0.8)
 	var giro := 0.25
-	if Cibo.dice(n, "mustacciol"):  # rombi scuri
+	if Cibo.dice(n, "(mustacciol|mustazz)"):  # rombi scuri
 		forma = Forme.lastra(0.036, 0.036, 0.015, 0.004, 0.003)
 		tinta = Color("6b3a1c")
 		scala = Vector3(1.0, 1.0, 1.0)
@@ -292,6 +319,68 @@ func _peperoni() -> void:
 		Forme.pezzo(_teglia, Cibo._palla(Vector3(0.033, 0.03, 0.058), Color(str(tinte[i][0])), Color(str(tinte[i][1])), 0.14, 63 + i, 16), Cibo.materiale(0.3), dove)
 		var g := Forme.pezzo(_teglia, gambo, Forme.materiale(Color("46661f"), 0.7), dove + Vector3(0, 0.008, -0.064))
 		g.rotation.x = -PI / 2.0
+
+
+## Lo stampo a coste col composto fino quasi all'orlo, dentro la teglia con un dito d'acqua
+func _budino() -> void:
+	Forme.pezzo(_teglia, Forme.lastra(0.228, 0.19, 0.008, 0.022), Forme.materiale(Color("8fb4c4"), 0.08, 0.2), Vector3(0, 0.022, 0))
+	var stampo := Node3D.new()
+	stampo.position = Vector3(0, 0.022, 0)
+	stampo.scale = Vector3(1.55, 2.1, 1.75)
+	_teglia.add_child(stampo)
+	Forme.pezzo(stampo, Stampini.latta_a_coste(), Stampini.metallo())
+	Forme.pezzo(stampo, Forme.tornio([Vector2(0.001, 0.0), Vector2(0.043, 0.0), Vector2(0.001, 0.003)], 30), Forme.materiale(_impasto().lightened(0.15), 0.35), Vector3(0, 0.028, 0))
+
+
+## Prima le ciambelle di pasta; dopo il taglio le friselle aperte, col taglio in su
+func _friselle() -> void:
+	var tagliate := ha_parola(["taglio"])
+	var anello := TorusMesh.new()
+	anello.inner_radius = 0.01
+	anello.outer_radius = 0.036
+	anello.rings = 28
+	anello.ring_segments = 12
+	var pasta := Forme.materiale(Color("e3bd7a"), 0.8)
+	for i in 6:
+		var dove := _posto_di(i, 6)
+		if tagliate:
+			var f := Forme.pezzo(_teglia, Cibo.maglia(&"frisa"), Cibo.veste(&"frisa"), dove + Vector3(0, 0.028, 0))
+			f.scale = Vector3.ONE * 0.46
+			f.rotation.y = i * 1.3
+		else:
+			Forme.pezzo(_teglia, anello, pasta, dove + Vector3(0, 0.031, 0)).scale.y = 0.9
+
+
+## La tiella cruda: riso, fette di patata, cozze aperte e pomodoro a strati
+func _tiella() -> void:
+	var riso := Cibo.mucchio(_teglia, &"riso", 150)
+	Cibo.spargi(riso, 0.1, 0.024, 0.002, 1.1)
+	for c: Array in [[&"patata_gratinata", 11, 0.085, 0.031], [&"cozza", 8, 0.06, 0.038], [&"pomodoro", 6, 0.075, 0.04]]:
+		var n := Cibo.mucchio(_teglia, c[0], c[1])
+		for i in int(c[1]):
+			var a := i * TAU / int(c[1]) + float(c[2]) * 40.0
+			var lontano: float = c[2] * (1.0 if i % 3 else 0.45)
+			var base := Basis(Vector3.UP, -a).scaled_local(Vector3.ONE * (0.6 if c[0] == &"pomodoro" else 0.85))
+			n.multimesh.set_instance_transform(i, Transform3D(base, Vector3(cos(a) * lontano, c[3], sin(a) * lontano * 0.82)))
+
+
+## Le costolette vestite di sfoglia, con l'osso che sporge fasciato di carta bianca
+func _costolette() -> void:
+	var sfoglia := Cibo._palla(Vector3(0.036, 0.017, 0.028), Color("c88a30"), Color("f0c468"), 0.12, 79, 18)
+	var osso := CylinderMesh.new()
+	osso.top_radius = 0.0045
+	osso.bottom_radius = 0.0055
+	osso.height = 0.04
+	var carta := CylinderMesh.new()
+	carta.top_radius = 0.0095
+	carta.bottom_radius = 0.0062
+	carta.height = 0.018
+	carta.radial_segments = 10
+	for i in 4:
+		var dove := Vector3((i % 2 - 0.5) * 0.115 - 0.012, 0.036, (i / 2 - 0.5) * 0.09)
+		Forme.pezzo(_teglia, sfoglia, Cibo.materiale(0.45), dove).rotation.y = 0.15 * Cibo.caso(i, 71)
+		Forme.pezzo(_teglia, osso, Forme.materiale(Color("e8dcbc"), 0.6), dove + Vector3(0.047, 0, 0)).rotation.z = PI / 2.0
+		Forme.pezzo(_teglia, carta, Forme.materiale(Color("f8f6ee"), 0.9), dove + Vector3(0.068, 0, 0)).rotation.z = -PI / 2.0
 
 
 ## I pasticciotti crudi e lucidi d'uovo, ognuno nel suo stampino ovale come li si è appena chiusi

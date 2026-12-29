@@ -154,8 +154,11 @@ func test_in_forno_ogni_cosa_ha_la_sua_forma() -> void:
 	var forno: GDScript = load("res://cucina/gesti/forno.gd")
 	for c: Array in [["crostate", "crostata"], ["puddhiche cu l'oe", "taralli"], ["torta di mele", "torta"], ["ciambella al cacao", "ciambella"],
 			["plum cake", "plum"], ["mustaccioli", "biscotti"], ["triglie al cartoccio", "cartocci"], ["polpette di carne", "polpette"],
-			["pasticciotto leccese", "stampini"], ["agnello e patate al forno", "teglia"]]:
+			["pasticciotto leccese", "stampini"], ["agnello e patate al forno", "teglia"],
+			["budino di riso", "budino"], ["tiella di riso, patate e cozze", "tiella"], ["rustico leccese", "rustico"], ["friselle di casa", "friselle"],
+			["costolette d'agnello vestite", "costolette"], ["mustazzoli", "biscotti"], ["cuddhura con l'uovo", "taralli"]]:
 		assert_eq(forno.call(&"che_cosa", "cuoci in forno.", c[0]), StringName(c[1]), c[0])
+	assert_eq(forno.call(&"che_cosa", "versalo nello stampo da plumcake e cuocilo al forno.", "biscotti teneri"), &"plum", "vale lo stampo detto")
 
 
 
