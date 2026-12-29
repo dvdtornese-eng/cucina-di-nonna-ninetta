@@ -34,8 +34,10 @@ static func passi(o: F, l: F) -> Array[Callable]:
 			# due quadri sul muro dell'arco: la masseria a sud, la natura morta a nord (la faccia guarda +x)
 			C.quadretto(o, Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(3.958, 1.66, 1.65)), 0.66, 0.48, F.PAESAGGIO)
 			C.quadretto(o, Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(3.958, 1.62, -1.65)), 0.4, 0.46, F.NATURA)
-			_pianta(o, Vector3(9.0, 0.2, 2.3)),
-		func() -> void: Brocca.costruisci(l),
+			_pianta(o, Vector3(9.0, 0.2, 2.3))
+			Brocca.vaso(l),
+		func() -> void: Brocca.decori(l),
+		func() -> void: Brocca.ghirlanda(l),
 		func() -> void: Pareti.costruisci(o, l),
 	]
 

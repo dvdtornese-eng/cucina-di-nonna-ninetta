@@ -140,7 +140,7 @@ static func nuda(tronco: Mesh, foglie: Mesh, seme: int, passo: int) -> Array:
 		var gomito := piede.lerp(fine_branca, 0.3) + traverso + Vector3.UP * lungo * r.randf_range(0.14, 0.22)
 		var altro := piede.lerp(fine_branca, 0.68) - traverso + Vector3.UP * lungo * r.randf_range(0.0, 0.1)
 		var branca := C.curva(PackedVector3Array([piede, gomito, altro, fine_branca]), 8)
-		legno.tubo(branca, 0.065, 0.01, 5, Color.WHITE)  # in punta sottile: mozza pareva un palo
+		legno.tubo(branca, 0.05, 0.009, 5, Color.WHITE)  # in punta sottile: mozza pareva un palo
 		for k in range(0, mazzo.size(), passo):
 			var fine := mazzo[k]
 			var vicino := 2

@@ -17,7 +17,10 @@ const Macchia := preload("res://mondo/verde/macchia.gd")
 const Olive := preload("res://mondo/verde/olive.gd")
 const MATERIALI := "res://materiali/vegetazione/"
 const FIATO_US := 22000
-const CORTECCIA_CHIARA := {"tinta": Color(0.53, 0.47, 0.4), "cielo": 0.12, "forza_rilievo": 0.6} ## grigio-bruno: più chiaro e freddo pareva gelato
+## grigio-bruno: più chiaro e freddo pareva gelato. `davanti`: a meno di tanti metri da chi guarda il legno si dirada
+## (la camera che segue la nonna passa fra gli alberi e i rami non devono coprire la scena)
+const DAVANTI := Vector2(3.0, 4.8)
+const CORTECCIA_CHIARA := {"tinta": Color(0.57, 0.51, 0.44), "cielo": 0.22, "forza_rilievo": 0.6, "davanti": DAVANTI}
 const STAGIONI := { # quando si vede; chi non c'è si vede sempre
 	"vite0_foglie": ["primavera", "estate", "autunno"], "vite1_foglie": ["primavera", "estate", "autunno"], "vite2_foglie": ["primavera", "estate", "autunno"],
 	"vite0_uva": ["estate", "autunno"], "vite1_uva": ["estate", "autunno"], "vite2_uva": ["estate", "autunno"],
@@ -134,7 +137,7 @@ func _chiome_nude() -> void:
 	for nome: String in ["fico", "mandorlo", "melograno"]:
 		var coda := "_0" if nome == "melograno" else ""
 		var tronco: Array = _maglie[nome + "_tronco" + coda]
-		var parti := Spogli.nuda(tronco[0], _ritocca(nome + "_foglie" + coda), seme, 5 if _leggera else 3)
+		var parti := Spogli.nuda(tronco[0], _ritocca(nome + "_foglie" + coda), seme, 7 if _leggera else 5)
 		_maglie[nome + "_branche"] = [parti[0], tronco[1]]
 		_maglie[nome + "_rami"] = [parti[1], _maglie[nome + "_foglie" + coda][1]]
 		seme += 1
@@ -256,7 +259,8 @@ func _monta_fissi() -> void:
 		"fico_branche", "mandorlo_branche", "melograno_branche"],
 		_materiale("ulivo_corteccia", CORTECCIA_CHIARA), false)
 	# verde oliva chiaro anche dentro la chioma, e niente carte di taglio
-	var albero := {"chioma": 0.03, "ramo": 0.012, "foglia": 0.008, "unite": true, "argento": 0.0, "cielo": 0.22, "tinta": Color(1.1, 1.05, 1.1), "di_taglio": 0.36}
+	var albero := {"chioma": 0.03, "ramo": 0.012, "foglia": 0.008, "unite": true, "argento": 0.0, "cielo": 0.22, "tinta": Color(1.1, 1.05, 1.1), "di_taglio": 0.36,
+		"legno": Color(0.6, 0.54, 0.46), "davanti": DAVANTI}
 	_unita("chiome", ["fico_foglie", "mandorlo_fiori", "mandorlo_foglie", "melograno_foglie_0", "fico_rami", "mandorlo_rami", "melograno_rami", "macchia0", "macchia1"], _materiale("foglie", albero), true, true)
 	_unita("frutti", ["fico_frutti", "mandorlo_frutti", "melograno_frutti_0", "melograno_fiori", "ficoindia0_frutti", "ficoindia1_frutti", "ficoindia0_fiori", "ficoindia1_fiori"], _materiale("frutti"), false)
 	_unita("orto_foglie", ["orto_{s}_foglie"], _materiale("orto_foglie"), false)

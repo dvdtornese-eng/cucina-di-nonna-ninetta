@@ -20,7 +20,8 @@ static func passi(o: F, l: F) -> Array[Callable]:
 	return [
 		func() -> void:
 			_erbe(o, Vector3(-0.9, 2.62, 0.25))
-			_mensola(o, l)
+			_mensola(o, l),
+		func() -> void:
 			Porta.battenti(o, l)
 			_soglia(o)
 			_scopa(o, Vector3(-1.3, 0.012, 2.5)),
@@ -40,9 +41,9 @@ static func passi(o: F, l: F) -> Array[Callable]:
 			o.appoggia(0.0, 0.2)
 			C.orcio(o, l, Vector3(-3.38, 0.0, 2.1), 0.17, 0.42, C.SMALTO)
 			C.orcio(o, l, Vector3(3.18, 0.0, 2.42), 0.27, 0.74, C.SMALTO)
-			C.capasa(o, l, Vector3(-1.45, 0.0, -2.42), 0.95, C.SMALTO),
+			C.capasa(o, l, Vector3(-1.45, 0.0, -2.42), 0.95, C.SMALTO)
+			_ripiani(o, l),
 		func() -> void:
-			_ripiani(o, l)
 			o.appoggia(-1000.0)
 			C.quadretto(o, Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(3.592, 1.36, 2.5)), 0.36, 0.3, F.PAESAGGIO)
 			_collane(o, l),

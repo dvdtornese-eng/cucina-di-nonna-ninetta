@@ -22,13 +22,14 @@ static func passi(o: F, l: F) -> Array[Callable]:
 			_cassetta(o, l, Vector3(-4.55, 0.0, -1.55), 1)
 			_tino(o, l, Vector3(-7.9, 0.0, -0.85))
 			_aglio(o, Vector3(-4.4, 0.0, 1.15))
-			o.appoggia(0.0, 0.2)
+			o.appoggia(0.0, 0.2),
+		func() -> void:
 			C.capasa(o, l, Vector3(-6.05, 0.0, -2.3), 1.65, C.RAMINA)
 			C.capasa(o, l, Vector3(-4.55, 0.0, 2.33), 0.8, C.SMALTO)
 			C.damigiana(o, l, Vector3(-4.32, 0.0, -2.38))
-			o.appoggia(-1000.0),
+			o.appoggia(-1000.0)
+			_conserve(o, l),
 		func() -> void:
-			_conserve(o, l)
 			_pertica(o, l)
 			_scaffale(o, l),
 	]

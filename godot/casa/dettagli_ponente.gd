@@ -5,6 +5,10 @@ const F := preload("res://casa/forme.gd")
 const C := preload("res://casa/cose.gd")
 
 
+## alfa dei colori del cacio: sta nell'angolo lontano dalla lampada, e la sera va schiarito (`lume` nello shader)
+const CHIARO := 0.4
+
+
 ## La forma di pecorino sul tagliere tondo della credenza: la crosta paglierina coi segni del canestro, lo spicchio
 ## tagliato accanto con la pasta e gli occhi, e il coltello
 static func formaggio(o: F, dove: Vector3) -> void:
@@ -30,7 +34,7 @@ static func _fetta(o: F, t: Transform3D, r: float, da: float, a: float) -> void:
 	var quote := PackedFloat32Array()
 	for p in profilo:
 		quote.append(p.x)
-	var crosta := Color(0.95, 0.87, 0.62)
+	var crosta := Color(0.95, 0.87, 0.62, CHIARO)
 	o.rivoluzione(t, quote, F.angoli(n, da, a),
 		func(y: float, g: float) -> float: return r * F.curva(y, profilo) * (1.0 + 0.006 * sin(g * 36.0) * sin(y * 260.0)),
 		func(y: float, g: float) -> Color:
@@ -51,7 +55,7 @@ static func _fetta(o: F, t: Transform3D, r: float, da: float, a: float) -> void:
 			o.quadro(t * Vector3(cos(g0) * r0, h0, sin(g0) * r0), t * Vector3(cos(g1) * r0, h0, sin(g1) * r0),
 				t * Vector3(cos(g1) * r1, h1, sin(g1) * r1), t * Vector3(cos(g0) * r1, h1, sin(g0) * r1), F.LISCIO, tono)
 	# i due tagli: la pasta quasi bianca con gli occhi, orlata di crosta
-	var pasta := Color(0.98, 0.95, 0.8)
+	var pasta := Color(0.98, 0.95, 0.8, CHIARO)
 	for capo: Array in [[da, -1.0], [a, 1.0]]:
 		var g: float = capo[0]
 		var verso: float = capo[1]

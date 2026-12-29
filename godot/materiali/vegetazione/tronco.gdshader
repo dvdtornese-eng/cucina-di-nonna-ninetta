@@ -14,6 +14,7 @@ uniform float cielo = 0.10;
 uniform vec2 lod_entra = vec2(-2.0, -1.0);
 uniform vec2 lod_esce = vec2(100000.0, 100001.0);
 uniform vec3 occhio = vec3(0.0);
+uniform vec2 davanti = vec2(-2.0, -1.0); // m dalla camera: più vicino il legno si dirada (spento se negativo)
 
 varying float v_in;
 varying float v_out;
@@ -38,7 +39,9 @@ vec2 fianco(float u, float y) {
 
 void fragment() {
 	float r = ign(FRAGCOORD.xy);
-	if (r >= v_in || r < v_out) {
+	// non nelle ombre del sole, che si disegnano in assonometria
+	bool addosso = davanti.x >= 0.0 && PROJECTION_MATRIX[3][3] < 0.5 && r >= smoothstep(davanti.x, davanti.y, -VERTEX.z);
+	if (r >= v_in || r < v_out || addosso) {
 		discard;
 	}
 	vec3 n = normalize(v_n);

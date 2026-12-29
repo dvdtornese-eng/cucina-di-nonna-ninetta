@@ -34,7 +34,8 @@ static func _p(a: float, y: float, fuori: float) -> Vector3:
 	return DOVE + Vector3(cos(a) * r, y, sin(a) * r)
 
 
-static func costruisci(l: F) -> void:
+## In tre tempi, uno per fotogramma: il vaso con le fasce, le figure sulla pancia, la ghirlanda col manico
+static func vaso(l: F) -> void:
 	var primo := l.vertici.size()
 	l.appoggia(DOVE.y, 0.07)
 	var t := Transform3D(Basis.IDENTITY, DOVE)
@@ -61,9 +62,21 @@ static func costruisci(l: F) -> void:
 		l.rivoluzione(t, PackedFloat32Array([fascia[0], su]), angoli,
 			func(y: float, a: float) -> float: return _r(y) * _becco(y, a) + 0.0012,
 			func(_y: float, _a: float) -> Color: return tinta, F.LISCIO)
+	_rimpicciolisci(l, primo)
+
+
+static func decori(l: F) -> void:
+	var primo := l.vertici.size()
+	l.appoggia(-1000.0)
 	_galletto(l)
 	for lato: float in [-1.0, 1.0]:
 		_rametto(l, FRONTE + lato * 1.3, 0.165, lato)
+	_rimpicciolisci(l, primo)
+
+
+static func ghirlanda(l: F) -> void:
+	var primo := l.vertici.size()
+	l.appoggia(-1000.0)
 	# la ghirlanda sulla spalla: foglie alternate e bacche
 	for k in 26:
 		var a := FRONTE + TAU * k / 26.0
@@ -85,7 +98,11 @@ static func costruisci(l: F) -> void:
 		var dentro := (DOVE + Vector3(0, 0.31, 0))
 		riga.append(via[k] + (via[k] - dentro).normalized() * 0.0135)
 	l.tubo(riga, PackedFloat32Array([0.0035]), F.LISCIO, BLU, 5)
-	# disegnata a grandezza piena e poi ridotta attorno al piede
+	_rimpicciolisci(l, primo)
+
+
+## Disegnata a grandezza piena e poi ridotta attorno al piede
+static func _rimpicciolisci(l: F, primo: int) -> void:
 	for i in range(primo, l.vertici.size()):
 		l.vertici[i] = DOVE + (l.vertici[i] - DOVE) * SCALA
 

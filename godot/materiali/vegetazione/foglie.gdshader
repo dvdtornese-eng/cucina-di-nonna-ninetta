@@ -24,6 +24,7 @@ uniform vec2 lod_entra = vec2(-2.0, -1.0);
 uniform vec2 lod_esce = vec2(100000.0, 100001.0);
 uniform vec3 occhio = vec3(0.0);
 uniform vec3 legno : source_color = vec3(0.45, 0.38, 0.3); // i rametti nudi d'inverno, come la corteccia che li porta
+uniform vec2 davanti = vec2(-2.0, -1.0); // m dalla camera: più vicini i rametti nudi si diradano (spento se negativo)
 
 varying float v_in;
 varying float v_out;
@@ -74,6 +75,9 @@ void fragment() {
 	vec2 px = UV * vec2(textureSize(atlante, 0));
 	float lod = max(0.0, 0.5 * log2(max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px)))));
 	bool nudo = v_nudo > 0.5; // i rametti nudi sono pieni: non si ritaglia niente
+	if (nudo && davanti.x >= 0.0 && PROJECTION_MATRIX[3][3] < 0.5 && r >= smoothstep(davanti.x, davanti.y, -VERTEX.z)) {
+		discard;
+	}
 	ALPHA = nudo ? 1.0 : t.a * (1.0 + lod * 0.28);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	if (!nudo && di_taglio > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) { // non nelle ombre del sole (che sono in assonometria)

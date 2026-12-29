@@ -28,7 +28,7 @@ var _alone_mat: ShaderMaterial
 func _init() -> void:
 	name = "Dettagli"
 	var atlante: Texture2D = load(ATLANTE)
-	opaco = _materiale("dettagli", ModelloCasa.SUPERFICIE_DUE, atlante, {"ruvido": 0.93, "speculare": 0.18, "rimbalzo": 0.7})
+	opaco = _materiale("dettagli", ModelloCasa.SUPERFICIE_DUE, atlante, {"ruvido": 0.93, "speculare": 0.18, "rimbalzo": 0.7, "lume": 0.7})
 	lucido = _materiale("dettagli_lucidi", ModelloCasa.SUPERFICIE, atlante, {"ruvido": 0.3, "speculare": 0.5, "riflesso": 0.4, "rimbalzo": 0.6})
 
 

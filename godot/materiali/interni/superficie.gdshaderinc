@@ -4,6 +4,7 @@
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform vec4 albedo_col : source_color = vec4(1.0);
+uniform vec4 livella = vec4(0.0);     // smorza le macchie di una tessitura: rgb il suo tono medio (lineare), a quanto
 uniform sampler2D normali_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float normali_k = 0.0;
 uniform sampler2D orm_tex : filter_linear_mipmap, repeat_enable, hint_default_white;
@@ -19,6 +20,7 @@ uniform bool colore_vertice = false;
 uniform float gonfia = 0.0;          // metri lungo la normale (le etichette sulle bottiglie, che sennò sfarfallano)
 uniform float riflesso = 0.0;        // 0 opaco, 1 lucido
 uniform float rimbalzo = 0.6;        // la luce che risale dal pavimento sulle facce che guardano giù
+uniform float lume = 0.0;            // la sera schiarisce le cose chiare negli angoli (quanto: 1 meno l'alfa del vertice)
 uniform bool fuliggine = false;
 uniform bool brace = false;
 uniform bool solo_grana = false;      // albedo_tex è la grana a tre canali: si usa solo il blu (pietra, calce)
@@ -179,7 +181,7 @@ void fragment() {
 	if (solo_grana) c = vec4(albedo_col.rgb * (0.68 + 0.64 * c.b), 1.0);
 	if (colore_vertice) c *= COLOR;
 	if (alfa_taglio > 0.0 && c.a < alfa_taglio) discard;
-	vec3 col = c.rgb;
+	vec3 col = mix(c.rgb, livella.rgb, livella.a);
 	if (grana_k > 0.001 && normale_mondo.y > 0.6 && (grana_pietra < 0.5 || alto < 0.06)) {
 		float vicino = 1.0 - smoothstep(3.0, 5.0, -VERTEX.z);   // lontano non serve e sfarfallerebbe
 		vec3 g = texture(grana_tex, mondo.xz / grana_passo).rgb;
@@ -266,6 +268,7 @@ void fragment() {
 		piega += vec3(verso.x, 0.0, verso.y) * 0.6;
 	}
 	if (bagliore > 0.0) emis += COLOR.rgb * vec3(1.0, 0.75, 0.5) * bagliore * fuoco_k;
+	if (lume > 0.0) emis += col * vec3(1.0, 0.88, 0.76) * (lume * (1.0 - COLOR.a) * (1.0 - ora_giorno));
 
 	// --- le facce che guardano in giù (mensole, sotto i ripiani) non restano nere: risale la luce del pavimento
 	float giu = clamp(-normale_mondo.y, 0.0, 1.0);

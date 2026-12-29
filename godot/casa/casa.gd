@@ -32,6 +32,7 @@ var taglio := true  ## le prove lo spengono per confrontare le foto
 var a_rate := DisplayServer.get_name() != "headless"
 var pronta := false
 var _passi: Array[Callable] = []  ## ciò che resta da montare
+var _piantina: PackedByteArray  ## le ombre di contatto, mentre si disegnano
 var _contatto: ImageTexture
 var _fuochi_voluti: Dictionary = {}  ## chiesti prima che il fuoco ci fosse
 var _modello: ModelloCasa
@@ -79,7 +80,8 @@ func _ready() -> void:
 ## Il resto della casa, a passi
 func _monta() -> void:
 	_passi = _modello.passi()
-	_passi.append_array([_sistema_arredi, _disegna_contatto])
+	_piantina = ContattoCasa.vuota()
+	_passi.append_array([_sistema_arredi, _disegna_contatto.bind(0), _disegna_contatto.bind(1)])
 	_passi.append_array(_modello.passi_unisci())
 	_passi.append(_nuovi_dettagli)
 	while not _passi.is_empty():
@@ -97,8 +99,10 @@ func _passo() -> void:
 		montata.emit()
 
 
-func _disegna_contatto() -> void:
-	_contatto = ContattoCasa.disegna(_modello.radice)
+func _disegna_contatto(k: int) -> void:
+	_piantina = ContattoCasa.stendi_fetta(_modello.radice, _piantina, k, 2)
+	if k == 1:
+		_contatto = ContattoCasa.immagine(_piantina)
 
 
 ## I passi dei dettagli si conoscono solo quando ci sono: si mettono in coda qui, seguiti dagli ultimi

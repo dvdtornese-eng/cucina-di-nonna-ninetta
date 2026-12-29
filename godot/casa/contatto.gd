@@ -18,11 +18,31 @@ const FATTI_A_MANO := [
 	[-4.32, -2.38, 0.18, 0.18], [4.35, -2.38, 0.19, 0.19]]  # damigiana, limoni
 
 
+## cose posate su un ripiano che non sono pezzi del modello: [x, z, mezzo lato, quota del piano]
+const SUI_RIPIANI := [[-7.05, 1.93, 0.12, 0.835]]  # la brocca del vino sulla botte
+
+
 ## `radice` è il modello degli interni: le sue maglie sono ancora una per oggetto
 static func disegna(radice: Node3D) -> ImageTexture:
+	return immagine(stendi_fetta(radice, vuota(), 0, 1))
+
+
+static func vuota() -> PackedByteArray:
 	var dati := PackedByteArray()
 	dati.resize(PUNTI.x * PUNTI.y * 3)
-	for nodo: MeshInstance3D in radice.find_children("*", "MeshInstance3D", true, false):
+	return dati
+
+
+static func immagine(dati: PackedByteArray) -> ImageTexture:
+	return ImageTexture.create_from_image(Image.create_from_data(PUNTI.x, PUNTI.y, false, Image.FORMAT_RGB8, dati))
+
+
+## La fetta `k` di `quante` delle maglie (con l'ultima, anche ciò che è fatto a mano): per disegnarla a passi
+static func stendi_fetta(radice: Node3D, dati: PackedByteArray, k: int, quante: int) -> PackedByteArray:
+	var nodi := radice.find_children("*", "MeshInstance3D", true, false)
+	@warning_ignore("integer_division")
+	for j in range(nodi.size() * k / quante, nodi.size() * (k + 1) / quante):
+		var nodo := nodi[j] as MeshInstance3D
 		if str(nodo.name).begins_with("guscio_") or str(nodo.name) == "Vedute":
 			continue
 		var t := nodo.transform
@@ -41,12 +61,17 @@ static func disegna(radice: Node3D) -> ImageTexture:
 				_piedi(dati, nodo, t, c.position.y)
 		elif c.position.y > RIPIANO.x and c.position.y < RIPIANO.y and largo < 0.7 and c.size.y > 0.025:
 			_stendi(dati, 1, area.grow(-largo * 0.18), 0.06, 0.6, c.position.y)
+	if k < quante - 1:
+		return dati
 	for f: Array in FATTI_A_MANO:
 		var mezzo := Vector2(f[2], f[3])
 		var area := Rect2(Vector2(f[0], f[1]) - mezzo, mezzo * 2.0)
 		_stendi(dati, 0, area, 0.18, 0.6, -1.0)  # l'alone largo
 		_stendi(dati, 0, area.grow(-0.04), 0.06, 0.9, -1.0)  # il buio dove tocca
-	return ImageTexture.create_from_image(Image.create_from_data(PUNTI.x, PUNTI.y, false, Image.FORMAT_RGB8, dati))
+	for f: Array in SUI_RIPIANI:
+		var mezzo := Vector2.ONE * float(f[2])
+		_stendi(dati, 1, Rect2(Vector2(f[0], f[1]) - mezzo, mezzo * 2.0).grow(-0.04), 0.09, 0.85, f[3])
+	return dati
 
 
 ## Un'ombra piccola e scura sotto ogni piede (sedie, tavoli, credenze): senza, i mobili alti parevano sospesi

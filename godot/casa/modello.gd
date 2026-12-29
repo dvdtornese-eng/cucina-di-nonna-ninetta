@@ -23,6 +23,9 @@ const LEGNAIA := {"legnaia": [-3.16, -0.02, -1.68, -2.22, 0.46, -1.08]}
 const GRANA := {"WoodenTable_01": [0, 0.3, 0.8, 0.25], "painted_wooden_table": [0, 0.25, 0.8, 0.0],
 	"tagliere": [0, 0.6, 0.45, 0.4], "interni_casa": [1, 0.28, 1.1, 0.0]}
 
+## le macchie scure della tessitura del tavolo grande, che sul bordo paiono righe, si smorzano verso il suo tono medio
+const LIVELLA_TAVOLO := Vector4(0.21, 0.105, 0.022, 0.5)
+
 ## quanto riflette ogni materiale (gli altri: 0)
 const LUCIDI := {"oggetti_smalto": 0.35, "maioliche": 0.5, "Lantern_01_brass": 0.7, "brass_pot_01": 0.75, "jug_01": 0.3,
 	"antique_ceramic_vase_01": 0.35, "ceramic_pot": 0.22, "pot_enamel_01": 0.45, "Lantern_01_glass": 0.8, "interni_cotto": 0.1,
@@ -41,6 +44,7 @@ var _guscio := {}  ## fra un passo e l'altro: il guscio letto, da tagliare
 var _unioni: Array = []  ## fra un passo e l'altro: [chiave, pezzi da unire, punti prima di loro]
 var _unite: Array[MeshInstance3D] = []  ## le maglie che le unioni sostituiscono
 var _punti_unioni := 0
+var _cerchiate := {}  ## maglia di una botte -> la stessa coi cerchi larghi
 
 
 ## `subito` falso: solo il modello coi suoi segni; il resto a passi (`passi()`), uno per fotogramma
@@ -58,14 +62,14 @@ func _init(leggera: bool, subito := true) -> void:
 ## Ciò che resta da fare dopo aver letto il modello, nell'ordine: passi brevi, uno per fotogramma
 func passi() -> Array[Callable]:
 	var ricordi := "interni-ricordi-leggera" if _leggera else "interni-ricordi"  # sui telefoni deboli un terzo dei triangoli
-	var p: Array[Callable] = [_prepara, _aggiungi.bind("interni-forno"), _aggiungi.bind("interni-oggetti"), _aggiungi.bind(ricordi),
-		_togli_doppi, _togli_legnaia, _gira_cassettone, _leggi.bind(DETTAGLIO), _leggi.bind(DettagliCasa.ATLANTE)]
+	var p: Array[Callable] = [_prepara, _cerchi_botti.bind("botte_1"), _cerchi_botti.bind("botte_2"), _aggiungi.bind("interni-forno"), _aggiungi.bind("interni-oggetti"), _aggiungi.bind(ricordi),
+		_riordina, _leggi.bind(DETTAGLIO), _leggi.bind(DettagliCasa.ATLANTE)]
 	for k in FETTE_VESTI:
 		p.append(_vesti_fetta.bind(k))
 	p.append_array([_botte, _rame, _pomodori])
-	for nome: StringName in Pane.POSTI:
-		p.append(_apparecchia.bind(nome))
-	p.append(_leggi_guscio)
+	p.append_array([func() -> void:
+		for nome: StringName in Pane.POSTI:
+			_apparecchia(nome), _leggi_guscio])
 	for k in StanzeCasa.ORDINE.size():
 		p.append(_pezzo_guscio.bind(k))
 	return p
@@ -76,21 +80,25 @@ func _prepara() -> void:
 	pannelli.set_shader_parameter("ricca", not _leggera)
 	# la pizza napoletana senza piatto non sta in una masseria: al suo posto dettagli_sala.gd mette le friselle
 	_togli("piatto_pizza-margherita")
-	_cerchi_botti()
 
 
 ## Nelle botti ritte della cantina i cerchi stavano a filo delle doghe, che li bucavano a chiazze: si allargano
-func _cerchi_botti() -> void:
-	var fatte := {}
-	for nome: String in ["botte_1", "botte_2"]:
-		var botte := radice.find_child(nome, true, false) as Node3D
-		if botte == null:
-			continue
-		for n: MeshInstance3D in botte.find_children("*", "MeshInstance3D", true, false):
-			if not fatte.has(n.mesh):
-				var t := _verso_radice(n)
-				fatte[n.mesh] = RifattiCasa.cerchi(n.mesh, t, _verso_radice(botte).origin)
-			n.mesh = fatte[n.mesh]
+func _cerchi_botti(nome: String) -> void:
+	var botte := radice.find_child(nome, true, false) as Node3D
+	if botte == null:
+		return
+	for n: MeshInstance3D in botte.find_children("*", "MeshInstance3D", true, false):
+		if not _cerchiate.has(n.mesh):
+			var t := _verso_radice(n)
+			_cerchiate[n.mesh] = RifattiCasa.cerchi(n.mesh, t, _verso_radice(botte).origin)
+		n.mesh = _cerchiate[n.mesh]
+
+
+## Il modello com'è arrivato ha cose in più o girate male: si sistemano
+func _riordina() -> void:
+	_togli_doppi()
+	_togli_legnaia()
+	_gira_cassettone()
 
 
 ## Il forno, la ciotola e i ricordi, che hanno un modello loro
@@ -287,6 +295,8 @@ func _materiale(v: BaseMaterial3D, colori: bool) -> ShaderMaterial:
 			# legno unto e consumato: niente specchio della lampada sul piano
 			p["ruvido"] = 1.25
 			p["speculare"] = 0.25
+			if nome == "WoodenTable_01":
+				p["livella"] = LIVELLA_TAVOLO
 		"maioliche":
 			p["ruvido"] = 0.18
 		"interni_cotto", "ricordi_cotto":
