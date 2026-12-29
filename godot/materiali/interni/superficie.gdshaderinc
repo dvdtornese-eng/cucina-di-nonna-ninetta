@@ -33,6 +33,7 @@ uniform float grana_k = 0.0;
 uniform float grana_pietra = 0.0;     // 0 legno, 1 pietra (e allora solo sul pavimento)
 uniform float grana_passo = 0.8;
 uniform float farina_k = 0.0;
+uniform float assi = 0.0;              // passo delle assi di un piano lungo x (m); 0: nessuna
 
 // valori che cambiano (messi dalla casa a ogni fotogramma)
 uniform vec3 fuoco_pos = vec3(0.0, -199.5, -2.25);  // cima della brace, nel mondo
@@ -193,6 +194,13 @@ void fragment() {
 		float v = mix(g.r, g.b, grana_pietra);
 		col *= 1.0 + (v - 0.5) * 2.0 * grana_k * vicino;
 		col = mix(col, vec3(0.72, 0.66, 0.54), g.g * farina_k * vicino);
+	}
+	if (assi > 0.0 && normale_mondo.y > 0.6) {
+		// le assi del piano: un giunto sottile, e ognuna di una tinta un po' diversa dalla vicina
+		float q = mondo.z / assi;
+		float dal_giunto = min(fract(q), 1.0 - fract(q)) * assi;
+		float giunto = 1.0 - smoothstep(0.0015, 0.0035 + fwidth(mondo.z), dal_giunto);
+		col *= (0.86 + 0.28 * h3(vec3(floor(q), 5.0, 1.0))) * (1.0 - 0.45 * giunto);
 	}
 	vec3 orm = texture(orm_tex, UV).rgb;
 	float r = clamp(max(ruvido * orm.g, ruvido - 0.7), 0.04, 1.0);
