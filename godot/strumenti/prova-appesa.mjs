@@ -48,6 +48,17 @@ for (const [dopo, attesa] of [['?rete=lenta&qualita=leggera', ''], ['?qualita=le
   await p.close();
 }
 
+/* una rete lenta, anche solo per un momento, rimanda gli scarichi che possono aspettare e non tocca la qualità */
+for (const [tipo, attesa] of [['3g', 'lenta'], ['4g', '']]) {
+  const p = await browser.newPage();
+  await p.addInitScript(t => Object.defineProperty(navigator, 'connection', {get: () => ({effectiveType: t, saveData: false})}), tipo);
+  await p.route(/\.(pck|gz|php)(\?|$)/, r => r.abort());
+  await p.goto(indirizzo);
+  const [rete, q] = await p.evaluate(() => ['rete', 'qualita'].map(n => new URLSearchParams(location.search).get(n) || ''));
+  esito(rete === attesa && q === '', `rete ${tipo}: ${rete || 'non segnata'}, qualità ${q || 'come sempre'}`);
+  await p.close();
+}
+
 /* chi parte in piena e chi in leggera: la domanda la fanno sia scarichi.js sia il gioco (ponte.js, debole) */
 const SAFARI = (os, v) => `Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${v} Mobile/15E148 Safari/604.1`;
 const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15';
