@@ -1,6 +1,6 @@
 extends RefCounted
-## Ciò che si condisce: quando si sparge sale, formaggio o erbe il cibo è già lì, nel recipiente che dice il passo,
-## e il condimento gli resta sopra.
+## Il cibo che c'è già: quando si sparge sale o formaggio, o si versa sopra qualcosa di pronto, è lì nel recipiente
+## che dice il passo, e il condimento gli resta sopra.
 
 const Cibo := preload("res://cucina/cibo.gd")
 const Portata := preload("res://cucina/portata.gd")
@@ -31,15 +31,52 @@ const PRONTI := [
 ]
 
 
+## Versando: [parola del titolo, recipiente, colore del sugo, cibi, parola del passo]. Senza cibi e senza colore il
+## recipiente resta vuoto (e nessuno ci mette dentro altro).
+const VERSANDO := [
+	["besciamella", &"pentola", "b8894a", [], "latte"],
+	["charlotte", &"ciotola", "dca84e", [], "sciroppo"],  # il pan di Spagna da inzuppare
+	["cipolline", &"pentola", "9a4e24", [[&"cipolla", 14, 0.7]], "aceto"],
+	["composta", &"ciotola", "", [[&"patata_rosolata", 10, 1.0, Color(1.25, 1.0, 0.55)]], "sciroppo"],  # le cotogne
+	["conserva di pomodoro", &"ciotola", "b23a1c", [], "succo di limone"],
+	["maionese", &"ciotola", "f0b830", [], "olio"],  # i tuorli
+	["aranc", &"ciotola", "", [[&"arancia", 4, 0.9]], "a bagno"],
+	["minestra di pangrattato", &"pentola", "c9a04a", [], "nel brodo"],
+	["pasticciotto", &"pentola", "eec25a", [], "latte caldo"],
+	["risotto alla milanese", &"pentola", "ddc98c", [[&"riso", 200, 1.35]], "zafferano"],
+	["risotto al pomodoro", &"pentola", "ddc98c", [[&"riso", 220, 1.35]], "salsa"],
+	["risotto coi piselli", &"pentola", "cdbb80", [[&"riso", 200, 1.35], [&"cappero", 24, 1.35, Color(0.9, 1.7, 0.6)]], "acqua"],
+	["piselli alla francese", &"pentola", "8c9a34", [[&"cappero", 70, 1.4, Color(0.9, 1.7, 0.6)]], "brodo"],
+	["salsa verde", &"ciotola", "5c7a2c", [], "olio"],
+	["scaloppine", &"pentola", "9a5a22", [[&"carne_cotta", 5, 0.95]], "marsala"],
+	["stracotto", &"pentola", "7a2c14", [], "passa il sugo"],
+	["zeppole", &"pentola", "", [], "acqua"],
+	["acetosa", &"ciotola", "8e9a38", [[&"patata_rosolata", 10, 0.45]], "brodo"],
+	["fagi(uo|o)li\\b", &"pentola", "8e5a30", [[&"fagiolo", 30, 1.15]], "soffritto"],
+	["lenticchie", &"pentola", "7a4a22", [[&"fagiolo", 60, 0.55, Color(0.8, 0.75, 0.55)]], "cottura"],
+	["uova strapazzate", &"pentola", "e8c860", [], "sbattute"],  # il burro che soffrigge
+	["frittata di cipolle", &"pentola", "", [[&"cipolla_cotta", 18, 1.0]], "uova"],
+	["frittata di spinaci", &"pentola", "", [[&"cicoria", 9, 0.6]], "uova"],
+	["cardi in teglia", &"pentola", "", [[&"sedano", 14, 0.9]], "uova"],  # i cardi
+	["insalata russa", &"stampo", "", [], "stampo"],
+]
+
+
 ## La riga di quello che c'è già, o vuota se il passo non condisce niente. Per una ricetta fuori elenco valgono i cibi
 ## che si nominano: se non ce n'è nessuno la riga resta senza nome e senza cibi (un fondo e basta).
 static func per(passo: Dictionary, nome: String, ingredienti: String) -> Array:
-	if str(passo.get("azione", "")) != "sprinkle":
+	var azione := str(passo.get("azione", ""))
+	var testo := str(passo.get("testo", "")).to_lower()
+	if azione == "pour" or azione == "water":
+		for r: Array in VERSANDO:
+			if Cibo.dice(nome, r[0]) and Cibo.dice(testo, r[4]):
+				return r
+		return []
+	if azione != "sprinkle":
 		return []
 	for r: Array in PRONTI:
 		if Cibo.dice(nome, r[0]):
 			return r
-	var testo := str(passo.get("testo", "")).to_lower()
 	var riga := Portata.riga_di(nome, testo, ingredienti)
 	var fuoco := str(passo.get("luogo", "")) == "focolare" or Cibo.dice(testo, "(fuoco|pentola|teglia|tegame|padella)")
 	var cibi: Array = []
@@ -52,8 +89,10 @@ static func per(passo: Dictionary, nome: String, ingredienti: String) -> Array:
 ## la forma di ogni pezzo e la quota del fondo, per `altezza()`.
 static func metti(padre: Node3D, riga: Array, acqua: Callable) -> Dictionary:
 	var letto := {"pezzi": [], "fondo": 0.012, "colle": []}
-	var pentola: bool = riga[1] == &"pentola"
-	if not pentola:
+	var nel_piatto: bool = riga[1] == &"piatto"
+	# [raggio del sugo, raggio dei pezzi, quota del sugo]
+	var vaso: Array = {&"ciotola": [0.094, 0.064, 0.026], &"stampo": [0.104, 0.07, 0.014]}.get(riga[1], [0.108, 0.082, 0.024])
+	if nel_piatto:
 		var piatto := Node3D.new()
 		piatto.scale = Vector3.ONE * PIATTO
 		padre.add_child(piatto)
@@ -70,8 +109,8 @@ static func metti(padre: Node3D, riga: Array, acqua: Callable) -> Dictionary:
 			Portata.porzione(piatto, mucchio)
 			letto.colle = mucchio
 	elif riga[2] != "":
-		var livello := 0.03 if riga[2] == ACQUA else 0.024
-		var disco := Forme.tornio([Vector2(0.108, 0.0), Vector2(0.07, 0.001), Vector2(0.001, 0.0015)], 40)
+		var livello: float = 0.03 if riga[2] == ACQUA else vaso[2]
+		var disco := Forme.tornio([Vector2(vaso[0], 0.0), Vector2(vaso[0] * 0.65, 0.001), Vector2(0.001, 0.0015)], 40)
 		var m: Material
 		if riga[2] == ACQUA:
 			m = acqua.call()
@@ -84,7 +123,7 @@ static func metti(padre: Node3D, riga: Array, acqua: Callable) -> Dictionary:
 		Forme.pezzo(padre, disco, m, Vector3(0, livello, 0))
 		letto.fondo = livello + 0.001
 	# i pezzi a spirale, i cibi mescolati fra loro
-	var raggio := 0.082 if pentola else 0.075 * PIATTO
+	var raggio: float = 0.075 * PIATTO if nel_piatto else vaso[1]
 	# i posti (a girasole) si danno a caso, sennò ogni cibo resta nel suo anello
 	var posti: Array = []
 	for c: Array in riga[3]:

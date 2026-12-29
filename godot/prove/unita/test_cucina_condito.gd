@@ -68,3 +68,25 @@ func test_la_farina_sul_vuoto_fa_il_mucchio() -> void:
 	assert_true((_mani.gesto.get(&"_letto") as Dictionary).is_empty())
 	assert_not_null(_mani.gesto.get(&"_cumulo"))
 	_mani.lascia()
+
+
+## versando: ogni riga trova il suo passo, e dove c'è un cibo pronto il gesto lo mette nel recipiente
+func test_versando_sul_cibo_pronto() -> void:
+	_mani = (load("res://cucina/cucina.tscn") as PackedScene).instantiate()
+	add_child_autofree(_mani)
+	var trovate := {}
+	for r: Dictionary in _ricette():
+		for p: Dictionary in r.passi:
+			var riga := Condito.per(p, str(r.titolo).to_lower(), str(r.ingredienti).to_lower())
+			if p.azione == "sprinkle" or riga.is_empty():
+				continue
+			trovate[riga[0] + riga[4]] = true
+			_mani.comincia({"azione": p.azione, "testo": p.testo, "luogo": p.luogo, "ricetta": r.titolo, "ingredienti": r.ingredienti}, Callable())
+			var g := _mani.gesto
+			var chi := "%s %d" % [r.slug, int(p.n)]
+			assert_eq(g.get(&"verso_che"), riga[1], chi)
+			if riga[2] != "" or riga[3] is String or not (riga[3] as Array).is_empty():
+				assert_false((g.get(&"_letto") as Dictionary).is_empty(), "%s: il cibo c'è" % chi)
+			assert_eq((g.get(&"_ammollo") as Array).size(), 0, "%s: nient'altro nel recipiente" % chi)
+			_mani.lascia()
+	assert_eq(trovate.size(), Condito.VERSANDO.size(), "nessuna riga a vuoto")

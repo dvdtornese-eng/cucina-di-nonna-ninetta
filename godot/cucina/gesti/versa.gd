@@ -40,7 +40,7 @@ var _dove := Vector3.ZERO
 var _dentro: StringName = &""  ## che cosa c'è già nella terrina (fave a bagno, frisa, lievito…)
 var _ammollo: Array[MultiMeshInstance3D] = []
 var _farina: MeshInstance3D  ## il mucchio su cui si versa
-var _pronto: Array = []  ## spargendo: il cibo che c'è già (riga di Condito)
+var _pronto: Array = []  ## il cibo che c'è già (riga di Condito)
 var _letto: Dictionary = {}  ## dove si posa il condimento: le forme di quel cibo
 
 
@@ -48,7 +48,8 @@ func prepara() -> void:
 	tieni_fermo = true
 	modo = StringName(str(passo.get("azione", "pour")))
 	# farina e zucchero senza niente di liquido non escono dalla brocca: si spargono
-	if modo == &"pour" and Cibo.dice(testo_passo(), "(farin|zucchero)") and not Cibo.dice(testo_passo(), LIQUIDI):
+	if modo == &"pour" and (Cibo.dice(testo_passo(), "versa il pangrattato") \
+			or Cibo.dice(testo_passo(), "(farin|zucchero)") and not Cibo.dice(testo_passo(), LIQUIDI)):
 		modo = &"sprinkle"
 	raggio = 0.19 if modo == &"sprinkle" else 0.205
 	alto = 0.19
@@ -60,6 +61,8 @@ func prepara() -> void:
 	_acqua = modo == &"water" or ha_parola(["acqua"])
 	if _acqua:
 		colore = Color(0.5, 0.74, 0.86)
+	elif ha_parola(["uova sbattute", "sbatti le uova"]):
+		colore = Color("efbc34")
 	elif ha_parola(["latte"]):
 		colore = Color("f4efe2")
 	elif ha_parola(["vino", "mosto", "vincotto"]):
@@ -151,8 +154,9 @@ func prepara() -> void:
 		var liquido := Forme.materiale(colore, 0.6 if impasto else 0.08)
 		liquido.metallic_specular = 0.3 if impasto else 0.8
 		_tinta_filo = colore
-		_riempi()
-		if modo == &"water" or _dentro != &"":
+		if _pronto.is_empty():
+			_riempi()
+		if modo == &"water" or _dentro != &"" or not _letto.is_empty():
 			liquido.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			liquido.albedo_color.a = 0.42 if _dentro != &"" else 0.66
 		var c := CylinderMesh.new()
@@ -263,10 +267,10 @@ func _fai_acqua(colore: Color, velo: float, disco: bool) -> ShaderMaterial:
 
 ## Lo dicono le parole del passo: vasi e bottiglie, stampo, pentola (tutto quello che si versa al focolare), se no la terrina
 static func dove_finisce(testo: String, luogo: String) -> StringName:
+	if Cibo.dice(testo, "(bottiglie in (una |la )?(caldaia|pentola)|vasett\\w+ in canovacc)"):
+		return &"pentola"
 	if Cibo.dice(testo, "(invasa|vas[oi]\\b|vasett|capasa|bicchiere in cui)"):
 		return &"vaso"
-	if Cibo.dice(testo, "bottiglie in (una |la )?(caldaia|pentola)"):
-		return &"pentola"
 	if Cibo.dice(testo, "(imbottigli|bottigli|fiasco)"):
 		return &"bottiglia"
 	if Cibo.dice(testo, "(plum[- ]?cake|a cassetta)") and Cibo.dice(testo, "stampo"):
@@ -292,8 +296,8 @@ func _fai_recipiente() -> void:
 				orlo.inner_radius = 0.02
 				orlo.outer_radius = 0.034
 				Forme.pezzo(self, orlo, Forme.coccio(), Vector3(lato * R * 1.2, 0.085, 0))
-			if ha_parola(["bottiglie"]):
-				_bottiglie(vetro)
+			if ha_parola(["bottiglie", "vasetti in canovacci"]):
+				_bottiglie(vetro, ha_parola(["vasetti"]))
 		&"cassetta":
 			# stampo da plum cake: fondo, quattro sponde svasate e la carta forno che sporge
 			var latta := Forme.materiale(Color("8f8a82"), 0.32, 0.7)
@@ -333,9 +337,11 @@ func _fai_recipiente() -> void:
 			Forme.pezzo(self, orlo, Forme.materiale(Color("2f5d8c"), 0.25), Vector3(0, 0.075, 0))
 
 
-## Il bagnomaria: le bottiglie piene in piedi nella caldaia, col tappo
-func _bottiglie(vetro: ShaderMaterial) -> void:
+## Il bagnomaria: le bottiglie (o i vasetti) pieni in piedi nella caldaia, col tappo
+func _bottiglie(vetro: ShaderMaterial, vasetti: bool = false) -> void:
 	var sagoma := [Vector2(0.001, 0.0), Vector2(0.028, 0.0), Vector2(0.032, 0.008), Vector2(0.032, 0.085), Vector2(0.013, 0.112), Vector2(0.012, 0.15)]
+	if vasetti:  # bassi e larghi di bocca
+		sagoma = [Vector2(0.001, 0.0), Vector2(0.03, 0.0), Vector2(0.034, 0.008), Vector2(0.034, 0.072), Vector2(0.029, 0.082), Vector2(0.029, 0.09)]
 	var salsa := Forme.materiale(Color("9e2a12"), 0.35)
 	var sughero := Forme.materiale(Color("b98c55"), 0.9)
 	var pieno := CylinderMesh.new()
@@ -343,14 +349,16 @@ func _bottiglie(vetro: ShaderMaterial) -> void:
 	pieno.bottom_radius = 0.028
 	pieno.height = 0.08
 	var tappo := CylinderMesh.new()
-	tappo.top_radius = 0.012
-	tappo.bottom_radius = 0.011
-	tappo.height = 0.018
+	tappo.top_radius = 0.031 if vasetti else 0.012
+	tappo.bottom_radius = 0.031 if vasetti else 0.011
+	tappo.height = 0.01 if vasetti else 0.018
+	if vasetti:
+		sughero = Forme.materiale(Color("c9a44a"), 0.3, 0.7)  # la capsula di latta
 	for k in 4:
 		var dove := Vector3(cos(TAU * k / 4.0 + 0.5), 0, sin(TAU * k / 4.0 + 0.5)) * R * 0.55 + Vector3(0, 0.012, 0)
 		Forme.pezzo(self, Forme.tornio(sagoma, 24), vetro, dove).add_to_group(&"bottiglie_a_bagno")
 		Forme.pezzo(self, pieno, salsa, dove + Vector3(0, 0.045, 0))
-		Forme.pezzo(self, tappo, sughero, dove + Vector3(0, 0.156, 0))
+		Forme.pezzo(self, tappo, sughero, dove + Vector3(0, 0.094 if vasetti else 0.156, 0))
 
 
 ## La destra regge la brocca per il manico (o la ciotolina per l'orlo) e la segue mentre si inclina
