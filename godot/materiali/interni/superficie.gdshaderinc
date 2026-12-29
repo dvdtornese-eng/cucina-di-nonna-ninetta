@@ -77,8 +77,13 @@ float rumore3(vec3 x) {
 		mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
-// Il forno (`l` = punto in casa): calce chiara sulla cupola e sul muretto della bocca, con qualche mattone dove è
-// caduta e il fumo che sfuma sopra l'arco; i conci dell'arco diventano mattoni di cotto. Il resto non si tocca.
+// quanto la calce si è staccata nel punto `p`: solo qualche scaglia piccola al piede, dove si urta e sale l'umido
+float scrostata(vec3 p, float grana_fine) {
+	return rumore3(p * 4.3 + 19.0) + 0.1 * grana_fine - 0.4 * smoothstep(1.0, 1.16, p.y);
+}
+
+// Il forno (`l` = punto in casa): calce chiara sulla cupola e sul muretto della bocca, con qualche mattone al piede
+// dove è caduta e il fumo che sfuma sopra l'arco; i conci dell'arco diventano mattoni di cotto. Il resto non si tocca.
 vec3 cupola(vec3 col, vec3 l, float grana, inout float r, inout vec3 piega) {
 	vec2 verso = vec2(0.54, 0.84);                 // dal centro della cupola alla bocca
 	vec2 q = l.xz - vec2(-2.7, -1.84);
@@ -110,10 +115,10 @@ vec3 cupola(vec3 col, vec3 l, float grana, inout float r, inout vec3 piega) {
 	float grosso = rumore3(l * 4.3);
 	vec3 c = vec3(0.66, 0.6, 0.48) * (0.78 + 0.26 * grosso + 0.12 * minuto) * (0.72 + 0.56 * grana);
 	c *= 0.66 + 0.34 * smoothstep(0.93, 1.12, l.y);   // l'ombra al piede
-	// un paio di toppe dove si vedono i mattoni, a file sfalsate: incassati sotto lo spessore della calce
+	// le toppe dove si vedono i mattoni, a file sfalsate: incassati sotto lo spessore della calce
 	float fila = floor(l.y / 0.055);
 	float lungo = atan(q.y, q.x) * 6.0 + 0.5 * mod(fila, 2.0);
-	float dove = rumore3(l * 2.3 + 19.0) + 0.1 * minuto;
+	float dove = scrostata(l, minuto);
 	float caduta = smoothstep(0.835, 0.845, dove) * (muretto ? 0.0 : 1.0);
 	// dentro il mattone: 0 sul giunto, 1 sulla faccia; di là da quale lato sta lo spigolo
 	float fy = fract(l.y / 0.055), fx = fract(lungo);
@@ -125,10 +130,10 @@ vec3 cupola(vec3 col, vec3 l, float grana, inout float r, inout vec3 piega) {
 	mattone = mix(vec3(0.46, 0.4, 0.29) * (0.8 + 0.4 * rumore3(l * 33.0)), mattone, faccia);
 	mattone *= 1.0 + 0.22 * smoothstep(0.62, 0.9, fy) * faccia - 0.28 * (1.0 - smoothstep(0.2, 0.42, fy)) * faccia;
 	// l'ombra del labbro di calce sopra la toppa, e il labbro di sotto che prende luce
-	float sopra = rumore3((l + vec3(0.0, 0.016, 0.0)) * 2.3 + 19.0) + 0.1 * minuto;
+	float sopra = scrostata(l + vec3(0.0, 0.016, 0.0), minuto);
 	float ombra = caduta * (1.0 - smoothstep(0.835, 0.85, sopra));
 	c = mix(c, mattone * (1.0 - 0.55 * ombra), caduta);
-	float sotto = rumore3((l - vec3(0.0, 0.012, 0.0)) * 2.3 + 19.0) + 0.1 * minuto;
+	float sotto = scrostata(l - vec3(0.0, 0.012, 0.0), minuto);
 	float orlo = muretto ? 0.0 : (1.0 - caduta) * smoothstep(0.8, 0.835, dove);
 	c *= 1.0 + orlo * (0.32 * (1.0 - step(0.835, sotto)) * step(0.835, sopra) - 0.2 * step(0.835, sotto));
 	// l'intonaco gonfio e screpolato
