@@ -462,6 +462,17 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			var asse := func(t: float) -> Vector3: return Vector3((t - 0.5) * 0.048, sin(PI * t) * 0.009, 0)
 			var traverso := func(t: float) -> Vector3: return Vector3(0, 0, 0.0075 * (0.6 + 0.4 * sin(PI * t)))
 			return nastro(8, asse, traverso, Color("d5391f"), Color("a81c12"), 0.5)
+		&"ciambella":  # l'anello di pasta, dorato sopra, coi taglietti
+			var profilo: Array = []
+			for i in 13:
+				var t := -PI / 2.0 + TAU * i / 12.0
+				profilo.append(Vector2(0.026 + 0.0125 * cos(t), 0.0085 * sin(t)))
+			var tinta := func(i: int, a: float) -> Color:
+				var su := sin(-PI / 2.0 + TAU * i / 12.0)
+				if su > 0.8 and sin(a * 7.0) > 0.7:
+					return Color("f8e2a4")
+				return Color("a4601c").lerp(Color("e8ae52"), clampf(su * 0.6 + 0.5, 0.0, 1.0))
+			return Forme.tornio(profilo, 40, tinta)
 		&"ossobuco":  # la fetta di stinco: la carne tonda, l'osso bianco in mezzo e il midollo
 			var profilo := [Vector2(0.001, -0.006), Vector2(0.026, -0.006), Vector2(0.033, 0.001), Vector2(0.03, 0.009), Vector2(0.0225, 0.0095),
 				Vector2(0.0135, 0.0085), Vector2(0.0128, 0.012), Vector2(0.0072, 0.012), Vector2(0.0066, 0.009), Vector2(0.001, 0.0095)]

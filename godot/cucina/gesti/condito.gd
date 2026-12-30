@@ -13,7 +13,7 @@ const PIATTO := 0.82  ## il piatto di maiolica, rimpicciolito alla misura della 
 const PRONTI := [
 	["agnello al forno", &"pentola", "", [[&"carne", 5, 1.0], [&"patata", 9, 0.9], [&"pomodoro", 6, 0.7]]],
 	["carciofi in umido", &"pentola", "7d6a2c", [[&"carciofo_cotto", 10, 1.0]]],
-	["(ciambell|buccellat)", &"piatto", "", [[&"frisa", 4, 0.56, Color(1.35, 1.28, 1.05)]]],
+	["(ciambell|buccellat)", &"piatto", "", [[&"ciambella", 4, 0.92]]],
 	["costolette", &"piatto", "", [[&"carne_cotta", 5, 1.0]]],
 	["cotognata", &"pentola", ACQUA, []],
 	["minestrone", &"pentola", "8c6a24", [[&"fagiolo", 16, 1.0], [&"cicoria", 4, 0.45], [&"riso", 90, 1.3]]],
@@ -65,7 +65,7 @@ const VERSANDO := [
 
 ## Cibi che restano in pentola da un passo all'altro: maglia, parola con cui il passo li nomina, quanti, grandezza
 const RESTANO := [
-	[&"cipolla_cotta", "cipoll", 14, 1.0], [&"aglio", "(aglio\\b|spicchi[o]? d'aglio)", 3, 1.0], [&"carne_cotta", "(vitella|carne\\b|agnello|coniglio|poll[oi]\\b|pollo|scaloppin)", 5, 1.0],
+	[&"ossobuco", "(osso ?buco|ossibuchi)", 4, 1.05], [&"cipolla_cotta", "cipoll", 14, 1.0], [&"aglio", "(aglio\\b|spicchi[o]? d'aglio)", 3, 1.0], [&"carne_cotta", "(vitella|carne\\b|agnello|coniglio|poll[oi]\\b|pollo|scaloppin)", 5, 1.0],
 	[&"pomodoro", "(pomodorini|pomodori (a pezzi|freschi))", 7, 0.7], [&"spicchio_cotto", "carciof", 9, 1.0], [&"fungo", "fungh", 8, 1.0],
 	[&"patata", "patat", 9, 0.9], [&"sedano", "sedano", 5, 0.7], [&"riso", "riso\\b", 180, 1.35], [&"fagiolo", "(fagiu?ol[oi]\\b|lenticchie)", 26, 1.0],
 	[&"ceci", "ceci\\b", 46, 1.1], [&"cozza", "cozz", 8, 0.9], [&"seppia", "sepp", 6, 0.9], [&"triglia", "trigli", 4, 1.0], [&"peperoncino", "peperoncin", 3, 1.0],

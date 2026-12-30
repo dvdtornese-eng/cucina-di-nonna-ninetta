@@ -60,6 +60,7 @@ const NEL_PASSO := [
 	["minestrone", "asciutto in una casseruola", [[&"cicoria", 10, 0.7], [&"foglia_cotta", 8, 0.7]], "asciutto"],
 	["fagiolini", "tagliali in tre", [[&"fagiolino", 16, 0.8]], "e8c860"],
 	["fagiolini", "salsa si unisca", [[&"fagiolino", 14, 0.8]], "f2d466"],
+	["baccal", "presa di pepe", [[&"baccala", 6, 1.0], [&"aglio", 3, 1.0]], "d9a62c"],  # anche assaggia.gd
 	["ossobuco", "sopra il battuto", [[&"ossobuco", 4, 1.05], [&"cipolla", 9, 1.0]], "d9a62c"],
 	["ossobuco", "preso sapore", [[&"ossobuco", 4, 1.05], [&"cipolla", 7, 0.8]], "c48a2c"],
 	["acetosa", "quando sono cotte", [[&"foglia_cotta", 12, 0.8]], "8e9a38"],

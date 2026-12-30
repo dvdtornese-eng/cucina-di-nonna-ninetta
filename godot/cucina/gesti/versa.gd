@@ -121,16 +121,27 @@ func prepara() -> void:
 	Forme.ombra(self, 0.36, 0.36, Vector3(0, -0.008, 0), 0.6)
 	_fai_recipiente()
 	var prima := get_child_count()
+	var sotto := ""  # il colore del sugo che c'è già
+	var pomodori := false
 	if not _pronto.is_empty():
 		_letto = Condito.metti(self, _pronto, _fai_acqua.bind(Color(0.5, 0.74, 0.86), 0.62, true))
+		sotto = str(_pronto[2])
 	elif modo != &"sprinkle" and verso_che == &"pentola" and str(passo.get("luogo", "")) == "focolare":
 		var resta := Condito.ricordo(ricetta_nome, testo_passo())
 		if not resta.is_empty():
 			Condito.metti(self, resta, Callable())
-	if _ferro:
+			sotto = str(resta[2])
+			pomodori = (resta[3] as Array).any(func(x: Array) -> bool: return x[0] == &"pomodoro")
+	if verso_che == &"pentola" and not _acqua:  # quello che c'è sale col liquido, sennò spariva sotto
 		for n: Node in get_children().slice(prima):
 			if n is MultiMeshInstance3D:
 				_galla.append(n)
+	# acqua, brodo o vino bianco su un pomodoro non lo cancellano: resta rosso, un poco più chiaro
+	var rosso := sotto != "" and sotto != Condito.ACQUA and Color(sotto).r > 0.45 and Color(sotto).g < 0.35
+	if pomodori and not rosso:  # i pomodori a pezzi, cotti, il sugo l'hanno fatto rosso
+		sotto = "a8361a"
+		rosso = true
+	rosso = rosso and verso_che == &"pentola" and colore.g > 0.3
 	add_child(_brocca)
 	if modo == &"sprinkle" or _solidi:
 		var ciotola := [Vector2(0.001, -0.02), Vector2(0.03, -0.018), Vector2(0.046, 0.012), Vector2(0.049, 0.018), Vector2(0.043, 0.017), Vector2(0.028, -0.008), Vector2(0.001, -0.01)]
@@ -189,7 +200,11 @@ func prepara() -> void:
 		liquido.metallic_specular = 0.3 if impasto else 0.8
 		_tinta_filo = colore
 		if _pronto.is_empty():
+			var gia := _ammollo.size()
 			_riempi()
+			if verso_che == &"pentola" and not _acqua and not _solidi:
+				for i in range(gia, _ammollo.size()):
+					_galla.append(_ammollo[i])
 		if modo == &"water" or _dentro != &"" or not _letto.is_empty():
 			liquido.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			liquido.albedo_color.a = 0.42 if _dentro != &"" else 0.66
@@ -221,7 +236,11 @@ func prepara() -> void:
 			tondo.cap_top = false
 			_colonna = Forme.pezzo(self, tondo, liquido)
 			_colonna.visible = false
-		if _acqua:
+		if rosso:
+			var misto := Forme.materiale(Color(sotto).lerp(colore, 0.22), 0.12)
+			_fondo.material_override = misto
+			_specchio = _fai_versato(misto)
+		elif _acqua:
 			_specchio = _fai_acqua(colore, 0.36 if _dentro != &"" else 0.62, true)
 		elif not impasto:  # l'impasto è denso e fermo: resta la sua tinta
 			_specchio = _fai_versato(_fondo.material_override as StandardMaterial3D)
@@ -678,7 +697,7 @@ func _process(delta: float) -> void:
 		_fondo.visible = fatto > 0.01
 		_fondo.position.y = livello
 		for n in _galla:
-			n.position.y = maxf(0.0, livello - 0.013) if _fondo.visible else 0.0
+			n.position.y = maxf(0.0, livello - (0.013 if _ferro else 0.03)) if _fondo.visible else 0.0
 		if _colonna:
 			_colonna.visible = _fondo.visible
 			_colonna.position.y = livello / 2.0
