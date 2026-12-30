@@ -15,30 +15,20 @@ void vertex() {
 
 void fragment() {
 	vec3 nw = normalize(v_nor) * (FRONT_FACING ? 1.0 : -1.0);
-	vec2 uv = UV;
-	// testate: dove la tessitura è tirata ad anelli si prende proiettata sul piano della faccia
-	{
-		vec3 px = dFdx(v_mondo), py = dFdy(v_mondo);
-		vec2 ux = dFdx(UV), uy = dFdy(UV);
-		// quanto è tirata: i due allungamenti della mappa (autovalori della metrica UV rispetto a quella vera)
-		float gxx = dot(px, px), gxy = dot(px, py), gyy = dot(py, py);
-		float dg = gxx * gyy - gxy * gxy;
-		float dh = ux.x * uy.y - ux.y * uy.x;
-		float bb = dot(ux, ux) * gyy + dot(uy, uy) * gxx - 2.0 * dot(ux, uy) * gxy;
-		float radice = sqrt(max(bb * bb - 4.0 * dg * dh * dh, 0.0));
-		if (bb - radice < 0.2 * (bb + radice)) {   // uno più di 2,2 volte l'altro
-			// il piano vero della faccia: la normale dei vertici è lisciata coi fianchi, e proiettando con quella
-			// le testate venivano a righe verticali, come tronchi segati
-			vec3 piano = normalize(cross(px, py));
-			vec2 t = vec2(-piano.z, piano.x);
-			t = dot(t, t) > 0.01 ? normalize(t) : vec2(1.0, 0.0);
-			uv = abs(piano.y) > 0.75 ? v_mondo.xz * 0.5 : vec2(dot(v_mondo.xz, t), v_mondo.y) * 0.5;
-		}
-	}
+	// la tessitura è proiettata dal mondo, di qua o di là secondo dove guarda la faccia: seguendo le coordinate del
+	// modello le pietre si tiravano nelle curve e sulle testate. Fra le due proiezioni vince la pietra più alta,
+	// così il passaggio segue un giunto
+	vec3 faccia = normalize(cross(dFdx(v_mondo), dFdy(v_mondo)));
+	vec3 peso = abs(normalize(mix(faccia * sign(dot(faccia, nw)), nw, 0.3)));
+	vec2 uva = vec2(v_mondo.x, -v_mondo.y) * 0.5;
+	vec2 uvb = vec2(v_mondo.z, -v_mondo.y) * 0.5 + 0.43;
+	vec2 ax = dFdx(uva), ay = dFdy(uva), bx = dFdx(uvb), by = dFdy(uvb);
+	bool di_qua = (peso.z - peso.x) * 3.0 + (textureLod(pietre_n, uva, 3.0).a - textureLod(pietre_n, uvb, 3.0).a) * 0.8 > 0.0;
+	vec2 uv = di_qua ? uva : uvb;
 	float dist = length(CAMERA_POSITION_WORLD - v_mondo);
 	// più morbida solo lontano (la grana fitta luccicava); da vicino le pietre restano nette
 	float morbido = mix(1.0, 1.4, smoothstep(5.0, 14.0, dist));
-	vec2 g1 = dFdx(uv) * morbido, g2 = dFdy(uv) * morbido;
+	vec2 g1 = (di_qua ? ax : bx) * morbido, g2 = (di_qua ? ay : by) * morbido;
 #ifndef LEGGERA
 	float kp = 1.0 - smoothstep(7.0, 14.0, dist);
 	if (kp > 0.0) {
@@ -70,7 +60,7 @@ void fragment() {
 	vec3 c = textureGrad(pietre, uv, g1, g2).rgb;
 	float alt = nm.a;
 	// in cima la tessitura dei fianchi metteva le pietre di taglio: si prende dall'alto, con la terra fra i sassi
-	float cima = smoothstep(0.55, 0.85, nw.y);
+	float cima = smoothstep(0.55, 0.85, max(nw.y, peso.y));
 	if (cima > 0.0) {
 		vec2 pc = v_mondo.xz * 0.5;
 		pc = vec2(pc.x * 0.8 + pc.y * 0.6, pc.y * 0.8 - pc.x * 0.6) + 0.37;
@@ -120,6 +110,8 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.15;
 	// il rimbalzo caldo della terra sulle facce in piedi: senza, le fughe in ombra risultano nere
 	EMISSION = c * (vec3(0.19, 0.165, 0.14) * ora_giorno * (1.0 - cima * 0.7) + vec3(0.004, 0.008, 0.018) * ora_notte);
-	NORMAL_MAP = nm.rgb;
-	NORMAL_MAP_DEPTH = 0.85 * (1.0 - cima * 0.5);
+	// il rilievo, piegato lungo gli assi della stessa proiezione
+	vec2 piega = (nm.rg * 2.0 - 1.0) * 0.85 * (1.0 - cima * 0.8);
+	vec3 piegata = normalize(nw + (di_qua ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)) * piega.x + vec3(0.0, 1.0, 0.0) * piega.y);
+	NORMAL = normalize((VIEW_MATRIX * vec4(piegata, 0.0)).xyz);
 }
