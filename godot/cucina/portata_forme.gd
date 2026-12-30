@@ -19,6 +19,12 @@ static func metti(padre: Node3D, f: Array) -> void:
 		"frittata": _frittata(padre, StringName(str(f[1])), int(f[2]))
 		"ossobuco": _ossobuco(padre)
 		"tonnato": _tonnato(padre)
+		"melanzane": _melanzane(padre)
+		"patate": _patate(padre)
+		"crocchette": _crocchette(padre)
+		"ricciarelli": _ricciarelli(padre)
+		"minestrone": _minestrone(padre)
+		"pesce": _pesce(padre)
 		"cuddhura": _cuddhura(padre)
 		"cappelletti": _cappelletti(padre)
 
@@ -223,16 +229,12 @@ static func _vasetto(padre: Node3D, dentro: Color) -> void:
 	var vetro := ShaderMaterial.new()
 	vetro.shader = preload("res://cucina/vetro.gdshader")
 	vetro.render_priority = 1
-	Forme.pezzo(padre, Forme.tornio([Vector2(0.001, 0.0), Vector2(0.041, 0.0), Vector2(0.046, 0.008), Vector2(0.046, 0.07), Vector2(0.036, 0.08), Vector2(0.036, 0.09)], 36), vetro, Vector3(0, 0.007, 0))
-	Forme.pezzo(padre, Forme.tornio([Vector2(0.001, 0.002), Vector2(0.042, 0.004), Vector2(0.043, 0.064), Vector2(0.001, 0.066)], 36), Forme.materiale(dentro, 0.25), Vector3(0, 0.007, 0))
-	# il coperchio di carta col suo spago
-	Forme.pezzo(padre, Forme.tornio([Vector2(0.046, 0.084), Vector2(0.042, 0.096), Vector2(0.026, 0.099), Vector2(0.001, 0.1)], 36), _tinta(Color("e9ddc2")), Vector3(0, 0.007, 0))
-	var spago := TorusMesh.new()
-	spago.inner_radius = 0.037
-	spago.outer_radius = 0.041
-	spago.rings = 32
-	spago.ring_segments = 6
-	Forme.pezzo(padre, spago, _tinta(Color("8a5a2c")), Vector3(0, 0.092, 0))
+	var su := Vector3(0, 0.007, 0)
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.001, 0.0), Vector2(0.041, 0.0), Vector2(0.046, 0.008), Vector2(0.046, 0.068), Vector2(0.038, 0.078), Vector2(0.038, 0.086)], 36), vetro, su)
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.001, 0.002), Vector2(0.042, 0.004), Vector2(0.043, 0.064), Vector2(0.001, 0.066)], 36), Forme.materiale(dentro, 0.25), su)
+	# l'etichetta di carta e il coperchio di latta, basso
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.0468, 0.022), Vector2(0.0468, 0.047)], 36), _tinta(Color("e8d6ae")), su)
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.0405, 0.082), Vector2(0.0415, 0.091), Vector2(0.038, 0.0935), Vector2(0.001, 0.0935)], 36), Forme.materiale(Color("b79a58"), 0.35, 0.7), su)
 
 
 static func _liquore(padre: Node3D, dentro: Color) -> void:
@@ -319,10 +321,199 @@ static func _cuddhura(padre: Node3D) -> void:
 
 
 static func _cappelletti(padre: Node3D) -> void:
+	_brodo(padre, Color("c48c30"))
 	var forme := load("res://cucina/forma_forme.gd") as GDScript
-	for i in 15:
-		var k := sqrt((i + 0.5) / 15.0) * 0.07
-		var maglia: Mesh = forme.call(&"_cappelletto", 1.0, i, Color("e8c872"))
-		var p := Forme.pezzo(padre, maglia, Cibo.materiale(0.6), Vector3(cos(i * 2.39996) * k, 0.009 + 0.011 * float(i < 5), sin(i * 2.39996) * k))
+	var maglie: Array[Mesh] = []
+	for k in 4:
+		maglie.append(forme.call(&"_cappelletto", 1.0, k, Color("ecd07c")))
+	for i in 34:
+		var posto := _a_mucchio(i, 34, 0.066)
+		var p := Forme.pezzo(padre, maglie[i % 4], Cibo.materiale(0.45), Vector3(posto.x, 0.033 + 0.014 * posto.y, posto.z))
 		p.rotation.y = i * 2.7
+		p.rotation.x = 0.25 * Cibo.caso(i, 41)
+		p.scale = Vector3.ONE * 1.35
+
+
+# ---------------------------------------------------------------- tagliati e scolati
+
+
+## Il posto del pezzo `i` di `n` in un mucchio largo `raggio`: x e z in metri, y è lo strato (0, 1, 2)
+static func _a_mucchio(i: int, n: int, raggio: float) -> Vector3:
+	var da := 0
+	var strato := 0
+	var quanti := int(n * 0.6)
+	while i >= da + quanti and strato < 2:
+		da += quanti
+		strato += 1
+		quanti = int(n * 0.3) if strato == 1 else n - da
+	var k := sqrt((i - da + 0.5) / maxf(1.0, quanti)) * raggio * (1.0 - 0.33 * strato)
+	var a := (i - da) * 2.39996 + strato * 1.3
+	return Vector3(cos(a) * k, strato, sin(a) * k)
+
+
+## Un tocchetto un po' storto, ogni faccia col suo colore (rosolatura, buccia)
+static func _dado(seme: int, misura: float, facce: Array) -> ArrayMesh:  # facce: sopra, sotto, destra, sinistra, davanti, dietro
+	var v: Array[Vector3] = []
+	for i in 8:
+		var segni := Vector3(1 if i & 1 else -1, 1 if i & 2 else -1, 1 if i & 4 else -1)
+		v.append(segni * Vector3(0.5, 0.38, 0.5) * misura + Vector3(Cibo.caso(seme * 11 + i, 51), Cibo.caso(seme * 11 + i, 52), Cibo.caso(seme * 11 + i, 53)) * misura * 0.13)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lati := [[2, 3, 7, 6, Vector3.UP], [0, 1, 5, 4, Vector3.DOWN], [1, 3, 7, 5, Vector3.RIGHT], [0, 2, 6, 4, Vector3.LEFT], [4, 5, 7, 6, Vector3.BACK], [0, 1, 3, 2, Vector3.FORWARD]]
+	for k in 6:
+		var f: Array = lati[k]
+		_quadro(st, f[4], facce[k % facce.size()], v[f[0]], v[f[1]], v[f[2]], v[f[3]])
+	return st.commit()
+
+
+## `tagli` sono i colori delle sei facce dei vari tocchetti, che si alternano nel mucchio
+static func _tocchetti(padre: Node3D, quanti: int, misura: float, tagli: Array, raggio: float, quota: float, lucido: float) -> void:
+	var maglie: Array[Mesh] = []
+	for k in 6:
+		maglie.append(_dado(k, misura, tagli[k % tagli.size()]))
+	var m := Cibo.materiale(lucido)
+	for i in quanti:
+		var posto := _a_mucchio(i, quanti, raggio)
+		var p := Forme.pezzo(padre, maglie[i % 6], m, Vector3(posto.x, quota + misura * 0.62 * posto.y, posto.z))
+		p.rotation = Vector3(0.3 * Cibo.caso(i, 54), i * 2.1, 0.3 * Cibo.caso(i, 55))
+
+
+static func _sugo(padre: Node3D, colore: Color, raggio: float) -> void:
+	Forme.pezzo(padre, Forme.tornio([Vector2(raggio, 0.0), Vector2(raggio * 0.86, 0.004), Vector2(0.001, 0.0055)], 44), Forme.materiale(colore, 0.2), Vector3(0, 0.0062, 0))
+
+
+## Il brodo nella scodella di coccio, chiaro e lucido
+static func _brodo(padre: Node3D, colore: Color) -> void:
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.131, 0.03), Vector2(0.11, 0.0325), Vector2(0.001, 0.033)], 48), Forme.materiale(colore, 0.1))
+
+
+## Melanzane a pezzi, con la buccia da un lato, nel pomodoro
+static func _melanzane(padre: Node3D) -> void:
+	_sugo(padre, Color("a82e14"), 0.094)
+	var buccia := Color("3c1446")
+	var a := Color("b98444")
+	var b := Color("8e5a26")
+	_tocchetti(padre, 30, 0.022, [[buccia, b, a, b, a, b], [a, b, b, a, buccia, b], [buccia, b, b, a, buccia, a], [b, a, buccia, b, a, b]], 0.062, 0.018, 0.3)
+	for k in 2:
+		var f := Forme.pezzo(padre, Cibo.maglia(&"basilico"), Cibo.materiale(0.5), Vector3(0.016 - 0.034 * k, 0.048, 0.01 * k))
+		f.rotation.y = 1.0 + 2.4 * k
+
+
+## Patate a tocchetti rosolate, sul piatto asciutto
+static func _patate(padre: Node3D) -> void:
+	var oro := Color("f4c458")
+	var cotta := Color("c07a1e")
+	_tocchetti(padre, 32, 0.021, [[cotta, oro, oro, cotta, oro, oro], [oro, oro, cotta, oro, cotta, oro], [Color("e2a232"), oro, oro, oro, cotta, cotta]], 0.064, 0.015, 0.45)
+	_granelli(padre, Color("4f7022"), 26, 0.045, 0.043, 0.0038)
+
+
+## Cilindri impanati e dorati, a piramide, con lo spicchio di limone
+static func _crocchette(padre: Node3D) -> void:
+	var tinta := func(i: int, a: float) -> Color:
+		return Color("e0a03c").lerp(Color("a85c18"), clampf(sin(a * 3.0 + i * 2.1) * sin(a * 5.0 - i * 3.3) * 1.6, 0.0, 1.0))
+	var profilo := [Vector2(0.001, -0.031), Vector2(0.01, -0.029), Vector2(0.0138, -0.022), Vector2(0.014, 0.0), Vector2(0.0138, 0.022), Vector2(0.01, 0.029), Vector2(0.001, 0.031)]
+	var maglia := Forme.grumi(Forme.tornio(profilo, 18, tinta), 0.0006)
+	for i in 5:
+		var z := (i - 1.0) * 0.039 if i < 3 else (i - 3.5) * 0.039
+		var p := Forme.pezzo(padre, maglia, Cibo.materiale(0.65), Vector3(0.008 * sin(i * 2.7) - 0.012, 0.0235 if i < 3 else 0.051, z - 0.004))
+		p.transform.basis = Basis(Vector3.UP, 0.22 + 0.12 * sin(i * 4.3)) * Basis(Vector3.BACK, PI / 2.0) * Basis(Vector3.UP, i * 1.9)
 		p.scale = Vector3.ONE * 1.2
+	var spicchio := Forme.pezzo(padre, _settore(0.034, 0.014, -0.55, 0.55, Vector3.ZERO, Color("fbe88a"), Color("f0c818"), Color("fdf2b0")), Cibo.materiale(0.3), Vector3(0.058, 0.009, 0.04))
+	spicchio.rotation.y = 0.7
+
+
+## Il ricciarello: una losanga morbida, bianca di zucchero sopra e dorata di fianco
+static func _losanga() -> ArrayMesh:
+	const LATI := 24
+	var strati := [[0.9, 0.0, Color("9c6226")], [1.0, 0.007, Color("bc8038")], [0.82, 0.0155, Color("dcae66")], [0.001, 0.0185, Color("ecca8c")]]
+	var punto := func(j: int, k: float, y: float) -> Vector3:
+		var a := j * TAU / LATI
+		return Vector3(signf(cos(a)) * pow(absf(cos(a)), 1.45) * 0.031 * k, y, signf(sin(a)) * pow(absf(sin(a)), 1.45) * 0.019 * k)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for s in strati.size() - 1:
+		var sotto: Array = strati[s]
+		var su: Array = strati[s + 1]
+		for j in LATI:
+			var a := (j + 0.5) * TAU / LATI
+			var n := Vector3(cos(a), 0.5 + 1.4 * s, sin(a)).normalized()
+			_quadro(st, n, su[2], punto.call(j, sotto[0], sotto[1]), punto.call(j + 1, sotto[0], sotto[1]), punto.call(j + 1, su[0], su[1]), punto.call(j, su[0], su[1]))
+	return st.commit()
+
+
+static func _ricciarelli(padre: Node3D) -> void:
+	var maglia := _losanga()
+	var m := Cibo.materiale(0.75)
+	var zucchero := _tinta(Color("fffaf0"))
+	var velo := Forme.tornio([Vector2(0.0022, 0.0), Vector2(0.001, 0.0008)], 6)
+	for i in 10:
+		var a := i * TAU / 7.0
+		var dove := Vector3(cos(a) * 0.05, 0.007, sin(a) * 0.05)
+		if i >= 7:
+			a = (i - 7) * TAU / 3.0 + 0.5
+			dove = Vector3(cos(a) * 0.019, 0.019, sin(a) * 0.019)
+		var p := Forme.pezzo(padre, maglia, m, dove)
+		p.rotation.y = -a
+		p.scale = Vector3.ONE * 1.08
+		for k in 16:  # lo zucchero a velo, a puntini su ognuno
+			var q := Vector2(cos(k * 2.39996), sin(k * 2.39996)) * sqrt((k + 0.5) / 16.0)
+			Forme.pezzo(p, velo, zucchero, Vector3(q.x * 0.018, 0.0184 - 0.003 * q.length(), q.y * 0.01))
+
+
+## Verdure a dadini e fagioli nel brodo chiaro
+static func _minestrone(padre: Node3D) -> void:
+	_brodo(padre, Color("c99c46"))
+	var verdure := [Color("e8761a"), Color("f0d478"), Color("7ca838"), Color("4e7a24"), Color("c8321c"), Color("b4cc70")]
+	for k in verdure.size():
+		var v: Color = verdure[k]
+		var dado := _dado(k, 0.0145, [v.lightened(0.1), v, v.darkened(0.12), v.darkened(0.12), v, v])
+		for i in 11:
+			var n := i * 6 + k
+			var r := sqrt((n + 0.5) / 66.0) * 0.104
+			var p := Forme.pezzo(padre, dado, Cibo.materiale(0.3), Vector3(cos(n * 2.39996) * r, 0.0345 + 0.004 * absf(Cibo.caso(n, 61)), sin(n * 2.39996) * r))
+			p.rotation = Vector3(0.4 * Cibo.caso(n, 62), n * 1.7, 0.4 * Cibo.caso(n, 63))
+	var fagiolo := Cibo._palla(Vector3(0.0085, 0.0055, 0.0058), Color("d8c090"), Color("f2e6c4"), 0.08, 3, 10)
+	for i in 16:
+		var r := sqrt((i + 0.5) / 16.0) * 0.09
+		Forme.pezzo(padre, fagiolo, Cibo.materiale(0.35), Vector3(cos(i * 2.39996 + 1.0) * r, 0.039, sin(i * 2.39996 + 1.0) * r)).rotation.y = i * 2.9
+
+
+## Il pesce intero, sul fianco: dorso scuro, pancia chiara, coda a forchetta, l'occhio e le fette di limone
+static func _pesce(padre: Node3D) -> void:
+	const FETTE := 16
+	const GIRO := 14
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var punto := func(i: int, j: int) -> Vector3:
+		var t := float(i) / FETTE  # dalla coda al muso
+		var w := maxf(0.0075, 0.031 * pow(maxf(0.0, sin(PI * (0.06 + 0.91 * t))), 1.1))
+		if i == FETTE:
+			w = 0.001
+		var a := j * TAU / GIRO
+		return Vector3(-0.07 + 0.15 * t, 0.012 + sin(a) * w * 0.42, cos(a) * w)
+	for i in FETTE:
+		for j in GIRO:
+			var a := (j + 0.5) * TAU / GIRO
+			var z := cos(a)  # -1 il dorso, 1 la pancia
+			var tinta := Color("5c7486") if z < -0.5 else (Color("9fb0b8") if z < 0.2 else Color("e6e2d6"))
+			if i >= FETTE - 4 and i < FETTE - 3:
+				tinta = tinta.darkened(0.3)  # la branchia
+			_quadro(st, Vector3(0, sin(a), cos(a)), tinta, punto.call(i, j), punto.call(i + 1, j), punto.call(i + 1, j + 1), punto.call(i, j + 1))
+	var coda := Color("5c7486")
+	for lato: float in [-1.0, 1.0]:
+		_tri(st, Vector3.UP, coda, Vector3(-0.066, 0.012, 0.0), Vector3(-0.1, 0.01, 0.03 * lato), Vector3(-0.082, 0.011, 0.0))
+	_tri(st, Vector3.UP, coda.darkened(0.1), Vector3(-0.02, 0.014, -0.027), Vector3(0.012, 0.014, -0.028), Vector3(-0.012, 0.012, -0.042))
+	Forme.pezzo(padre, st.commit(), Cibo.materiale(0.3), Vector3(0.008, 0.006, -0.012))
+	var occhio := Vector3(0.065, 0.0275, -0.018)
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.0062, 0.0), Vector2(0.001, 0.002)], 16), _tinta(Color("e8d8a0")), occhio)
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.0034, 0.0), Vector2(0.001, 0.0016)], 12), _tinta(Color("181410")), occhio + Vector3(0, 0.0016, 0))
+	for k in 3:
+		var fetta := Node3D.new()
+		fetta.position = Vector3(-0.038 + 0.03 * k, 0.033, -0.01)
+		fetta.rotation.z = 0.12 - 0.1 * k
+		padre.add_child(fetta)
+		Forme.pezzo(fetta, Forme.tornio([Vector2(0.015, 0.0), Vector2(0.0148, 0.0022), Vector2(0.001, 0.0022)], 20), _tinta(Color("f2c81c")))
+		Forme.pezzo(fetta, Forme.tornio([Vector2(0.012, 0.0), Vector2(0.001, 0.0006)], 8), _tinta(Color("faedA0")), Vector3(0, 0.0023, 0))
+	var patata := Cibo._palla(Vector3(0.018, 0.013, 0.015), Color("e6b84e"), Color("f6d980"), 0.1, 9, 16)
+	for k in 4:
+		Forme.pezzo(padre, patata, Cibo.materiale(0.5), Vector3(-0.045 + 0.033 * k, 0.018, 0.045 + 0.006 * (k % 2))).rotation.y = k * 1.9

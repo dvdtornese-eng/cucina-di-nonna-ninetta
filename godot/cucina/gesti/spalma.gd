@@ -135,7 +135,7 @@ func _dipingi(dove: Vector2) -> void:
 ## Quello che si copre: teglia di ferro (con o senza sfoglia), stampo alto, torta, fette di pane, costolette
 func _fai_base() -> void:
 	var rame := Cibo.dice(testo_passo(), "rame")
-	var ferro := Forme.materiale(Color("b46a3c") if rame else Color("5f5a55"), 0.35, 0.6)
+	var ferro := Forme.materiale(Color("b46a3c") if rame else Color("6e665e"), 0.6, 0.25)  # opaco, è ferro vecchio
 	var frolla := Forme.materiale(Color("e3b968"), 0.8)
 	match che_base:
 		&"teglia":

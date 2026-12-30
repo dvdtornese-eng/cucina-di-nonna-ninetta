@@ -13,7 +13,9 @@ func before_all() -> void:
 	# nomi che hanno una forma loro e nel ricettario di prova non ci sono
 	for x: Array in [["Torta di ricotta", "dolci"], ["Crostate", "dolci"], ["Zuppa inglese", "dolci"], ["Latte brûlé", "dolci"],
 			["Nocino", "bevande"], ["Sapa", "conserve"], ["Maionese", "salse"], ["Frittata di cipolle", "secondi"], ["Ossobuco", "secondi"],
-			["Cuddhura con l'uovo", "feste"], ["Cappelletti all'uso di Romagna", "pasta"], ["Amaretti", "dolci"], ["Risotto coi funghi", "risotti"]]:
+			["Cuddhura con l'uovo", "feste"], ["Cappelletti all'uso di Romagna", "pasta"], ["Amaretti", "dolci"], ["Risotto coi funghi", "risotti"],
+			["Minestrone", "minestre"], ["Pesce lesso", "secondi"], ["Crocchette di patate", "fritti"], ["Patate sauté", "verdure"], ["Melanzane in umido", "verdure"],
+			["Ricciarelli di Siena", "dolci"], ["Vitello tonnato", "secondi"]]:
 		_ricette.append({"slug": x[0], "titolo": x[0], "categoria": x[1]})
 
 
