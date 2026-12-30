@@ -376,9 +376,20 @@ void fragment() {
 		c = mix(c, petalo, mix(punto, prato * 0.14, smoothstep(14.0, 40.0, dist)));
 	}
 
-	// scoglio: placche di calcare chiaro che affiorano in riva
-	float scoglio = riva * smoothstep(0.68, 0.9, texture(rumore, xz / 14.0).g + (n_vicino - 0.5) * 0.6);
-	c = mix(c, vec3(0.27, 0.23, 0.165) * (0.8 + 0.4 * texture(rumore, xz / 3.1).b), scoglio * 0.35);
+	// scoglio: placche di calcare chiaro che affiorano in riva; fra l'una e l'altra i cespi bassi
+	float scoglio = riva * smoothstep(0.56, 0.76, texture(rumore, xz / 14.0).g + (n_vicino - 0.5) * 0.6);
+	if (riva > 0.01) {
+		vec4 sc = texture(rumore, xz / 3.1 + 0.31);
+		// il calcare è chiaro, bucherellato, con l'orlo un filo in ombra
+		vec4 buchi = texture(rumore, xz / 0.9 + 0.13);
+		vec3 calcare = vec3(0.42, 0.36, 0.255) * (0.76 + 0.48 * sc.b) * (0.85 + 0.3 * n2);
+		calcare *= 1.0 - 0.28 * smoothstep(0.66, 0.84, buchi.b) * (1.0 - smoothstep(0.02, 0.06, fw_m));
+		calcare *= 1.0 - 0.22 * (1.0 - smoothstep(0.35, 0.75, scoglio));
+		c = mix(c, calcare, scoglio * 0.85);
+		vec4 mc = texture(rumore, xz / 4.4 + 0.77);
+		float cespo = smoothstep(0.62, 0.76, mc.r + (sc.g - 0.5) * 0.5) * riva * (1.0 - scoglio) * step(-0.1, v_mondo.y);
+		c = mix(c, vec3(0.055, 0.085, 0.028) * (0.6 + 1.3 * sc.a), cespo * 0.88);
+	}
 
 	// sassolini e foglie secche vicino a chi guarda, uno per uno (una cella, al più un pezzo): la terra ha rilievo
 	float sopra_k = 0.0;          // quanto il punto è coperto da un sasso o da una foglia
@@ -388,7 +399,8 @@ void fragment() {
 	if (ghiaia > 0.02) {
 		vec2 g = xz / 0.11 + 7.3;
 		vec2 id = floor(g);
-		if (caso(id + 21.0) < 0.1 + 0.34 * smoothstep(0.5, 0.8, n_vicino) + 0.2 * riva) {
+		// a mucchi: fitti in qualche chiazza, quasi assenti altrove
+		if (caso(id + 21.0) < 0.03 + 0.5 * smoothstep(0.55, 0.85, n_vicino) + 0.12 * riva) {
 			vec2 q = fract(g) - 0.5 - (vec2(caso(id + 2.2), caso(id + 4.4)) - 0.5) * 0.28;
 			float ang = caso(id + 6.1) * TAU;
 			mat2 giro = mat2(vec2(cos(ang), -sin(ang)), vec2(sin(ang), cos(ang)));
@@ -396,10 +408,14 @@ void fragment() {
 			vec2 misura = vec2(r, r * 0.68);
 			vec2 e = giro * q / misura;
 			float fc = fw_m / 0.11 / r;
-			float sasso = (1.0 - smoothstep(1.0 - fc, 1.0 + fc, length(e))) * step(0.02, ghiaia);
+			// l'orlo irregolare: tondi e uguali parevano semi sparsi
+			float angolo = atan(e.y, e.x);
+			float orlo_s = length(e) * (1.0 + 0.2 * sin(angolo * 3.0 + ang * 5.0) + 0.11 * sin(angolo * 5.0 + ang * 11.0));
+			float sasso = (1.0 - smoothstep(1.0 - fc, 1.0 + fc, orlo_s)) * step(0.02, ghiaia);
 			float piede = (1.0 - smoothstep(0.9, 1.7, length(giro * (q - vec2(0.035, 0.05)) / misura))) * (1.0 - sasso);
-			vec3 tinta = caso(id + 11.0) < 0.65 ? vec3(0.45, 0.39, 0.27) : vec3(0.3, 0.2, 0.11);
-			tinta *= (0.75 + 0.5 * caso(id + 13.0)) * (1.0 - 0.2 * dot(e, e));
+			vec3 tinta = caso(id + 11.0) < 0.82 ? vec3(0.46, 0.4, 0.29) : vec3(0.34, 0.25, 0.16);
+			// un fianco al sole e l'altro in ombra
+			tinta *= (0.75 + 0.5 * caso(id + 13.0)) * (1.0 - 0.15 * dot(e, e)) * (1.0 - 0.28 * dot(transpose(giro) * e, vec2(0.6, 0.8)));
 			c *= 1.0 - 0.3 * piede * min(ghiaia * 2.0, 1.0);
 			sopra_k = sasso * min(ghiaia * 2.0, 1.0);
 			c = mix(c, tinta, sopra_k);
