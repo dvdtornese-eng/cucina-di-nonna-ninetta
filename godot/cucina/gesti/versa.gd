@@ -42,6 +42,7 @@ var _ammollo: Array[MultiMeshInstance3D] = []
 var _farina: MeshInstance3D  ## il mucchio su cui si versa
 var _teglia := false  ## teglia o tiella: coccio basso e largo, non la pentola
 var _ferro := false  ## frittate: si versa nel tegame di ferro, e ciò che c'era resta a vista
+var _via := 0.0  ## da quanto il gesto è finito
 var _galla: Array[Node3D] = []  ## la cipolla o gli spinaci della padella, che salgono con le uova
 var _solidi := false  ## si mettono solo pezzi: cadono dalla ciotola, senza filo di liquido
 var _cade: Array = []  ## per ogni pezzo: [multimesh, indice, posto, quanto è sceso (-1 = non ancora), da dove]
@@ -673,12 +674,16 @@ func _process(delta: float) -> void:
 	elif _ferro:
 		misure = [0.096, 0.112, 0.01, R * 0.5, 0.025]
 	_dove = _dove.lerp(Vector3(dito.x, 0, dito.z).limit_length(misure[3]), 1.0 - exp(-delta * 9.0))
-	_china = move_toward(_china, 1.0 if premuto else 0.0, delta * 3.5)
+	_china = move_toward(_china, 1.0 if premuto and fatto < 1.0 else 0.0, delta * 3.5)
 	var spruzzo := modo != &"sprinkle" and not _solidi
 	# il beccuccio (a sinistra della brocca) sta sopra il punto scelto
 	# in attesa sta più sopra la pentola, sennò sul telefono il manico e la mano uscivano dallo schermo
 	var meta := _dove + Vector3(lerpf(0.04, 0.075, _china) if spruzzo else 0.035, (0.19 + float(misure[4])) if spruzzo else 0.16, 0)
-	_brocca.position = _brocca.position.lerp(meta, 1.0 - exp(-delta * 10.0))
+	if fatto >= 1.0:  # finito: la mano si raddrizza e porta via la brocca, non restano a mezz'aria
+		_via += delta
+		if _via > 0.35:
+			meta = Vector3(0.85, 0.34, 0.04)
+	_brocca.position = _brocca.position.lerp(meta, 1.0 - exp(-delta * (6.0 if _via > 0.35 else 10.0)))
 	_brocca.rotation.z = _china * deg_to_rad(68.0 if spruzzo else 62.0)
 	if not spruzzo and premuto and not calmo:
 		_brocca.rotation.z += sin(Time.get_ticks_msec() * 0.03) * 0.1
