@@ -151,6 +151,14 @@ void muratura(float tipo, vec3 l, vec3 n, float alto, float cotta, float aa, ino
 			float chiazze = macchia(l.xz * 3.1 + tono * 17.0) * 0.6 + macchia(l.xz * 13.0) * 0.4;
 			base *= 0.87 + 0.26 * chiazze;
 			if (fine > 0.0) base *= 1.0 - 0.15 * smoothstep(0.74, 0.95, macchia(l.xz * 57.0)) * fine;
+			// l'uso: aloni larghi che passano da una lastra all'altra
+			base *= 1.0 - 0.17 * smoothstep(0.5, 0.84, macchia(l.xz * 1.15 + 3.0));
+			if (!cantina) {
+				// qualche lastra di un'altra cava, e la via battuta dalla porta al tavolo
+				if (tono < 0.18) base *= vec3(0.84, 0.82, 0.8);
+				float via = (1.0 - smoothstep(0.3, 1.1, abs(l.x + 0.3) + (macchia(l.xz * 2.6) - 0.5) * 0.8)) * smoothstep(0.0, 1.1, l.z);
+				base *= mix(vec3(1.0), vec3(0.83, 0.77, 0.68), via * 0.8);
+			}
 			float giunto = 1.0 - smoothstep(0.003, 0.004 + aa, d);
 			float smusso = 1.0 - smoothstep(0.0, 0.028, d);
 			col = mix(base * (1.0 - 0.14 * smusso), lin(vec3(0.46, 0.39, 0.30)), giunto);

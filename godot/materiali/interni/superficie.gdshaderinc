@@ -309,6 +309,16 @@ void fragment() {
 
 	// il legno scuro e il ferro, sotto la luce calda, diventavano macchie nere: la sera si alzano solo loro
 	col += vec3(1.0, 0.85, 0.75) * 0.18 * (1.0 - ora_giorno) * (1.0 - smoothstep(0.05, 0.28, dot(col, vec3(0.25, 0.65, 0.1))));
+	// il fondo del focolare è nero fin giù, anche la sera (dopo lo schiarimento qui sopra)
+	if (fuliggine) {
+		vec3 v = mondo - casa_origine;
+		float fondo = step(0.7, normale_mondo.z) * (1.0 - smoothstep(0.7, 0.85, abs(v.x - 0.05))) * (1.0 - smoothstep(-2.35, -2.2, v.z))
+			* (1.0 - smoothstep(1.4, 1.6, v.y));
+		if (fondo > 0.0) {
+			float chiazze = rumore3(v * 4.0) * 0.6 + rumore3(v * 11.0) * 0.4;
+			col = mix(col, vec3(0.05, 0.036, 0.028), fondo * clamp(0.45 + 0.5 * smoothstep(0.1, 0.9, v.y + (chiazze - 0.5) * 0.9) + (chiazze - 0.5) * 0.5, 0.0, 0.94));
+		}
+	}
 	// a lume di lampada e di fiamma i rossi paiono accesi: la sera il colore delle cose si smorza un poco
 	ALBEDO = mix(col, vec3(dot(col, vec3(0.25, 0.65, 0.1))), 0.4 * (1.0 - ora_giorno));
 	ROUGHNESS = r;

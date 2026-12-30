@@ -271,20 +271,26 @@ void fragment() {
 	c = mix(c, vec3(0.05, 0.085, 0.018) * (0.6 + 1.2 * n2), terra_umida * smoothstep(0.56, 0.8, n_vicino) * (b.x + 0.5 * b.w) * 0.42);
 	// le vigne della masseria (i filari di mondo/verde corrono lungo x): terra smossa sotto le viti, fra un filare
 	// e l'altro l'erba d'inverno. Senza, erano due rettangoli rossi tutti uguali.
-	float vigna_o = step(-29.4, xz.x) * step(xz.x, -4.1) * step(6.2, xz.y) * step(xz.y, 22.4);
-	float vigna_e = step(17.2, xz.x) * step(xz.x, 36.2) * step(5.2, xz.y) * step(xz.y, 22.8);
-	if (vigna_o + vigna_e > 0.5) {
-		float passo_v = mix(1.6, 1.611, vigna_o);
-		float dal_filare = abs(fract((xz.y - mix(6.0, 7.0, vigna_o)) / passo_v + 0.5) - 0.5) * passo_v;
+	// gli orli sfumati e mossi: a filo i due rettangoli si vedevano dall'alto
+	vec2 ov = xz + (vec2(n_fine.g, n_fine.b) - 0.5) * 1.5;
+	float vigna_o = smoothstep(-29.9, -28.9, ov.x) * smoothstep(-3.6, -4.8, ov.x) * smoothstep(5.7, 6.7, ov.y) * smoothstep(22.9, 21.9, ov.y);
+	float vigna_e = smoothstep(16.7, 17.7, ov.x) * smoothstep(36.7, 35.7, ov.x) * smoothstep(4.7, 5.7, ov.y) * smoothstep(23.3, 22.3, ov.y);
+	if (vigna_o + vigna_e > 0.01) {
+		float e_o = step(xz.x, 6.0);
+		float passo_v = mix(1.6, 1.611, e_o);
+		float dal_filare = abs(fract((xz.y - mix(6.0, 7.0, e_o)) / passo_v + 0.5) - 0.5) * passo_v;
 		float fv = fwidth(xz.y);
-		float erboso = smoothstep(0.32 - fv, 0.52 + fv, dal_filare + (n_fine.r - 0.5) * 0.65) * smoothstep(0.32, 0.66, n_medio.g + (n_vicino - 0.5) * 0.9);
-		vec3 cover = mix(vec3(0.075, 0.14, 0.022), vec3(0.19, 0.2, 0.05), n_vicino) * (0.75 + 0.5 * n2);
+		float ciuffi = texture(rumore, xz / 2.4 + 0.63).g;
+		float erboso = smoothstep(0.32 - fv, 0.52 + fv, dal_filare + (n_fine.r - 0.5) * 0.65) * smoothstep(0.3, 0.75, ciuffi + (n_vicino - 0.5) * 0.9);
+		vec3 cover = mix(vec3(0.12, 0.17, 0.05), vec3(0.28, 0.27, 0.09), n_vicino) * (0.75 + 0.5 * n2);
+		cover *= 0.72 + 0.56 * texture(rumore, xz / 0.9 + 0.19).b;
 		cover = mix(cover, vec3(lumin(cover)) * vec3(1.8, 1.45, 0.75), erba_secca);
-		float quanto = b.x + b.w * 0.6;
+		float quanto = (b.x + b.w * 0.6) * min(1.0, vigna_o + vigna_e);
 		c = mix(c, c * vec3(1.32, 1.18, 1.02), quanto * 0.6);
-		c = mix(c, cover, erboso * quanto * 0.92);
+		c = mix(c, vec3(lumin(c)) * vec3(1.3, 0.98, 0.78), quanto * 0.3);
+		c = mix(c, cover, erboso * quanto * 0.8);
 		// il rilievo della porca: un fianco al sole, l'altro in ombra, e la riga scura ai piedi delle viti
-		c *= 1.0 + quanto * (0.14 * sin((xz.y - mix(6.0, 7.0, vigna_o)) / passo_v * TAU) - 0.3 * (1.0 - smoothstep(0.04, 0.3 + fv, dal_filare)));
+		c *= 1.0 + quanto * (0.14 * sin((xz.y - mix(6.0, 7.0, e_o)) / passo_v * TAU) - 0.3 * (1.0 - smoothstep(0.04, 0.3 + fv, dal_filare)));
 	}
 
 	// la campagna d'inverno: ogni appezzamento ha due colture (grano appena nato a righe, terra rossa arata,
@@ -470,6 +476,13 @@ void fragment() {
 		c = mix(c, c0.rgb * 0.95, rado * prato_q * 0.65);
 		c = mix(c, c * vec3(1.22, 1.08, 0.72), smoothstep(0.58, 0.88, p2.b) * (1.0 - fitto) * prato_q * 0.5);
 		c *= 1.0 + prato_q * (p2.a - 0.5) * 0.22;
+		// zone larghe di erba secca, color paglia
+		float secca = smoothstep(0.52, 0.8, texture(rumore, xz / 19.0 + 0.11).g + (p2.r - 0.5) * 0.2);
+		c = mix(c, vec3(lumin(c)) * vec3(1.55, 1.28, 0.78), secca * prato_q * 0.6);
+		// dove si passa (intorno al lastricato) e al piede dei muri l'erba è consumata e affiora la terra
+		float calpestio = smoothstep(0.03, 0.28, textureLod(miscela, clamp(p + (p1.rb - 0.5) * 1.6 / RETT_L, 0.0, 1.0), 3.0).b);
+		float al_piede = 1.0 - smoothstep(0.55, 0.95, mix(1.0, mappe.r, step(abs(uv_mappa(xz).x - 0.5), 0.5) * step(abs(uv_mappa(xz).y - 0.5), 0.5)));
+		c = mix(c, c3.rgb * (0.85 + 0.3 * p2.g), max(calpestio * 0.8, al_piede * 0.85) * prato_q);
 	}
 
 	// piede scuro sotto edifici, muretti e pozzo (solo dentro la mappa)
