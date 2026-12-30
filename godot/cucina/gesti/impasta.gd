@@ -35,6 +35,7 @@ func prepara() -> void:
 	var tinte := tinte_pasta(self)
 	_mat.set_shader_parameter(&"colore_ruvido", tinte[0])
 	_mat.set_shader_parameter(&"colore_liscio", tinte[1])
+	_mat.set_shader_parameter(&"colore_farina", (tinte[0] as Color).lerp(Color.WHITE, 0.35))  # la farina che ha addosso è la sua
 	if _macinato(self):
 		_mat.set_shader_parameter(&"colore_farina", Color("d3ac6a"))
 		_mat.set_shader_parameter(&"macinato", 1.0)
@@ -78,7 +79,7 @@ static func tinte_pasta(g: GestoMani) -> Array:
 		return [Color("e8d49c"), Color("ebcb80")]
 	if g.ha_parola(["patat", "gnocch", "pecorino"]) or "gnocchi" in g.ricetta_nome:
 		return [Color("e9dcb0"), Color("e9d494")]
-	if g.ha_parola(["lievito", "pittul"]) or "pittule" in g.ricetta_nome:
+	if (g.ha_parola(["lievito", "pittul"]) and not testo.contains("semola")) or "pittule" in g.ricetta_nome:
 		return [Color("e4dcc4"), Color("eadcb6")]
 	return [Color("e0cd98"), Color("e2c478")]  # semola e acqua
 
@@ -124,9 +125,9 @@ func guida(t: float) -> Vector3:
 	return Vector3(sin(t * 2.3) * 0.02, piano, -0.02 + sin(t * 5.0) * 0.06)
 
 
-## Quanto è grande la palla adesso (nasce mentre la fontana crolla)
+## Quanto è grande la palla adesso: raccoglie la farina della fontana un po' per volta, e a crescere piano è il volume
 func _grande() -> float:
-	return lerpf(0.42, 1.0, smoothstep(0.03, 0.34, fatto))
+	return pow(lerpf(0.22, 1.0, smoothstep(0.03, 0.42, fatto)), 1.0 / 3.0)
 
 
 ## Le mani: una preme dove sta il dito e l'altra tiene la pasta dal suo lato; ferme, la tengono in mezzo

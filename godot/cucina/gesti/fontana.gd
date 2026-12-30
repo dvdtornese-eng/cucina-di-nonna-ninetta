@@ -148,10 +148,10 @@ func _pozza(colore: Color, r: float, dove: Vector3) -> void:
 
 ## Quanto è già entrata nell'impasto: 0 intatta, 1 sparita
 func assorbi(k: float) -> void:
-	var anello := 1.0 - smoothstep(0.02, 0.17, k)
+	var anello := 1.0 - smoothstep(0.02, 0.34, k)
 	_anello.visible = anello > 0.02
 	# stringendosi resta un mucchietto e finisce sotto la palla: spianato, pareva un disco di carta
-	_anello.scale = Vector3(lerpf(0.2, 1.0, anello), lerpf(0.35, 1.0, anello), lerpf(0.2, 1.0, anello))
+	_anello.scale = Vector3(lerpf(0.4, 1.0, anello), lerpf(0.3, 1.0, anello), lerpf(0.4, 1.0, anello))
 	var cose := 1.0 - smoothstep(0.0, 0.13, k)
 	_dentro.visible = cose > 0.03
 	_dentro.scale = Vector3(lerpf(0.5, 1.0, cose), maxf(0.02, cose), lerpf(0.5, 1.0, cose))
