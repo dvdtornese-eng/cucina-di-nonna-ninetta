@@ -9,13 +9,20 @@ const TOLTA := 0.9  ## quanta parte della curva si toglie
 const DEL_COLLO := 0.55  ## il collo si raddrizza meno: la testa deve restare sul lavoro
 const PIEGA_MAX := 0.75  ## rad: oltre non si piega in due, scende sulle ginocchia
 const OLTRE := 0.3  ## quanta parte della piega oltre il massimo resta
+## la mano che non lavora (la sinistra): in questi tratti della clip non resta per aria né dietro la schiena
+const RIPOSO := {&"Orto": [1.2, 4.2, &"ginocchio"], &"Focolare": [0.9, 7.2, &"fianco"]}
+const SGUARDO_GIU := 0.75  ## rad: accovacciata, di quanto china il capo su quel che coglie (il resto lo fanno gli occhi)
+const SALITA := 0.7  ## s: quanto ci mette la mano ad appoggiarsi e a staccarsi
 
+var chinata := 0.0  ## 0…1: quanto è accovacciata adesso
 var _sk: Skeleton3D
 var _anca := -1
 var _basse: Array[int] = []  ## le vertebre che si raddrizzano
 var _collo := -1
 var _testa := -1
 var _arti: Array = []  ## [sopra, sotto, estremità] di gambe e braccia
+var _mano_dritta := Basis.IDENTITY  ## la mano sinistra a riposo: dita in fuori, palmo in giù
+var _testa_dritta := Basis.IDENTITY
 
 
 func prepara(sk: Skeleton3D) -> void:
@@ -27,6 +34,8 @@ func prepara(sk: Skeleton3D) -> void:
 	for nomi: Array in [["UpLeg", "Leg", "Foot"], ["Arm", "ForeArm", "Hand"]]:
 		for lato: String in ["Left", "Right"]:
 			_arti.append(nomi.map(func(n: String) -> int: return sk.find_bone("mixamorig_%s%s" % [lato, n])))
+	_mano_dritta = sk.get_bone_global_rest(_arti[2][2]).basis.orthonormalized()
+	_testa_dritta = sk.get_bone_global_rest(_testa).basis.orthonormalized()
 
 
 ## di quanto è curva adesso la schiena (rad), dal bacino alla base del collo
@@ -42,6 +51,7 @@ func applica() -> void:
 	var collo := _sk.get_bone_global_pose(_collo).origin
 	var verso := (collo - anca.origin).normalized()
 	var piega := verso.angle_to(Vector3.UP)
+	chinata = smoothstep(PIEGA_MAX, 1.4, piega)
 	if quanto <= LIBERA and piega <= PIEGA_MAX:
 		return
 	var k := TOLTA * smoothstep(LIBERA, PIENA, quanto)
@@ -59,9 +69,82 @@ func applica() -> void:
 	var padre := _sk.get_bone_parent(_anca)
 	var sopra := _sk.get_bone_global_pose(padre) if padre >= 0 else Transform3D.IDENTITY
 	_sk.set_bone_pose_position(_anca, sopra.affine_inverse() * (_sk.get_bone_global_pose(_anca).origin + scarto))
-	_ruota(_testa, testa)
+	_ruota(_testa, testa.slerp(_su_cosa(mete[3].origin), chinata))
 	for i in _arti.size():
 		_arto(_arti[i], mete[i])
+
+
+## il capo rivolto a quel punto, diritto (senza il collo storto) e mai girato oltre una spalla
+func _su_cosa(punto: Vector3) -> Quaternion:
+	var a := punto - _sk.get_bone_global_pose(_testa).origin
+	var lato := clampf(atan2(a.x, maxf(a.z, 0.15)), -0.5, 0.5)
+	var piano := Vector3(sin(lato), 0.0, cos(lato))
+	var china := clampf(atan2(-a.y, Vector2(a.x, a.z).length()), 0.0, SGUARDO_GIU)
+	var avanti := piano * cos(china) + Vector3.DOWN * sin(china)
+	var su := (Vector3.UP - avanti * avanti.y).normalized()
+	return (Basis(su.cross(avanti), su, avanti) * _testa_dritta).get_rotation_quaternion()
+
+
+## appoggia la mano libera: sul ginocchio quando è accovacciata, sul fianco al focolare
+func appoggia(anim: Object) -> void:
+	var libera := 1.0  ## se intanto saluta o gesticola parlando, la mano è del gesto
+	for strato: Dictionary in anim.strati:
+		if not strato.get("capo", false):
+			libera = minf(libera, 1.0 - clampf(float(strato.peso) / 0.9, 0.0, 1.0))
+	for nome: StringName in RIPOSO:
+		var peso: float = anim.peso(nome)
+		if peso <= 0.001:
+			continue
+		var r: Array = RIPOSO[nome]
+		var t: float = anim.tempo_di(nome)
+		var k := libera * peso * smoothstep(r[0], r[0] + SALITA, t) * (1.0 - smoothstep(r[1] - SALITA, r[1], t))
+		if k > 0.001:
+			_posa_mano(r[2], k)
+
+
+func _posa_mano(dove: StringName, k: float) -> void:
+	var braccio: Array = _arti[2]
+	var meta: Vector3
+	var dita: Vector3
+	var palmo: Vector3
+	var gomito: Vector3
+	if dove == &"ginocchio":
+		var su := _sk.get_bone_global_pose(_arti[0][0]).origin
+		var giu := _sk.get_bone_global_pose(_arti[0][1]).origin
+		meta = su.lerp(giu, 0.8) + Vector3(0.04, 0.14, 0)
+		dita = Vector3(-0.3, -0.5, 1.0)
+		palmo = Vector3.DOWN
+		gomito = Vector3(1.0, 0.3, -0.1)
+	else:
+		meta = _sk.get_bone_global_pose(_anca).origin + Vector3(0.31, 0.12, -0.01)
+		dita = Vector3(-0.2, -0.6, 1.0)
+		palmo = Vector3(-1.0, -0.4, 0.0)
+		gomito = Vector3(1.0, 0.0, -0.4)
+	var ora := _sk.get_bone_global_pose(braccio[2])
+	var giro := _telaio(dita, palmo) * _telaio(_mano_dritta.y, Vector3.DOWN).transposed() * _mano_dritta
+	var q := ora.basis.get_rotation_quaternion().slerp(giro.get_rotation_quaternion(), k)
+	_arto(braccio, Transform3D(Basis(q), ora.origin.lerp(meta, k)))
+	_gomito(braccio, gomito, k)
+
+
+static func _telaio(avanti: Vector3, sotto: Vector3) -> Basis:
+	var a := avanti.normalized()
+	var b := (sotto - a * sotto.dot(a)).normalized()
+	return Basis(a, b, a.cross(b))
+
+
+## gira il gomito intorno alla linea spalla-mano, verso dove si vede l'avambraccio
+func _gomito(ossa: Array, polo: Vector3, k: float) -> void:
+	var a := _sk.get_bone_global_pose(ossa[0]).origin
+	var asse := (_sk.get_bone_global_pose(ossa[2]).origin - a).normalized()
+	var ora := _sk.get_bone_global_pose(ossa[1]).origin - a
+	ora -= asse * ora.dot(asse)
+	var vuole := polo - asse * polo.dot(asse)
+	if ora.length() < 0.01 or vuole.length() < 0.01:
+		return
+	var mano := _sk.get_bone_global_pose(ossa[2]).basis.get_rotation_quaternion()
+	_ruota(ossa[0], Quaternion(asse, ora.signed_angle_to(vuole, asse) * k) * _sk.get_bone_global_pose(ossa[0]).basis.get_rotation_quaternion())
+	_ruota(ossa[2], mano)
 
 
 func _raddrizza(osso: int, k: float) -> void:

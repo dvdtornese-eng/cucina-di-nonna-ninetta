@@ -20,7 +20,7 @@ uniform float sorriso : hint_range(0.0, 1.0) = 0.0;
 uniform float sopracciglia : hint_range(-1.0, 1.0) = 0.0;  // -1 aggrottate, 1 alzate
 uniform float stupore : hint_range(0.0, 1.0) = 0.0;  // occhi spalancati
 uniform vec2 occhi = vec2(0.0);  // m, di quanto l'iride è spostata
-uniform float riempi = 0.26;  // all'aperto, la luce calda che torna da terra e muri sul lato senza sole (vedi light())
+uniform float riempi = 0.12;  // all'aperto, la luce calda che torna da terra e muri sul lato senza sole (vedi light())
 varying flat float all_aperto;
 // quanto qui la luce va schiarita del suo arancio (vedi fragment)
 varying float senza_arancio;

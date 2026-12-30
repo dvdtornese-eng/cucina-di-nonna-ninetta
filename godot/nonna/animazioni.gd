@@ -106,6 +106,14 @@ func peso(nome: StringName) -> float:
 	return w
 
 
+## a che punto è la clip con quel nome (l'ultima, se è nella pila due volte)
+func tempo_di(nome: StringName) -> float:
+	for i in range(pila.size() - 1, -1, -1):
+		if pila[i].nome == nome:
+			return pila[i].t
+	return 0.0
+
+
 func voce() -> Dictionary:
 	return {} if pila.is_empty() else pila[-1]
 

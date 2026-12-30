@@ -650,6 +650,7 @@ func _posa(dt: float) -> void:
 		rotation.y = _saluto.direzione()
 	_anim.applica()
 	_schiena.applica()
+	_schiena.appoggia(_anim)
 	_richiamo.applica(_occhio())
 	_oggetti.resta(gesti)
 	_oggetti.riponi(_anim.peso(&"Forno"))
@@ -763,7 +764,7 @@ func _guarda(dt: float) -> void:
 	if _anim.corrente() in [&"Tocca", &"Prendi", &"Versa"] or (_cammino.atto == &"guarda" and not _cammino.occupata()):
 		china = Luoghi.TESTA_CHINA.get(_cammino.atto, 0.0)
 	# al tagliere la clip la tiene così china che di lei, dall'alto, si vedeva solo la crocchia
-	china -= ALZA_AL_TAGLIO * _anim.peso(&"Taglia") + ALZA_NELL_ORTO * _anim.peso(&"Orto")
+	china -= ALZA_AL_TAGLIO * _anim.peso(&"Taglia") + ALZA_NELL_ORTO * _anim.peso(&"Orto") * (1.0 - _schiena.chinata)  # accovacciata guarda già la pianta
 	var cenno: bool = _saluto.attivo() and _saluto.in_corso.nome == &"Cenno" and _saluto.in_corso.t < _saluto.in_corso.dur - 0.35
 	_sguardo.applica(dt, vuole, occupata, occhio, annuisce, china, cenno, _curiosa or sbircia)
 
