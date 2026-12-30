@@ -20,6 +20,7 @@ const float LATO_TERRA = 12.0;  // m
 const vec3 CONTRO_CIELO = vec3(0.86, 0.88, 0.94);  // in aria un filo più scura: sul cielo coperto si stacca
 const float ALFA_ARIA = 0.55;    // tenue: la pioggia la fa il numero, non la singola goccia
 const float ALFA_TERRA = 0.65;
+const float ALFA_CERCHIO = 0.42;  // i cerchi a terra si intravedono appena
 
 varying flat float che;
 varying vec2 cella;
@@ -93,11 +94,11 @@ void vertex() {
 			n = 8.0;
 			a_ = t < 0.35 ? ALFA_TERRA : 0.0;
 		} else {
-			float m = mix(0.06, 0.27, t);
+			float m = mix(0.025, 0.13, t);
 			vec3 q = vec3(xz.x + VERTEX.x * m, y, xz.y - VERTEX.y * m);
 			POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(q, 1.0);
 			n = 14.0;
-			a_ = (1.0 - t * t) * ALFA_TERRA;
+			a_ = (1.0 - t * t) * ALFA_CERCHIO;
 		}
 	}
 	cella = (vec2(mod(n, 4.0), floor(n / 4.0)) + UV) / 4.0;

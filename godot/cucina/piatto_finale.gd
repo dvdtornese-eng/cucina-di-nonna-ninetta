@@ -181,7 +181,8 @@ func _misura() -> void:
 
 func _comincia_festa() -> void:
 	_in_festa = true
-	var scoppio := Forme.nuvola(_tavola, 100, 1.5, 0.01, ORO.lightened(0.15), Vector3(0, -0.14, 0), 0.3, 62.0)
+	var scoppio := Forme.nuvola(_tavola, 28, 1.5, 0.024, ORO.lightened(0.35), Vector3(0, -0.14, 0), 0.3, 62.0)
+	Forme.stellata(scoppio)  # bagliori morbidi, non dischetti
 	scoppio.position = Vector3(0, 0.06, 0)
 	scoppio.emission_sphere_radius = 0.13
 	scoppio.one_shot = true

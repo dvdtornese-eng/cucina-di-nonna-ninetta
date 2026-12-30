@@ -14,7 +14,7 @@ const CREDITI := [
 	["Motore", "Godot Engine (MIT). fflate (MIT)."],
 	["Voce della nonna", "Voce generata da un'intelligenza artificiale (VoxCPM2, Apache 2.0): non imita nessuna persona."],
 	["Musica", "«Alba in masseria», «Pizzica della nonna», «Serenata sotto la pergola» e «Barchetta al tramonto» composte per questo gioco, con gli strumenti di FluidR3 (licenza MIT). «Seaside Village» e «Bossa Town» di Karate Studios, «Quiet Village» di Holizna, «A Place I Call Home» di Tsorthan Grove (CC0, OpenGameArt.org). «Tarantella calabrese» (Verrecchia e Di Meo, 1923) e «Tarantella con zampogna» (Lentine e Papariello, 1917), dischi Victor di pubblico dominio: Library of Congress, National Jukebox."],
-	["Suoni", "Ambiente ed effetti sintetizzati per questo gioco."],
+	["Suoni", "Animali, passi e rumori di cucina: registrazioni di pubblico dominio (CC0) di Kenney e di autori di OpenGameArt.org e Freesound.org. Gli altri suoni sono sintetizzati per questo gioco."],
 	["Modelli 3D", "Nonna, case, Ape, bici, galline e oggetti: creati con Meshy. Cane e gatto di Quaternius, gallo di CDmir (CC0). Mobili e superfici della casa: Poly Haven (CC0). Terreno, piante, muretti e asino fatti per il gioco."],
 	["Caratteri", "Gloock, Figtree e Kalam (SIL Open Font License 1.1)."],
 	["Immagini dei piatti", "Le illustrazioni sono generate con un'intelligenza artificiale; le fotografie hanno autore e licenza sotto l'immagine."],

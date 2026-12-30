@@ -45,7 +45,8 @@ func test_in_casa_gesti_e_voce_hanno_le_riflessioni() -> void:
 	assert_eq(int(copie.call()), attese, "riflessioni del gesto")
 	Suoni.canali.voce.on = true
 	Eventi.discorso.emit("Ciao, beddhu meu!")
-	await wait_seconds(0.3)
+	# l'eco parte da un timer a fotogrammi, l'attesa di GUT va a passi di fisica: si aspetta il fatto
+	await wait_until(func() -> bool: return Suoni.voce._eco[0].playing, 2.0)
 	assert_true(Suoni.voce._eco[0].playing, "riflessione della voce")
 
 

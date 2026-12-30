@@ -100,23 +100,23 @@ static func polvere(padre: Node3D, q: float, r: RandomNumberGenerator) -> MultiM
 
 
 static func foglie(padre: Node3D, q: float, r: RandomNumberGenerator) -> MultiMeshInstance3D:
-	var gialle := [Color(0.72, 0.5, 0.1), Color(0.6, 0.28, 0.06), Color(0.45, 0.33, 0.08), Color(0.5, 0.16, 0.05)]
+	var gialle := [Color(0.56, 0.42, 0.14), Color(0.45, 0.26, 0.1), Color(0.38, 0.31, 0.12), Color(0.4, 0.19, 0.08)]
 	var punti: Array = []
 	for c: Array in CHIOME:
 		for i in int(12 * q):
 			punti.append(_dalla_chioma(r, Vector2(c[0], c[1]), float(c[2]), float(c[3]), gialle[r.randi() % 4]))
-	return nuvola(padre, "foglie", punti.size(), {}, func(i: int) -> Array: return punti[i], true)
+	return nuvola(padre, "foglie", punti.size(), {"misura": Vector2(0.06, 0.022)}, func(i: int) -> Array: return punti[i], true)
 
 
 ## I petali dei mandorli in fiore: la stessa caduta delle foglie, più piccoli, più lenti e più sbandati dal vento
 static func petali(padre: Node3D, r: RandomNumberGenerator) -> MultiMeshInstance3D:
-	var chiari := [Color(1.0, 0.95, 0.95), Color(1.0, 0.82, 0.86), Color(1.0, 0.9, 0.92)]
+	var chiari := [Color(0.9, 0.85, 0.83), Color(0.88, 0.7, 0.73), Color(0.92, 0.8, 0.8)]
 	var punti: Array = []
 	for c: Vector2 in MANDORLI:
 		for i in 130:
 			punti.append(_dalla_chioma(r, c, 2.5, 2.0, chiari[r.randi() % 3]))
-	var m := nuvola(padre, "foglie", punti.size(), {"cella": Vector2(1, 3), "misura": Vector2(0.065, 0.025),
-		"forma": Vector2(1.0, 1.5), "caduta": 0.27, "trasporto": 1.5, "sbanda": 0.55, "trasparenza": 0.6}, func(i: int) -> Array: return punti[i], true)
+	var m := nuvola(padre, "foglie", punti.size(), {"cella": Vector2(1, 3), "misura": Vector2(0.032, 0.02),
+		"forma": Vector2(1.0, 1.5), "caduta": 0.27, "trasporto": 1.5, "sbanda": 0.55, "trasparenza": 0.25}, func(i: int) -> Array: return punti[i], true)
 	return m
 
 

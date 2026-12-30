@@ -8,8 +8,14 @@ riproduce nessuna persona reale. È fatta con **VoxCPM2** di OpenBMB, licenza Ap
 
 ## Ambiente ed effetti
 
-`audio/effetti/*.ogg` e i suoni della cucina: creati per questo gioco con la sintesi, senza campioni altrui. Sono
-sintetici anche la porta, il secchio al pozzo, le rondini, la civetta e la pioggia: imitazioni, non registrazioni.
+Gli animali (gatto, cane, galline, gallo, pecore, civetta, uccellini, rane), i passi, i rumori di cucina (coltello,
+piatti, bicchieri, legna, acqua, frittura, vapore), le porte, il forno, le pagine, la zappa e la semina sono
+**registrazioni vere con licenza CC0 1.0**, ritagliate e portate allo stesso volume per il gioco. Vengono da Kenney
+(https://kenney.nl), da autori di OpenGameArt (https://opengameart.org) e di Freesound (https://freesound.org, tramite
+la raccolta FSD50K), raccolte nel pacchetto `game-sound-effects` 0.2.6 (https://github.com/ChrisWu132/game-sfx).
+
+Gli altri suoni, per esempio mare, vento, pioggia, fuoco, campana, asino, rondini e gli altri della cucina, sono
+creati per questo gioco con la sintesi, senza campioni altrui.
 
 ## Musica
 

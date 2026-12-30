@@ -321,8 +321,9 @@ func gesto(nome: StringName, p: Vector3) -> void:
 		&"vapore":
 			_scoppio(&"vapore", p, 9, Vector3(0, 0.45, 0), Vector3(0.18, 0.2, 0.18), -1.0e9, 0.08, 1.2)
 		&"zappa":
-			_scoppio(&"zolla", p, 14, Vector3(0, 1.5, 0), Vector3(0.9, 0.6, 0.9), terra, 0.08)
-			_scoppio(&"polvere", p, 5, Vector3(0, 0.3, 0), Vector3(0.5, 0.15, 0.5), -1.0e9, 0.1)
+			_scoppio(&"zolla", p, 6, Vector3(0, 1.5, 0), Vector3(0.9, 0.6, 0.9), terra, 0.08, 1.15)
+			_scoppio(&"zolla", p, 10, Vector3(0, 1.0, 0), Vector3(1.1, 0.5, 1.1), terra, 0.1, 0.5)  # le briciole
+			_scoppio(&"polvere", p, 7, Vector3(0, 0.3, 0), Vector3(0.5, 0.15, 0.5), -1.0e9, 0.1)
 		&"semina":
 			var avanti := Gioco.nonna.global_basis.z if Gioco.nonna else Vector3.BACK
 			_scoppio(&"seme", p, 16, avanti * 1.1 + Vector3(0, 0.7, 0), Vector3(0.6, 0.45, 0.6), terra)
