@@ -16,6 +16,7 @@ func apri(da: Control) -> void:
 	mouse_force_pass_scroll_events = false  # la rotella sul menu non deve ingrandire la scena
 	add_to_group(&"sopra_tutto")
 	_carta = Pezzi.riquadro(&"Menu")
+	_carta.mouse_filter = Control.MOUSE_FILTER_STOP  # la pressione su una voce non deve arrivare a chi chiude
 	var c := Pezzi.colonna(_carta)
 	var t := Pezzi.testo("Dove va la nonna", &"Sottotitolo")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

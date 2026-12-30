@@ -1016,6 +1016,41 @@ func test_al_computer_la_rotella_sulle_categorie_fa_scendere_la_lista() -> void:
 	Ricettario.categorie = []
 
 
+## Premuto e lasciato davvero, non col segnale del tasto: la pressione non deve arrivare al velo che chiude
+func test_una_voce_del_menu_dei_luoghi_si_tocca() -> void:
+	var prima := Gioco.nonna
+	var finta := NonnaFinta.new()
+	Gioco.nonna = finta
+	for misura: Vector2i in [Vector2i(390, 664), Vector2i(1280, 800)]:
+		await _apri_a(misura)
+		_ui.barra.luoghi.pressed.emit()
+		await wait_process_frames(4)
+		var menu: MenuLuoghi = get_tree().get_first_node_in_group(&"sopra_tutto")
+		var voce: Button = menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "La mappa")[0]
+		_clic(voce.get_global_rect().get_center())
+		await wait_process_frames(4)
+		assert_eq(_ui._vista, &"mappa", "la voce toccata funziona a %s" % misura)
+		assert_false(get_tree().has_group(&"sopra_tutto"), "e il menu si chiude")
+		_ui.barra.luoghi.pressed.emit()
+		await wait_process_frames(4)
+		_clic(Vector2(misura.x / 2.0, misura.y - 6.0))
+		await wait_process_frames(4)
+		assert_false(get_tree().has_group(&"sopra_tutto"), "toccando fuori si chiude")
+	Gioco.nonna = prima
+	finta.free()
+
+
+func _clic(dove: Vector2) -> void:
+	for giu: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if giu else 0
+		e.pressed = giu
+		e.position = dove
+		e.global_position = dove
+		_finestra.push_input(e, true)
+
+
 func test_la_rotella_non_chiude_il_menu_dei_luoghi() -> void:
 	var prima := Gioco.nonna
 	var finta := NonnaFinta.new()

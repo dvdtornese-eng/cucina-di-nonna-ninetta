@@ -72,6 +72,8 @@ static func pagine(testo: String) -> Array[String]:
 			var taglio := resto.rfind(", ", 80)
 			if taglio < 30:
 				taglio = resto.rfind(" ", 80)
+			if resto.length() - taglio < 18:  # in fondo resterebbe una parola sola: si taglia prima
+				taglio = resto.rfind(" ", int(resto.length() * 0.6))
 			if taglio < 1:
 				taglio = 79
 			out.append(resto.substr(0, taglio + 1).strip_edges())

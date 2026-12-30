@@ -84,6 +84,7 @@ func _init() -> void:
 	_piede.add_child(_pagina)
 	_avanti = Pezzi.bottone("Avanti", avanti, &"Link", &"avanti")
 	_avanti.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_avanti.mouse_filter = Control.MOUSE_FILTER_STOP  # sennò lo stesso tocco arriva anche al cartoncino e salta una pagina
 	_avanti.accessibility_name = "Avanti: la nonna continua a parlare"
 	_piede.add_child(_avanti)
 	_coda = Coda.new()
@@ -380,6 +381,13 @@ static func spezza(testo: String, font: Font, corpo: int, largo: float, righe: i
 			boccone = parola
 		else:
 			boccone = prova
+	# una parola sola in fondo si porta dietro la precedente
+	if not out.is_empty() and not boccone.contains(" ") and out[-1].contains(" "):
+		var taglio := out[-1].rfind(" ")
+		var insieme := out[-1].substr(taglio + 1) + " " + boccone
+		if font.get_multiline_string_size(insieme, HORIZONTAL_ALIGNMENT_LEFT, largo, corpo).y <= massimo:
+			out[-1] = out[-1].left(taglio)
+			boccone = insieme
 	out.append(boccone)
 	return out
 
