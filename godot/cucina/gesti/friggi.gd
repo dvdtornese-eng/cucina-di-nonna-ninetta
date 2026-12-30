@@ -166,22 +166,27 @@ func prepara() -> void:
 	_mani_al_lavoro(1.0)
 
 
-## Il tegame di ferro col suo olio
-func _fai_padella() -> void:
+## Il tegame di ferro col suo manico, di raggio `r` (ci cuociono anche le frittate: vedi versa.gd)
+static func ferro_di_padella(padre: Node3D, r: float) -> void:
 	var ferro := Forme.materiale(Color("3b342f"), 0.35, 0.75)
-	Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 0.9, -0.006), Vector2(R * 1.1, 0.06), Vector2(R * 1.14, 0.07), Vector2(R * 1.06, 0.068), Vector2(R * 0.92, 0.012), Vector2(0.001, 0.01)], 44), ferro)
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.001, -0.008), Vector2(r * 0.9, -0.006), Vector2(r * 1.1, 0.06), Vector2(r * 1.14, 0.07), Vector2(r * 1.06, 0.068), Vector2(r * 0.92, 0.012), Vector2(0.001, 0.01)], 44), ferro)
 	# il filo dell'orlo consumato dall'uso: senza, il bordo nero pareva un anello disegnato
 	var orlo := TorusMesh.new()
-	orlo.inner_radius = R * 1.075
-	orlo.outer_radius = R * 1.15
+	orlo.inner_radius = r * 1.075
+	orlo.outer_radius = r * 1.15
 	orlo.rings = 48
 	orlo.ring_segments = 8
 	var lucido := Forme.materiale(Color("9a8b7e"), 0.4, 0.35)
 	lucido.emission_enabled = true
 	lucido.emission = Color("2c170c")  # il riflesso della brace: nel browser il ferro pieno restava nero
-	Forme.pezzo(self, orlo, lucido, Vector3(0, 0.069, 0))
+	Forme.pezzo(padre, orlo, lucido, Vector3(0, 0.069, 0))
 	# il manico a sinistra: la destra ha da fare con la schiumarola
-	Forme.pezzo(self, Forme.lastra(0.14, 0.032, 0.018, 0.012), Forme.legno(false), Vector3(-R * 1.55, 0.062, 0))
+	Forme.pezzo(padre, Forme.lastra(0.14, 0.032, 0.018, 0.012), Forme.legno(false), Vector3(-r * 1.55, 0.062, 0))
+
+
+## Il tegame di ferro col suo olio
+func _fai_padella() -> void:
+	ferro_di_padella(self, R)
 	_olio.shader = load("res://cucina/olio.gdshader")
 	_olio.set_shader_parameter(&"raggio", R)
 	_olio.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
