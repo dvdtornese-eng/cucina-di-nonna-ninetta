@@ -708,12 +708,11 @@ func _pulsa(quanto: float) -> void:
 	t.tween_property(_targa, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## A ogni quarto di lavoro due scintille, un colpetto e una vibrazione brevissima
+## A ogni quarto di lavoro un colpetto alla targhetta e una vibrazione brevissima
 func _passo_tacche() -> void:
 	var tacca := int(gesto.fatto * 4.0)
 	if tacca > _tacca and tacca < 4:
 		_tacca = tacca
-		gesto.sbuffo(&"stelle", gesto.centro + Vector3(0, 0.06, 0))
 		gesto.vibra(22)
 		_pulsa(1.05)
 
@@ -1007,7 +1006,7 @@ func _luccichio() -> void:
 		punti.append(Vector3(cos(a) * gesto.raggio, 0.0, sin(a) * gesto.raggio * 0.82))
 		in_fuori.append(Vector3(cos(a), 0.3, sin(a)).normalized())
 	# quante, per quanto, grandi quanto, di che colore, veloci quanto
-	for d: Array in [[22, 1.1, 0.024, Color(1.0, 0.76, 0.28), 0.16], [5, 0.8, 0.05, Color(1.0, 0.93, 0.72), 0.1]]:
+	for d: Array in [[12, 1.0, 0.017, Color(1.0, 0.76, 0.28), 0.15], [3, 0.7, 0.028, Color(1.0, 0.93, 0.72), 0.09]]:
 		var n := Forme.scoppio(Forme.nuvola(gesto, d[0], d[1], d[2], d[3], Vector3(0, -0.04, 0), d[4], 14.0))
 		n.name = "Faville"
 		Forme.stellata(n)

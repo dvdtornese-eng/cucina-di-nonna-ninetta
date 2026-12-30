@@ -99,19 +99,19 @@ func sbuffo(tipo: StringName, p: Vector3, colore: Color = Color(1.0, 0.8, 0.35))
 	if n == null:
 		match tipo:
 			&"farina":
-				n = Forme.nuvola(self, 9, 0.8, 0.055, Color(colore, 0.5), Vector3(0, -0.03, 0), 0.13, 85.0, true)
+				n = Forme.nuvola(self, 7, 0.7, 0.036, Color(colore, 0.4), Vector3(0, -0.03, 0), 0.11, 85.0, true)
 			&"gocce":
 				n = Forme.nuvola(self, 14, 0.42, 0.008, colore, Vector3(0, -1.7, 0), 0.4, 55.0)
 				Forme.bollicine(n, 0.4)
 			_:
-				n = Forme.nuvola(self, 10, 0.65, 0.036, colore, Vector3(0, -0.25, 0), 0.24, 75.0)
+				n = Forme.nuvola(self, 4, 0.55, 0.018, colore, Vector3(0, -0.2, 0), 0.17, 75.0)
 				Forme.stellata(n)
 		_sbuffi[chiave] = Forme.scoppio(n)
 	n.position = p
 	n.restart()
 
 
-## Un pezzo è finito (un'orecchietta, uno stampino, una foglia nella ciotola): due scintille proprio lì. All'ultimo
+## Un pezzo è finito (un'orecchietta, uno stampino, una foglia nella ciotola): poche stelline piccole proprio lì. All'ultimo
 ## no: la riuscita fa le sue, tutt'attorno, e il piatto finito resta pulito
 func pezzo_fatto(p: Vector3) -> void:
 	if fatto < 0.999:
