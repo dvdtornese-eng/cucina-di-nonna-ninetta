@@ -667,7 +667,8 @@ func _process(delta: float) -> void:
 		return
 	_scorta.scale = Vector3(1.0 - 0.3 * fatto, 1.0 - 0.7 * fatto, 1.0 - 0.3 * fatto)
 	if _cumulo:
-		_cumulo.cade(Vector2(bocca.x, bocca.z), _da_posare * delta / 9.0, R * 0.5)
+		# la farina fa un monte solo: sparsa dove passa la mano veniva un cuscino squadrato
+		_cumulo.cade(Vector2(bocca.x, bocca.z) * (0.55 if ha_parola(["farin"]) else 1.0), _da_posare * delta / 9.0, R * 0.5)
 	else:
 		var mm := _granelli.multimesh
 		var voluti := int(fatto * mm.instance_count)

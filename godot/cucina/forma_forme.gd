@@ -25,11 +25,12 @@ static func maglia(tipo: StringName, k: float, seme: int, c: Color, schiacciata:
 
 ## Da pezzo storto a palla liscia (gli amaretti alla fine si schiacciano)
 static func _pallina(k: float, seme: int, c: Color, schiacciata: bool) -> ArrayMesh:
-	var mezzi := Vector3(0.022, 0.011, 0.016).lerp(Vector3(0.018, 0.017, 0.018), k)
+	# parte da una cucchiaiata lunga e ruvida: deve vedersi subito che il dito la fa tonda
+	var mezzi := Vector3(0.028, 0.009, 0.014).lerp(Vector3(0.019, 0.018, 0.019), k)
 	if schiacciata:
 		var giu := clampf((k - 0.65) / 0.35, 0.0, 1.0)
 		mezzi = mezzi.lerp(Vector3(0.023, 0.009, 0.023), giu)
-	return Cibo._palla(mezzi, c.darkened(0.14), c.lightened(0.1), lerpf(0.42, 0.06, k), 101 + seme, 16)
+	return Cibo._palla(mezzi, c.darkened(0.14), c.lightened(0.1), lerpf(0.62, 0.05, k), 101 + seme, 16)
 
 
 ## Un salame che rotolandolo si allunga e da storto si fa tondo; in quello di cioccolato spuntano i biscotti, tondi

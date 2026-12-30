@@ -92,13 +92,16 @@ func alto() -> float:
 
 func _frana(da: Vector2i, a: Vector2i) -> void:
 	var salto := RIPIDA * largo / celle
+	var sbieco := salto * sqrt(2.0)
 	for y in range(da.y, a.y + 1):
 		for x in range(da.x, a.x + 1):
 			var i := y * celle + x
-			for j: int in [i + 1, i + celle, i - 1, i - celle]:
+			# anche di sbieco: con i soli quattro vicini il monte veniva a piramide
+			for j: int in [i + 1, i + celle, i - 1, i - celle, i + celle + 1, i + celle - 1, i - celle + 1, i - celle - 1]:
 				var d := _alte[i] - _alte[j]
-				if d > salto:
-					var via := (d - salto) * 0.3
+				var tiene := salto if absi(j - i) == 1 or absi(j - i) == celle else sbieco
+				if d > tiene:
+					var via := (d - tiene) * 0.18
 					_alte[i] -= via
 					_alte[j] += via
 

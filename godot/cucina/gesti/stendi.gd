@@ -24,7 +24,7 @@ func prepara() -> void:
 	alto = 0.19
 	piano = 0.04
 	elevazione = 62.0
-	spianatoia(0.66, 0.5)
+	spianatoia(0.82, 0.5)  # gli angoli in fondo restano fuori dalla vista
 	_tinta = (load("res://cucina/gesti/impasta.gd") as GDScript).call(&"tinte_pasta", self)[1]
 	var pasta := Forme.materiale(Color.WHITE, 0.86)
 	pasta.vertex_color_use_as_albedo = true

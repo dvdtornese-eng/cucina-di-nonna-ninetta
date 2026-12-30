@@ -61,10 +61,13 @@ func prepara() -> void:
 			istruzione = "Trita con la lunetta: avanti e indietro"
 	elif _forma == Cose.RICCI:
 		istruzione = "Apri %s: coltello avanti e indietro" % ("le cozze" if quale == &"cozze" else "i ricci")
-	# la vista sta su quello che succede: la cosa intera e le fette che si coricano alla sua destra (fino a x = 0,19)
+	# la vista sta su quello che succede: la cosa intera e le fette che si coricano alla sua destra
 	var da := -_lungo / 2.0 - 0.02
-	centro = Vector3((da + 0.2) / 2.0, 0.035, 0.0)
-	raggio = (0.2 - da) / 2.0 + 0.032
+	var a := 0.2
+	if intero:  # le fette coricate sporgono di quasi tutto il loro raggio oltre il punto in cui posano
+		a = maxf(a, minf(_lungo / 2.0 + 0.022 + 0.12, 0.19) + _fondo)
+	centro = Vector3((da + a) / 2.0, 0.035, 0.0)
+	raggio = (a - da) / 2.0 + 0.032
 	var largo_tagliere := maxf(0.3, _fondo * 2.0 + 0.09)
 	Forme.pezzo(self, Forme.lastra(0.48, largo_tagliere, 0.035, 0.035, 0.008), Forme.legno(), Vector3(0.02, -0.0175, 0))
 	Forme.ombra(self, 0.58, largo_tagliere + 0.1, Vector3(0.02, -0.034, 0))

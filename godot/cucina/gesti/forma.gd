@@ -156,7 +156,7 @@ func _prepara_pezzi() -> void:
 	# gli amaretti vanno sulle ostie: sul legno il loro colore si perdeva
 	var ostia: Mesh = null
 	if Cibo.dice(testo_passo() + " " + ricetta_nome, "amarett"):
-		ostia = Forme.tornio([Vector2(0.04, 0.0003), Vector2(0.0392, 0.0009), Vector2(0.001, 0.001)], 32)
+		ostia = Forme.tornio([Vector2(0.031, 0.0003), Vector2(0.0303, 0.0009), Vector2(0.001, 0.001)], 32)
 	var carta := Forme.materiale(Color("ded0ab"), 0.9)
 	var largo: float = {&"sagne": 0.17, &"salame": 0.15, &"tarallo": 0.072, &"cuddhura": 0.15, &"rustico": 0.085}.get(tipo, 0.065)
 	for i in PEZZI:
@@ -169,7 +169,7 @@ func _prepara_pezzi() -> void:
 		if ha_parola(["quadratini di carta"]):
 			Forme.pezzo(self, Forme.lastra(0.086, 0.086, 0.001, 0.003, 0.0003), carta, posto(i) + Vector3(0, 0.0012, 0))
 		if ostia:
-			Forme.pezzo(self, ostia, carta, posto(i))
+			Forme.pezzo(self, ostia, Forme.materiale(Color("bfae86"), 0.95), posto(i))  # bianca e larga, con la pasta sopra pareva un uovo
 		var alzato: float = {&"sagne": 0.0, &"gnocchi": 0.012, &"cappelletto": 0.001, &"salame": 0.023, &"tarallo": 0.008, &"cuddhura": 0.002, &"rustico": 0.002}.get(tipo, 0.015)
 		var m := Forme.pezzo(self, _maglia_pezzo(0.0, i), Cibo.granoso() if tipo == &"salame" else Cibo.materiale(0.75), posto(i) + Vector3(0, alzato, 0))
 		if tipo == &"sagne":
@@ -206,7 +206,7 @@ func _scegli_pasta() -> void:
 	var detto := testo_passo() + " " + ricetta_nome
 	_schiacciata = ha_parola(["schiacciale"])
 	for c: Array in [["(polpett|brodo ripieno|carne)", "b5705c"], ["(salame|cioccolat|cacao)", "5a3320"], ["impan", "d9a44e"], ["cerchi doppi", "ecd08a"],
-			["(crocchett|patat)", "e8d08a"], ["(amarett|mandorl)", "bd8746"]]:
+			["(crocchett|patat)", "e8d08a"], ["(amarett|mandorl)", "c2a67c"]]:
 		if Cibo.dice(detto, c[0]):
 			_colore = Color(str(c[1]))
 			return

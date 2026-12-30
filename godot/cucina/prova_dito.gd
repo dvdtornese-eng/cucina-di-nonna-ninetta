@@ -3,11 +3,13 @@ extends Node
 ## all'inizio, a metà e alla fine. Si avvia col regista:
 ##   {"chiama":["Principale/Mondo/CucinaMani","prova_dito",["/tmp/foto",["knead","cut"]]]} e poi {"aspetta":…}
 ## "frisa#3" gioca il passo 3 (da zero) di quella ricetta, col testo vero di prove/dati/ricettario.json.
-## Modi: "trascina" (predefinito), "fermo" (dito fermo), "tocchi" (tocco ripetuto), "gira" (finestra girata a metà). Scrive righe «PROVA gesto».
+## Modi: "trascina" (predefinito), "fermo" (dito fermo), "tocchi" (tocco ripetuto), "gira" (finestra girata a metà),
+## "film" (trascina e scatta lungo il lavoro). NINETTA_PASSI=file.json: un altro ricettario. Scrive righe «PROVA gesto».
 
 const TESTI := {"knead": "Impasta la semola", "cut": "Affetta le zucchine", "stir": "Mescola le fave", "pour": "Versa l'olio",
 	"water": "Aggiungi l'acqua", "sprinkle": "Spolvera il sale", "roll": "Stendi la sfoglia", "shape": "Forma le orecchiette",
 	"plate": "Impiatta le fave", "oven": "Inforna i pasticciotti", "fry": "Friggi le pittule", "pick": "Sgrana le fave", "taste": "Assaggia il sugo"}
+const FILM: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]  ## a questi avanzamenti il modo «film» scatta
 const MOSSE := 4  ## movimenti del dito per fotogramma (qui si disegna piano)
 const PASSO_S := 0.04
 
@@ -22,13 +24,16 @@ func gioca(cartella: String, azioni: Array, modo: String) -> void:
 	for a: String in azioni:  # "stir" oppure "stir:fermo"
 		await _uno(cartella, a.get_slice(":", 0), a.get_slice(":", 1) if ":" in a else modo)
 	print("PROVA gesto FINITI")
+	if OS.get_environment("NINETTA_ESCI") != "":
+		get_tree().quit()
 
 
 ## Il passo di prova: finto per un'azione («cut»), vero per «slug#numero»
 static func passo_di(nome: String) -> Dictionary:
 	if not "#" in nome:
 		return {"azione": nome, "testo": TESTI[nome]}
-	var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://prove/dati/ricettario.json"))
+	var da := OS.get_environment("NINETTA_PASSI")  # per giocare un altro ricettario
+	var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(da if da != "" else "res://prove/dati/ricettario.json"))
 	for r: Dictionary in dati.ricette:
 		if r.slug == nome.get_slice("#", 0):
 			var passo: Dictionary = (r.passi[int(nome.get_slice("#", 1))] as Dictionary).duplicate()
@@ -53,6 +58,7 @@ func _uno(cartella: String, nome: String, modo: String) -> void:
 	var t := 0.0
 	var giri := 0
 	var inizio := Time.get_ticks_msec()
+	var scatto := 0  # nel film: a che punto del lavoro si è arrivati
 	get_viewport().disable_3d = true  # si disegna solo per le foto: qui ogni fotogramma 3D costa secondi
 	while mani.gesto == g and g.fatto < 1.0 and Time.get_ticks_msec() - inizio < 40000:
 		giri += 1
@@ -72,6 +78,11 @@ func _uno(cartella: String, nome: String, modo: String) -> void:
 					if g.fatto >= 1.0:
 						break
 		await get_tree().process_frame
+		if modo == "film" and scatto < 5 and g.fatto >= FILM[scatto]:
+			await _foto("%s/%s_f%d.png" % [cartella, nome, scatto])
+			get_viewport().disable_3d = true
+			while scatto < 5 and g.fatto >= FILM[scatto]:
+				scatto += 1
 		if not meta and g.fatto >= 0.5:
 			meta = true
 			if modo == "gira":
@@ -91,6 +102,7 @@ func _uno(cartella: String, nome: String, modo: String) -> void:
 	print("PROVA gesto %s %s fatto=%.2f giri=%d chiamate=%d triangoli=%d" % [nome, modo, g.fatto, giri,
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	await _foto("%s/%s_2.png" % [cartella, nome])
+	print("PROVA gesto %s durata giri=%d secondi_dito=%.1f" % [nome, giri, t])
 	mani.lascia()
 	await _fotogrammi(3)
 

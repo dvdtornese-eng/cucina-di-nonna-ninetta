@@ -39,6 +39,8 @@ const FATTI := {
 	&"purceddhruzzo": [&"pittula", Vector3(0.62, 0.62, 0.62), 14, []],
 }
 
+const PEZZI_UNO_A_UNO := 10  ## oltre, si calano e si girano a manciate
+var _ultima := Vector3.INF  ## dove è caduta l'ultima manciata
 var PEZZI := 7
 var quale: StringName = &"pittula"
 var griglia := false  ## niente olio: la griglia sulle braci e il forchettone
@@ -81,7 +83,7 @@ func prepara() -> void:
 	piano = 0.055
 	elevazione = 58.0
 	Forme.ombra(self, 0.46, 0.46, Vector3(0, -0.012, 0), 0.6)
-	_schiuma.resize(12)
+	_schiuma.resize(20)
 	var fatto_apposta := in_padella(testo_passo(), ricetta_nome)
 	griglia = fatto_apposta != &"" and ha_parola(["griglia", "gratella"])
 	if griglia:
@@ -257,17 +259,22 @@ func _cala(p: Vector3) -> void:
 	var q := Vector3(p.x, 0.045, p.z)
 	if _posti.size() >= PEZZI or Vector2(q.x, q.z).length() > R * 0.85:
 		return
-	for altro in _posti:
-		if altro.distance_to(q) < _spazio():
+	if PEZZI <= PEZZI_UNO_A_UNO:
+		for altro in _posti:
+			if altro.distance_to(q) < _spazio():
+				return
+		if PEZZI == 1:
+			q = Vector3(0, 0.045, 0)  # il pezzo grosso sta nel mezzo, ovunque si tocchi
+		_posa(q)
+	else:
+		# tanti pezzetti: cadono a manciate, e ognuno va nel buco libero più vicino. Uno a uno, col loro spazio
+		# intorno, nel tegame non ci stavano tutti e il gesto non finiva mai
+		if _ultima.distance_to(q) < _spazio():
 			return
-	if PEZZI == 1:
-		q = Vector3(0, 0.045, 0)  # il pezzo grosso sta nel mezzo, ovunque si tocchi
-	var i := _posti.size()
-	_posti.append(q)
-	_mm.visible_instance_count = i + 1
-	_salto[i] = 0.25
-	_mm.set_instance_color(i, _tinte[0])
-	_metti(i)
+		_ultima = q
+		for k in 2 if PEZZI <= 14 else 3:
+			if _posti.size() < PEZZI:
+				_posa(_vicino_libero(q + Vector3(cos(k * 2.1), 0, sin(k * 2.1)) * (0.0 if k == 0 else 0.026)))
 	_punti_bolle()
 	sbuffo(&"gocce", q, _gocce)
 	_fumo.emitting = not calmo
@@ -277,6 +284,28 @@ func _cala(p: Vector3) -> void:
 		istruzione = "Girali due volte con la schiumarola"
 		if PEZZI == 1:
 			istruzione = "Girala due volte " + ("col forchettone" if griglia else "con la schiumarola")
+
+
+## Un pezzo nel tegame, in quel punto
+func _posa(q: Vector3) -> void:
+	var i := _posti.size()
+	_posti.append(q)
+	_mm.visible_instance_count = i + 1
+	_salto[i] = 0.25
+	_mm.set_instance_color(i, _tinte[0])
+	_metti(i)
+
+
+## Il punto libero più vicino a `q`, a spirale; se il tegame è pieno si stringe
+func _vicino_libero(q: Vector3) -> Vector3:
+	for stretto: float in [0.7, 0.55, 0.4]:
+		for k in 60:
+			var r := 0.0075 * sqrt(float(k)) * 2.0
+			var c := q + Vector3(cos(k * 2.39996), 0, sin(k * 2.39996)) * r
+			if Vector2(c.x, c.z).length() <= R * 0.85 \
+					and _posti.all(func(a: Vector3) -> bool: return Vector2(a.x - c.x, a.z - c.z).length() >= _spazio() * stretto):
+				return c
+	return q.limit_length(R * 0.85)
 
 
 ## Le bolle stanno tutt'attorno ai pezzi
@@ -298,6 +327,7 @@ func _metti(i: int) -> void:
 
 func premi(p: Vector3) -> void:
 	super(p)
+	_ultima = Vector3.INF
 	_cala(p)
 
 
@@ -312,22 +342,32 @@ func muovi(p: Vector3) -> void:
 	for i in PEZZI:
 		if Vector2(p.x - _posti[i].x, p.z - _posti[i].z).length() < (0.08 if PEZZI == 1 else 0.034):
 			sotto = i
-	if sotto >= 0 and sotto != _sopra and _giri[sotto] < 2 and _salto[sotto] <= 0.0:
-		_giri[sotto] += 1
-		_salto[sotto] = 0.35
-		_mm.set_instance_color(sotto, _tinte[_giri[sotto]])
-		if quale == &"bistecca":  # voltata, mostra la faccia rosolata con le righe della griglia
-			_mm.mesh = Cibo.maglia(&"bistecca")
-		momento(&"posa", p, 200)
-		vibra(12)
-		sbuffo(&"gocce", _posti[sotto], Color("ff9a3c") if griglia else _gocce)
-		if _giri[sotto] >= 2:
-			pezzo_fatto(_posti[sotto])
-		var tutti := 0
-		for g in _giri:
-			tutti += g
-		fatto = 1.0 if tutti >= PEZZI * 2 else 0.3 + 0.7 * tutti / (PEZZI * 2)
+			# i pezzetti si girano a manciate, come si rimesta un soffritto
+			if PEZZI > PEZZI_UNO_A_UNO and i != _sopra:
+				_volta(i, p)
+	if sotto >= 0 and sotto != _sopra and PEZZI <= PEZZI_UNO_A_UNO:
+		_volta(sotto, p)
 	_sopra = sotto
+
+
+## Gira il pezzo `i`, se è fermo e non è già dorato
+func _volta(i: int, p: Vector3) -> void:
+	if _giri[i] >= 2 or _salto[i] > 0.0:
+		return
+	_giri[i] += 1
+	_salto[i] = 0.35
+	_mm.set_instance_color(i, _tinte[_giri[i]])
+	if quale == &"bistecca":  # voltata, mostra la faccia rosolata con le righe della griglia
+		_mm.mesh = Cibo.maglia(&"bistecca")
+	momento(&"posa", p, 200)
+	vibra(12)
+	sbuffo(&"gocce", _posti[i], Color("ff9a3c") if griglia else _gocce)
+	if _giri[i] >= 2:
+		pezzo_fatto(_posti[i])
+	var tutti := 0
+	for g in _giri:
+		tutti += g
+	fatto = 1.0 if tutti >= PEZZI * 2 else 0.3 + 0.7 * tutti / (PEZZI * 2)
 
 
 ## Il dito finto: prima un giro largo per calare, poi va sul primo pezzo da girare e torna indietro

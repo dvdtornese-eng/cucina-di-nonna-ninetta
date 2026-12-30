@@ -340,6 +340,7 @@ static func _corpo(x0: float, x1: float, nome: StringName) -> ArrayMesh:
 		var a0 := TAU * j / SPICCHI
 		var a1 := TAU * (j + 1) / SPICCHI
 		for x: float in [x0, x1]:
+			st.set_normal(_normale_taglio(x == x1))
 			for n in ANELLI.size() - 1:
 				var c := colore_faccia(nome, n, j, polpa, cuore, buccia)
 				if f == ROTOLO:
@@ -383,8 +384,15 @@ static func _corpo(x0: float, x1: float, nome: StringName) -> ArrayMesh:
 				pelle.add_index(k)
 	var tutta := SurfaceTool.new()
 	tutta.append_from(pelle.commit(), 0, Transform3D.IDENTITY)
-	tutta.append_from(_chiudi(st), 0, Transform3D.IDENTITY)
+	st.index()  # le facce hanno già le loro normali
+	tutta.append_from(st.commit(), 0, Transform3D.IDENTITY)
 	return tutta.commit()
+
+
+## La faccia che guarda verso +x resta in piedi e prendeva solo la luce d'ambiente (pareva nera): si illumina come il
+## sopra. L'altra resta piatta (la maglia è a due facce: vista da fuori la normale si rovescia)
+static func _normale_taglio(destra: bool) -> Vector3:
+	return Vector3(0.45, 0.85, 0.25).normalized() if destra else Vector3.RIGHT
 
 
 ## L'osso che sporge dalla coscia, con le sue due nocche: sta sull'ultima fetta e cade con lei
@@ -416,6 +424,7 @@ static func _spirale(st: SurfaceTool, nome: StringName, x0: float, x1: float, me
 	for faccia: Array in [[x0, -0.00035], [x1, 0.00035]]:
 		var x: float = faccia[0]
 		var sposta := Vector3(faccia[1], 0, 0)
+		st.set_normal(_normale_taglio(x == x1))
 		for s in PASSI:
 			var p: Array[Vector3] = []
 			for q: int in [s, s + 1]:

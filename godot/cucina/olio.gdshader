@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode cull_back;
 
 uniform float raggio = 0.15;
-uniform vec4 pezzi[12]; // x, z, forza della schiuma, 0
+uniform vec4 pezzi[20]; // x, z, forza della schiuma, 0
 uniform int quanti = 0;
 uniform float mosso = 1.0;
 // i colori: di partenza l'olio; per l'acqua che bolle li cambia lessa.gd

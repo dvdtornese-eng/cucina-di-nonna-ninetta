@@ -489,7 +489,8 @@ func _mani_al_lavoro(delta: float) -> void:
 	if fatto >= 1.0:  # chiuso: la mano se ne torna da dove è venuta
 		porta_mano(1, &"presa", &"presa", Vector3(0.62, 0.1, 0.2), ManiNonna.base_mano(1, 80.0, 4.0, 0.0), delta, 7.0)
 		return
-	impugna(1, _chiusino.position + Vector3(0.012, 0.022, 0.052), Vector3(-1, 0, 0), Vector3(-0.85, 0.25, -0.45), delta, 16.0)
+	# il braccio entra di lato, da destra: verso chi guarda finiva a mezzo schermo, staccato
+	impugna(1, _chiusino.position + Vector3(0.012, 0.022, 0.052), Vector3(0, 1, 0), Vector3(-1.0, 0.08, -0.12), delta, 16.0)
 
 
 ## Il chiusino, spinto, ha un piccolo dondolio di ferro
