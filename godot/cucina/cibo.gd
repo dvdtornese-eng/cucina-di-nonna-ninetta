@@ -454,8 +454,8 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 				var t := -PI / 2.0 + PI * i / 14.0
 				return Vector3(cos(t) * cos(a), sin(t) * 0.95, cos(t) * sin(a)) * 0.031
 			var tinta := func(p: Vector3) -> Color:
-				if p.y > 0.0285:
-					return Color("5a6a24")
+				if p.y > 0.0293:  # solo il puntino del picciolo: di più pareva un caco
+					return Color("8a7a28")
 				return Color("e8780c").lerp(Color("f79a1c"), clampf(0.5 + r.get_noise_3dv(p) * 1.4, 0.0, 1.0))
 			return _solido(15, 22, punto, tinta)
 		&"peperone":

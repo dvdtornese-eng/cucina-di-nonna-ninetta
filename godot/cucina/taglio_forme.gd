@@ -70,7 +70,7 @@ const COSE := {
 	&"mandorle": [MUCCHIO, 0.19, 0.05, "a06a34", "dfbc80", "c2934f"],
 	&"noci": [MUCCHIO, 0.19, 0.05, "8d5c28", "c79a5c", "a8763a"],
 	&"capperi": [MUCCHIO, 0.16, 0.042, "56632a", "7d8c3e", "a3ae62"],
-	&"acciughe": [MUCCHIO, 0.19, 0.055, "351509", "6a3420", "5e564c"],
+	&"acciughe": [MUCCHIO, 0.19, 0.055, "6b3a2a", "a25c44", "b9b4aa"],
 	&"prezzemolo": [MUCCHIO, 0.18, 0.048, "2f6417", "4f8c25", "8cbf52"],
 	&"biscotti_secchi": [MUCCHIO, 0.2, 0.052, "b87a30", "dfae5a", "ecca84"],
 	&"ricci": [RICCI, 0.23, 0.045, "24121f", "ee8a1e", "59324f"],

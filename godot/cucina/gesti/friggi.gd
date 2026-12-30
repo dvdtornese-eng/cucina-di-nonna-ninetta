@@ -27,7 +27,7 @@ const FATTI := {
 	&"bistecca": [&"bistecca_cruda", Vector3(2.0, 1.7, 2.0), 1, [Color.WHITE, Color.WHITE, Color.WHITE]],
 	&"cardo": [&"cardo", Vector3(1.1, 1.1, 1.1), 9, []],
 	&"crocchetta": [&"patata", Vector3(1.7, 1.1, 0.9), 6, [Color(1.05, 1.08, 1.2), Color(1.0, 0.86, 0.66), Color(0.86, 0.62, 0.4)]],
-	&"frittata": [&"frittata", Vector3.ONE, 1, [Color(1.06, 1.05, 1.0), Color(0.96, 0.9, 0.82), Color(0.86, 0.74, 0.62)]],
+	&"frittata": [&"frittata", Vector3(1.5, 1.3, 1.5), 1, [Color(1.06, 1.05, 1.0), Color(0.96, 0.9, 0.82), Color(0.86, 0.74, 0.62)]],
 	&"spinaci": [&"foglia_cotta", Vector3(1.15, 1.15, 1.15), 12, [Color(1.3, 1.45, 1.1), Color(1.05, 1.1, 0.95), Color(0.9, 0.9, 0.85)]],
 	&"fungo": [&"fungo", Vector3(1.15, 1.15, 1.15), 10, []],
 	&"pollo": [&"carne", Vector3(1.3, 1.3, 1.3), 6, [Color(1.45, 1.75, 1.7), Color(1.5, 1.45, 1.05), Color(1.35, 1.1, 0.7)]],

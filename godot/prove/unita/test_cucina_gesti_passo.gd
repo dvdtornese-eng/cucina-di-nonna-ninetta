@@ -263,7 +263,7 @@ func test_in_padella_va_la_cosa_del_passo() -> void:
 		_gioca(g)
 		assert_eq(g.fatto, 1.0, c[0] + " si finisce")
 		_mani.lascia()
-	assert_eq(CucinaMani.quale({"azione": "fry", "testo": "Fai bollire la zucca nel latte fino a cottura."}, ["torta di zucca", ""]), ["lessa", &"fry"])
+	assert_eq(CucinaMani.quale({"azione": "fry", "testo": "Fai bollire la zucca nel latte fino a cottura."}, ["torta di zucca", ""]), ["mescola", &"stir"], "nel latte si gira col mestolo")
 	assert_eq(CucinaMani.quale({"azione": "stir", "testo": "Agitalo ogni giorno.", "luogo": "cantina"}, ["rosolio", ""]), ["mescola", &"knead"])
 
 

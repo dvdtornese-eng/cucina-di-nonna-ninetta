@@ -44,7 +44,7 @@ const NEL_PASSO := [
 	["spaghetti con le acciughe", "burro", [[&"acciuga", 8, 0.7]], "c4581c"],
 	["ciceri", "unisci la pasta", [[&"ceci", 46, 1.25], [&"tria", 16, 1.0]], ""],
 	["insalata russa", "colla di pesce a bagno", [], "d9d2ae"],
-	["tonnato", "pesta il tonno", {"miscuglio": [Color("c9967a"), Color("b9825f"), Color("dcb297"), Color("6e7a32")], "quanti": 130, "grandezza": 0.6}, "e8d9b0"],
+	["tonnato", "pesta il tonno", {"miscuglio": [Color("d2b088"), Color("c8a27a"), Color("dcbc94"), Color("c4a07c"), Color("d8b690"), Color("6e7a32")], "quanti": 90, "grandezza": 0.5}, "dcc290"],
 	["torta di ricotta", "pesta le mandorle", {"miscuglio": [Color("c8975a"), Color("a8763e"), Color("efdcb2")], "quanti": 150, "grandezza": 0.95}, "e4cc96"],
 	["mustazz", "resto del cacao", [], "4a2210"],
 	["carciofi fritti", "monta a met", [], "f7ecb0"],
@@ -65,6 +65,11 @@ const NEL_PASSO := [
 	["ossobuco", "preso sapore", [[&"ossobuco", 4, 1.05], [&"cipolla", 7, 0.8]], "c48a2c"],
 	["acetosa", "quando sono cotte", [[&"foglia_cotta", 12, 0.8]], "8e9a38"],
 	["purc?edd", "miele", [[&"pittula", 46, 0.45]], "c8821a"],
+	["minestrone", "battuto con il prosciutto", {"miscuglio": [Color("c96a5e"), Color("f1e3d2"), Color("a8423a"), Color("f6efd8"), Color("4f8c25")], "quanti": 110, "grandezza": 0.75}, "d9a62c"],
+	["torta di zucca", "nel latte", {"miscuglio": [Color("e8871c"), Color("f09a2c"), Color("d9731a")], "quanti": 280, "grandezza": 0.55}, "f6ecd2"],
+	["torta di zucca", "aggiungi tutti", {"miscuglio": [Color("e8871c"), Color("f09a2c"), Color("d9731a")], "quanti": 140, "grandezza": 0.5}, "e8901c"],
+	["torta di zucca", "mortaio", {"miscuglio": [Color("c8975a"), Color("a8763e"), Color("efdcb2")], "quanti": 110, "grandezza": 0.9}, "asciutto"],
+	["ricciarelli", "mortaio", {"miscuglio": [Color("c8975a"), Color("a8763e"), Color("efdcb2"), Color("f8f4ea")], "quanti": 130, "grandezza": 0.85}, "asciutto"],
 	["cipolline", "assaggia prima", [[&"cipolla", 9, 0.8]], "9a4e24"],  # anche assaggia.gd legge queste righe
 ]
 
@@ -144,9 +149,13 @@ func prepara() -> void:
 	elevazione = 58.0
 	Forme.ombra(self, 0.46, 0.46, Vector3(0, -0.012, 0), 0.6)
 	# in tavola si lavora in una ciotola chiara, senza manici, vapore e bolle: le uova montate non stanno sul fuoco
-	var a_freddo := str(passo.get("luogo", "")) == "tavola"
+	var pesta := ha_parola(["mortaio"])  # il mortaio di pietra col pestello di legno
+	if pesta:
+		istruzione = "Pesta nel mortaio: gira il pestello"
+	var a_freddo := pesta or str(passo.get("luogo", "")) == "tavola"
 	_senza_manici = a_freddo
-	Forme.pezzo(self, Forme.tornio(tegame(R), 48), Forme.materiale(Color("ede3cf"), 0.25) if a_freddo else Forme.coccio()).name = "Tegame"
+	Forme.pezzo(self, Forme.tornio(tegame(R), 48), Forme.materiale(Color("a8a196"), 0.8) if pesta \
+		else (Forme.materiale(Color("ede3cf"), 0.25) if a_freddo else Forme.coccio())).name = "Tegame"
 	for lato: float in ([] if a_freddo else [-1.0, 1.0]):
 		var ansa := TorusMesh.new()
 		ansa.inner_radius = 0.022
@@ -203,6 +212,14 @@ func prepara() -> void:
 	pomo.radial_segments = 12
 	pomo.rings = 6
 	Forme.pezzo(_manico_perno, pomo, legno, a)
+	if pesta:  # niente coppa: il manico si ingrossa e finisce in una testa tonda
+		coppa.visible = false
+		manico.top_radius = 0.013
+		manico.bottom_radius = 0.02
+		var testa := SphereMesh.new()
+		testa.radius = 0.028
+		testa.height = 0.062
+		Forme.pezzo(_manico_perno, testa, legno, da)
 	# il manico esce di lato, verso la mano destra, così si vede tutto
 	_manico_perno.rotation.y = GIRATO
 	_mestolo.position = Vector3(0, 0, 0.06)
@@ -275,7 +292,7 @@ func _metti_pezzi() -> void:
 ## Quello che dice la riga di NEL_PASSO: un miscuglio fitto, o pezzi contati
 func _metti_riga(sorte: RandomNumberGenerator, riga: Array) -> void:
 	if riga[2] is Dictionary:
-		_metti_miscuglio(sorte, riga[2].miscuglio, riga[2].quanti, riga[2].grandezza, false, false)
+		_metti_miscuglio(sorte, riga[2].miscuglio, riga[2].quanti, riga[2].grandezza, false, riga[3] == "asciutto")
 		return
 	(get_node("Sugo") as Node3D).visible = riga[3] != "asciutto"
 	var i := 0

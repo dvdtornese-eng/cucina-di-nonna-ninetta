@@ -63,6 +63,10 @@ func prepara() -> void:
 		_nel_latte()
 	PEZZI = MISURE[cosa][0]
 	_forma = Vector3.ONE * float(MISURE[cosa][1])
+	# «la carne» del lesso è un pezzo solo, intero
+	if cosa == &"carne" and Cibo.dice(testo, "la carne") and not Cibo.dice(testo, "(a pezzi|tocchi|spezzatin)"):
+		PEZZI = 1
+		_forma = Vector3(2.9, 2.4, 2.4)
 	_giri.resize(PEZZI)
 	_salto.resize(PEZZI)
 	_eta.resize(PEZZI)

@@ -4,7 +4,7 @@ extends Node
 ##   {"chiama":["Principale/Mondo/CucinaMani","prova_dito",["/tmp/foto",["knead","cut"]]]} e poi {"aspetta":…}
 ## "frisa#3" gioca il passo 3 (da zero) di quella ricetta, col testo vero di prove/dati/ricettario.json.
 ## Modi: "trascina" (predefinito), "fermo" (dito fermo), "tocchi" (tocco ripetuto), "gira" (finestra girata a metà),
-## "film" (trascina e scatta lungo il lavoro). NINETTA_PASSI=file.json: un altro ricettario. Scrive righe «PROVA gesto».
+## "film" (trascina e scatta lungo il lavoro), "giro" (col tasto fino a metà, una foto per passo). NINETTA_PASSI=file.json: un altro ricettario. Scrive righe «PROVA gesto».
 
 const TESTI := {"knead": "Impasta la semola", "cut": "Affetta le zucchine", "stir": "Mescola le fave", "pour": "Versa l'olio",
 	"water": "Aggiungi l'acqua", "sprinkle": "Spolvera il sale", "roll": "Stendi la sfoglia", "shape": "Forma le orecchiette",
@@ -22,6 +22,9 @@ func gioca(cartella: String, azioni: Array, modo: String) -> void:
 	Input.use_accumulated_input = false
 	get_viewport().scaling_3d_scale = 0.6  # qui non c'è scheda grafica
 	for a: String in azioni:  # "stir" oppure "stir:fermo"
+		if modo == "giro":
+			await _meta_gesto(cartella, a)
+			continue
 		await _uno(cartella, a.get_slice(":", 0), a.get_slice(":", 1) if ":" in a else modo)
 	print("PROVA gesto FINITI")
 	if OS.get_environment("NINETTA_ESCI") != "":
@@ -103,6 +106,27 @@ func _uno(cartella: String, nome: String, modo: String) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	await _foto("%s/%s_2.png" % [cartella, nome])
 	print("PROVA gesto %s durata giri=%d secondi_dito=%.1f" % [nome, giri, t])
+	mani.lascia()
+	await _fotogrammi(3)
+
+
+## Il giro di controllo (modo "giro"): il passo portato a metà col tasto Spazio, e una foto sola
+func _meta_gesto(cartella: String, nome: String) -> void:
+	var passo := passo_di(nome)
+	if passo.is_empty() or not mani.si_puo(passo):
+		return
+	mani.comincia(passo, Callable())
+	var g := mani.gesto
+	await _arriva()
+	get_viewport().disable_3d = true
+	mani.tasto(true)
+	var n := 0
+	while mani.gesto == g and g.fatto < 0.5 and n < 300:
+		n += 1
+		await get_tree().process_frame
+	await _foto("%s/%s.png" % [cartella, nome.replace("#", "-")])
+	print("PROVA gesto %s giro fatto=%.2f" % [nome, g.fatto])
+	mani.tasto(false)
 	mani.lascia()
 	await _fotogrammi(3)
 

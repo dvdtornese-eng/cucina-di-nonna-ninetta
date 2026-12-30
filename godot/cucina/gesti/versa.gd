@@ -19,6 +19,7 @@ const DENTRO := [&"carne", &"uovo", &"arancia", &"pomodoro", &"cipolla", &"carot
 
 var verso_che: StringName = &"ciotola"
 var _colonna: MeshInstance3D  ## nei vasi e nelle bottiglie il liquido si vede di fianco
+var _filetti: Node3D  ## le scorze a filetti nel vaso della marmellata, o null
 
 var modo: StringName = &"pour"  ## pour, water, sprinkle
 var _brocca := Node3D.new()
@@ -32,6 +33,7 @@ var _t_onda := 0.0
 var _pioggia: CPUParticles3D  ## gocce del liquido, o le briciole che cadono
 var _polvere: PolvereCheCade  ## farina, zucchero, sale, spezie
 var _granelli: MultiMeshInstance3D
+var _frutta: MultiMesh  ## mandorle e pinoli che cadono coi confettini, o null
 var _cumulo: Cumulo  ## ciò che si è posato
 var _scorta: MeshInstance3D  ## ciò che resta nella ciotolina
 var _da_posare := 0.0  ## metri cubi in tutto il gesto
@@ -237,6 +239,16 @@ func prepara() -> void:
 			tondo.cap_top = false
 			_colonna = Forme.pezzo(self, tondo, liquido)
 			_colonna.visible = false
+		if verso_che == &"vaso" and Cibo.dice(ricetta_nome, "(marmellata|conserva) di aranc"):
+			_filetti = Node3D.new()
+			add_child(_filetti)
+			var scorza := Forme.materiale(Color("a83a00"), 0.6)
+			for k in 46:
+				var ang := k * 2.39996
+				var f := Forme.pezzo(_filetti, _scatola(Vector3(0.024, 0.0065, 0.006)), scorza,
+					Vector3(cos(ang), 0, sin(ang)) * (float(MISURE[verso_che][1]) + 0.003) + Vector3(0, 0.008 + 0.095 * fmod(k * 0.618, 1.0), 0))
+				f.rotation = Vector3(0, PI / 2.0 - ang, sin(k * 3.1) * 0.8)
+				f.visible = false
 		if rosso:
 			var misto := Forme.materiale(Color(sotto).lerp(colore, 0.22), 0.12)
 			_fondo.material_override = misto
@@ -312,6 +324,35 @@ func _fai_velo(colore: Color) -> void:
 	_granelli.material_override = mat
 	_granelli.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.15, 0.4))
 	add_child(_granelli)
+	if confettini and ha_parola(["pinoli"]):
+		_fai_frutta_secca()
+
+
+func _fai_frutta_secca() -> void:
+	var seme := SphereMesh.new()
+	seme.radius = 0.006
+	seme.height = 0.007
+	seme.radial_segments = 8
+	seme.rings = 4
+	_frutta = MultiMesh.new()
+	_frutta.transform_format = MultiMesh.TRANSFORM_3D
+	_frutta.use_colors = true
+	_frutta.mesh = seme
+	_frutta.instance_count = 34
+	_frutta.visible_instance_count = 0
+	for i in _frutta.instance_count:
+		var mandorla := i % 2 == 0
+		var forma := Vector3(1.9, 0.8, 1.15) if mandorla else Vector3(1.25, 0.7, 0.7)
+		_frutta.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i * 2.7).scaled_local(forma), Vector3.ZERO))
+		_frutta.set_instance_color(i, Color("8a5a2c") if mandorla else Color("f4e2b0"))
+	var mat := Forme.materiale(Color.WHITE, 0.7)
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = _frutta
+	n.material_override = mat
+	n.custom_aabb = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.15, 0.4))
+	add_child(n)
 
 
 func _fai_acqua(colore: Color, velo: float, disco: bool) -> ShaderMaterial:
@@ -360,6 +401,13 @@ static func dove_finisce(testo: String, luogo: String) -> StringName:
 
 
 func _fai_recipiente() -> void:
+	if ha_parola(["forchetta"]):  # «bucali con la forchetta»: è lì accanto
+		var ferro := Forme.materiale(Color("b9b4aa"), 0.35, 0.8)
+		var posto := Vector3(R * 1.42, 0.004, 0.03)
+		Forme.pezzo(self, _scatola(Vector3(0.011, 0.006, 0.1)), Forme.legno(false), posto + Vector3(0, 0, 0.045))
+		Forme.pezzo(self, _scatola(Vector3(0.024, 0.004, 0.018)), ferro, posto + Vector3(0, 0, -0.012))
+		for k in 4:
+			Forme.pezzo(self, _scatola(Vector3(0.0035, 0.003, 0.04)), ferro, posto + Vector3((k - 1.5) * 0.0068, 0, -0.038))
 	var vetro := ShaderMaterial.new()
 	vetro.shader = preload("res://cucina/vetro.gdshader")
 	vetro.render_priority = 1  # davanti al liquido che contiene
@@ -682,7 +730,7 @@ func _process(delta: float) -> void:
 	if fatto >= 1.0:  # finito: la mano si raddrizza e porta via la brocca, non restano a mezz'aria
 		_via += delta
 		if _via > 0.35:
-			meta = Vector3(0.85, 0.34, 0.04)
+			meta = Vector3(2.2, 0.7, 0.04)  # ben oltre il bordo anche sugli schermi larghi
 	_brocca.position = _brocca.position.lerp(meta, 1.0 - exp(-delta * (6.0 if _via > 0.35 else 10.0)))
 	_brocca.rotation.z = _china * deg_to_rad(68.0 if spruzzo else 62.0)
 	if not spruzzo and premuto and not calmo:
@@ -703,6 +751,9 @@ func _process(delta: float) -> void:
 		_fondo.position.y = livello
 		for n in _galla:
 			n.position.y = maxf(0.0, livello - (0.013 if _ferro else 0.03)) if _fondo.visible else 0.0
+		if _filetti:
+			for f: Node3D in _filetti.get_children():
+				f.visible = f.position.y < livello
 		if _colonna:
 			_colonna.visible = _fondo.visible
 			_colonna.position.y = livello / 2.0
@@ -756,6 +807,15 @@ func _process(delta: float) -> void:
 			t.origin = Vector3(qui.x, su, qui.y)
 			mm.set_instance_transform(i, t)
 		mm.visible_instance_count = maxi(0, voluti)
+		if _frutta:
+			var quante := int(fatto * _frutta.instance_count)
+			for i in range(maxi(0, _frutta.visible_instance_count), quante):
+				var qui := Vector2(bocca.x, bocca.z) + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * 0.04
+				qui = qui.limit_length(R * 0.55)
+				var t := _frutta.get_instance_transform(i)
+				t.origin = Vector3(qui.x, (0.022 if _letto.is_empty() else Condito.altezza(_letto, qui) + 0.005), qui.y)
+				_frutta.set_instance_transform(i, t)
+			_frutta.visible_instance_count = maxi(0, quante)
 
 
 ## I pezzi lasciano la ciotola uno dopo l'altro, nell'ordine del passo («le seppie, poi le cozze»)

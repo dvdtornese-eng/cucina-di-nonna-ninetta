@@ -23,7 +23,9 @@ func prepara() -> void:
 	elevazione = 52.0
 	frase_fine = "Fammi sentire… Mmh. Mi fido del tuo naso: assaggia anche tu."
 	Forme.ombra(self, 0.46, 0.46, Vector3(0, -0.012, 0), 0.6)
-	Forme.pezzo(self, Forme.tornio(Mescola.tegame(R), 48), Forme.coccio())
+	var piattino := ha_parola(["su un piatto", "piattino"])  # la prova della goccia: si fa sul piatto
+	if not piattino:
+		Forme.pezzo(self, Forme.tornio(Mescola.tegame(R), 48), Forme.coccio())
 	_liquido = ShaderMaterial.new()
 	_liquido.shader = load("res://cucina/liquido.gdshader")
 	_liquido.set_shader_parameter(&"raggio", R * 1.02)
@@ -37,7 +39,7 @@ func prepara() -> void:
 	disco.size = Vector2.ONE * R * 2.04
 	disco.subdivide_width = 30
 	disco.subdivide_depth = 30
-	Forme.pezzo(self, disco, _liquido, Vector3(0, 0.062, 0))
+	var specchio := Forme.pezzo(self, disco, _liquido, Vector3(0, 0.062, 0))
 	var pasta: StringName = cibo([&"sagne", &"orecchietta", &"gnocchi", &"tria"]) if in_acqua else &""
 	if pasta == &"sagne":  # lunghe e attorcigliate: poche e distese, sennò parevano scaglie
 		var mm := Cibo.mucchio(self, pasta, 4).multimesh
@@ -73,6 +75,19 @@ func prepara() -> void:
 	_vapore = Forme.nuvola(self, 16, 1.4, 0.06, Color(1, 0.97, 0.92, 0.3), Vector3(0, 0.02, 0), 0.08, 14.0, true)
 	_vapore.position = SOFFIO + Vector3(0, 0.03, 0)
 	_vapore.emitting = false
+	if piattino:
+		specchio.visible = false
+		var fondo := [Vector2(0.001, 0.0), Vector2(0.09, 0.002), Vector2(0.122, 0.016), Vector2(0.118, 0.021), Vector2(0.086, 0.01), Vector2(0.001, 0.008)]
+		Forme.pezzo(self, Forme.tornio(fondo, 40), Forme.materiale(Color("ede3cf"), 0.25))
+		var goccia := Forme.materiale(colori[0], 0.12)
+		for k in 3:
+			var d := Forme.pezzo(self, Forme.tornio(Forme.sagoma_palla(0.022 - k * 0.005, 0.007, 8), 20), goccia,
+				Vector3(-0.012 + k * 0.026, 0.012, 0.012 - absf(k - 1) * 0.022))
+			d.scale.z = 1.3
+		_fase = 1
+		_sugo.visible = true
+		_vapore.emitting = not calmo
+		istruzione = "Soffia sulla goccia: passa il dito di qua e di là"
 
 
 ## Il boccone di un tegame che non sta sul fuoco non scotta: si porge subito

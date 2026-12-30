@@ -196,8 +196,13 @@ func _fai_stampo() -> void:
 		sotto = "9c1c2a"
 	elif Cibo.dice(testo, "(savoiard|ripeti|altra crema)"):
 		sotto = "dfae3c"  # la crema degli strati di prima, un poco più scura di quella che si stende
+	var alto_fin := 0.0085
+	if Cibo.dice(testo, "riempire"):  # l'ultimo giro: lo stampo è colmo fin quasi all'orlo
+		_quota = 0.038
+		alto_fin = _quota + 0.004
 	if sotto != "":
-		Forme.pezzo(self, Forme.tornio([Vector2(R * 0.95, 0.0), Vector2(R * 0.9, 0.0035), Vector2(0.001, 0.004)], 44), Forme.materiale(Color(sotto), 0.3), Vector3(0, 0.0085, 0))
+		var largo := 1.05 if _quota > 0.0 else 0.95
+		Forme.pezzo(self, Forme.tornio([Vector2(R * largo, 0.0), Vector2(R * (largo - 0.05), 0.0035), Vector2(0.001, 0.004)], 44), Forme.materiale(Color(sotto), 0.3), Vector3(0, alto_fin, 0))
 
 
 func _fai_pezzi(maglia: Mesh, quanti: int, tinte: Array) -> void:

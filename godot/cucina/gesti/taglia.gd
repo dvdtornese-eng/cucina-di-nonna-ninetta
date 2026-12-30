@@ -45,6 +45,9 @@ func prepara() -> void:
 	elevazione = 55.0
 	piano = 0.04
 	quale = di_che_cosa(testo_passo(), ricetta_nome, ingredienti)
+	var stecca := Cibo.dice(testo_passo(), "stecca la carne")  # sul tagliere c'è la carne, con le acciughe accanto
+	if stecca:
+		quale = &"carne"
 	_forma = Cose.forma(quale)
 	_lungo = Cose.lungo(quale)
 	_alto = Cose.alto(quale)
@@ -95,6 +98,9 @@ func prepara() -> void:
 		_fai_dadini()
 	if Cibo.dice(testo_passo(), "mozzarell"):
 		_fai_mozzarella()
+	if stecca:
+		_fai_filetti()
+	_fai_compagni()
 	if quale == &"aglio":  # due spicchi già staccati dietro la testa: così si capisce che cos'è
 		for k in 2:
 			var spicchio := Forme.pezzo(self, Cibo.maglia(&"aglio"), Cibo.materiale(0.5), Vector3(-0.022 + k * 0.042, 0.01, 0.058 + k * 0.008))
@@ -171,6 +177,30 @@ func _fai_mozzarella() -> void:
 			Vector3(dove.x + 0.058 + 0.017 * (k % 4) + 0.003 * Cibo.caso(k, 67), 0.0075, dove.z + 0.018 * (k / 4) - 0.008 + 0.003 * Cibo.caso(k, 68)))
 		dado.rotation = Vector3(0.25 * (Cibo.caso(k, 72) - 0.5), 1.4 * Cibo.caso(k, 69), 0)
 		dado.scale = Vector3(0.8 + 0.4 * Cibo.caso(k, 73), 0.7 + 0.35 * Cibo.caso(k, 74), 0.8 + 0.4 * Cibo.caso(k, 75))
+
+
+## Due acciughe aperte, dietro la carne
+func _fai_filetti() -> void:
+	for k in 4:
+		var filetto := Forme.pezzo(self, Cose._pezzetto(&"acciughe", false, k % 3), Cibo.materiale(0.45),
+			Vector3(-0.06 + k * 0.022, 0.003, -_fondo - 0.055))
+		filetto.rotation.y = 0.12 * (k - 1.5)
+		filetto.scale = Vector3.ONE * 1.25
+
+
+## «sedano, carota, patata…»: gli altri ortaggi del passo aspettano dietro quello che si sta tagliando
+func _fai_compagni() -> void:
+	var nominati := Cibo.quali(testo_passo(), [&"carota", &"sedano", &"patata", &"cipolla"])
+	if nominati.size() < 3 or _forma == Cose.MUCCHIO:
+		return
+	var i := 0
+	for nome: StringName in nominati:
+		for k in 2:
+			var pezzo := Forme.pezzo(self, Cibo.maglia(nome, k), Cibo.materiale(0.55),
+				Vector3(-_lungo / 2.0 + 0.01 + i * 0.062 + k * 0.018, 0.016, -_fondo - 0.045 - k * 0.026))
+			pezzo.rotation.y = 0.5 + i * 0.8 + k * 1.9
+			pezzo.scale = Vector3.ONE * 1.35
+		i += 1
 
 
 ## La cotognata e il candito «a dadini», se il passo li nomina insieme a ciò che si taglia: già pronti davanti

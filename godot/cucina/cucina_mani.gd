@@ -127,9 +127,12 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	# dischi da ritagliare nella sfoglia: tagliapasta, non coltello
 	if azione == &"cut" and Cibo.dice(testo, "ritaglia[^.]*disc"):
 		return ["forma", &"roll"]
-	# bollire nel latte non è friggere: pentola e schiumarola
+	# bollire nel latte non è friggere: si gira col mestolo nella pentola
 	if azione == &"fry" and Cibo.dice(testo, "boll\\w+ [^.]*latte"):
-		return ["lessa", &"fry"]
+		return ["mescola", &"stir"]
+	# le mandorle «pestate nel mortaio» si pestano, non si tagliano
+	if Cibo.dice(testo, "mortaio"):
+		return ["mescola", &"knead"]
 	# scaldare l'olio e basta: non si gira niente
 	if azione in [&"stir", &"pour", &"fry"] and Cibo.dice(testo, "scald\\w+ [^.]*olio") and not Cibo.dice(testo, "(aggiung|unisc|con |coi |poi |pomodor|aglio|cipoll)"):
 		return ["riscalda", &"fry"]
