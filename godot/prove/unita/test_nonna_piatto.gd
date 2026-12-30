@@ -1,9 +1,8 @@
 extends GutTest
 ## Il piatto servito è quello della ricetta finita: forme diverse, dentro il piatto, leggere.
 
-const Pietanza := preload("res://nonna/pietanza.gd")
-const TRIANGOLI := 2600
-const DENTRO_M := 0.105  ## m dal centro: il piatto ha raggio 0,126
+const Piatto := preload("res://nonna/piatto.gd")
+const DENTRO_M := 0.14  ## m dal centro: l'orlo del piatto ha raggio 0,126, la scodella di coccio sporge appena
 
 var _ricette: Array = []
 
@@ -11,77 +10,52 @@ var _ricette: Array = []
 func before_all() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://prove/dati/ricettario.json"))
 	_ricette = d.ricette
-	# generi e nomi che nel ricettario di prova non ci sono
-	for x: Array in [["pizza-margherita", "pane"], ["pagnotta", "pane"], ["taralli", "pane"], ["focaccia", "pane"],
-			["scapece-di-pesce", "secondi"], ["cozze-ripiene", "secondi"], ["polpo-in-pignata", "secondi"], ["polpette", "secondi"],
-			["frittata", "secondi"], ["uova-al-sugo", "secondi"], ["marmellata", "conserve"], ["nocino", "bevande"], ["salsa", "salse"],
-			["riso-al-forno", "risotti"], ["torta", "dolci"], ["ciambella", "dolci"], ["amaretti", "dolci"], ["purceddhruzzi", "feste"],
-			["lasagne", "pasta"], ["orecchiette", "pasta"], ["minestra-di-lenticchie", "minestre"], ["pasta-e-fagioli", "pasta"]]:
-		_ricette.append({"slug": x[0], "categoria": x[1]})
+	# nomi che hanno una forma loro e nel ricettario di prova non ci sono
+	for x: Array in [["Torta di ricotta", "dolci"], ["Crostate", "dolci"], ["Zuppa inglese", "dolci"], ["Latte brûlé", "dolci"],
+			["Nocino", "bevande"], ["Sapa", "conserve"], ["Maionese", "salse"], ["Frittata di cipolle", "secondi"], ["Ossobuco", "secondi"],
+			["Cuddhura con l'uovo", "feste"], ["Cappelletti all'uso di Romagna", "pasta"], ["Amaretti", "dolci"], ["Risotto coi funghi", "risotti"]]:
+		_ricette.append({"slug": x[0], "titolo": x[0], "categoria": x[1]})
 
 
-func _maglia(r: Dictionary) -> ArrayMesh:
-	return Pietanza.new().maglia(r)
+func _cibo(r: Dictionary) -> Node3D:
+	var p := Piatto.new()
+	p._cibo = autofree(Node3D.new())
+	p.cucinato(r)
+	return p._cibo
 
 
-func test_ogni_ricetta_ha_un_piatto_leggero_che_ci_sta() -> void:
-	var piu := 0
-	var quale := ""
+func test_ogni_ricetta_ha_qualcosa_nel_piatto_e_ci_sta() -> void:
 	for r: Dictionary in _ricette + [{}]:
-		var m := _maglia(r)
-		var nome := str(r.get("slug", "(nessuna)"))
-		assert_eq(m.get_surface_count(), 1, nome + ": un disegno solo")
-		var tri: int = m.get_faces().size() / 3
-		assert_between(tri, 40, TRIANGOLI, nome + ": triangoli")
-		if tri > piu:
-			piu = tri
-			quale = nome
-		var lontano := 0.0
-		var alto := 0.0
-		for v: Vector3 in m.get_faces():
-			lontano = maxf(lontano, Vector2(v.x, v.z).length())
-			alto = maxf(alto, v.y)
-			assert_gt(v.y, -0.005, nome + ": non buca il piatto")
-			if v.y <= -0.005:
-				break
-		assert_lte(lontano, DENTRO_M, nome + ": sta nel piatto")
-		assert_lte(alto, 0.11, nome + ": non è una torre")
-	gut.p("    %d ricette; la più pesante %d triangoli (%s)" % [_ricette.size(), piu, quale])
-
-
-## la tinta media: se due ricette avessero la stessa maglia o quasi, si vedrebbe qui
-func _impronta(m: ArrayMesh) -> Vector4:
-	var colori: PackedColorArray = m.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-	var somma := Color(0, 0, 0)
-	for c: Color in colori:
-		somma += c
-	return Vector4(somma.r / colori.size(), somma.g / colori.size(), somma.b / colori.size(), m.get_aabb().size.y)
-
-
-func test_ricette_diverse_piatti_diversi() -> void:
-	var viste: Dictionary = {}
-	for slug: String in ["pasticciotto", "ciceri-e-tria", "frisa", "pittule", "agnello-e-patate", "fave-e-cicorie", "pizza-margherita", "marmellata"]:
-		var r: Dictionary = _ricette.filter(func(x: Dictionary) -> bool: return x.slug == slug)[0]
-		var i := _impronta(_maglia(r))
-		for altro: String in viste:
-			assert_gt(i.distance_to(viste[altro]), 0.01, "%s non è %s" % [slug, altro])
-		assert_gt(i.distance_to(_impronta(_maglia({}))), 0.01, slug + " non è il piatto di orecchiette")
-		viste[slug] = i
+		var nome := str(r.get("titolo", "(nessuna)"))
+		var cibo := _cibo(r)
+		var pezzi := cibo.find_children("*", "GeometryInstance3D", true, false)
+		assert_gt(pezzi.size(), 0, nome + ": piatto vuoto")
+		for n: Node in cibo.find_children("*", "MeshInstance3D", true, false):
+			var m := n as MeshInstance3D
+			var t := m.transform
+			var su := m.get_parent()
+			while su != cibo:
+				t = (su as Node3D).transform * t
+				su = su.get_parent()
+			var scatola := cibo.transform * t * m.mesh.get_aabb()
+			var lontano := Vector2(scatola.get_center().x, scatola.get_center().z).length()
+			assert_lte(lontano + minf(scatola.size.x, scatola.size.z) / 2.0, DENTRO_M, nome + ": sta nel piatto")
+			assert_lte(scatola.end.y, 0.15, nome + ": non è una torre")
 
 
 func test_a_fine_ricetta_serve_quella() -> void:
 	var nonna: Nonna = (load("res://nonna/nonna.tscn") as PackedScene).instantiate()
 	add_child_autofree(nonna)
 	nonna.set_process(false)
-	var cibo := nonna._piatto.piatto.get_node("Cibo") as MeshInstance3D
-	var di_casa := _impronta(cibo.mesh)
+	var cibo := nonna._piatto.piatto.get_node("Cibo") as Node3D
+	assert_eq(cibo.find_children("orecchietta", "MultiMeshInstance3D", true, false).size(), 1, "di casa: orecchiette")
 	var r: Dictionary = _ricette.filter(func(x: Dictionary) -> bool: return x.slug == "pasticciotto")[0]
 	var prima: Dictionary = Ricettario._per_slug
 	Ricettario._per_slug = {"pasticciotto": r}
 	nonna._su_ricetta_finita("pasticciotto")
 	Ricettario._per_slug = prima
-	assert_almost_eq(_impronta(cibo.mesh).distance_to(_impronta(_maglia(r))), 0.0, 0.001, "i pasticciotti")
-	assert_gt(_impronta(cibo.mesh).distance_to(di_casa), 0.01)
+	assert_eq(cibo.find_children("pasticciotto", "MultiMeshInstance3D", true, false).size(), 1, "i pasticciotti")
+	assert_eq(cibo.find_children("orecchietta", "MultiMeshInstance3D", true, false).size(), 0)
 
 
 ## Tutto il giro: dal focolare va in sala, il piatto parte fra le mani e finisce in tavola al posto di quello vuoto

@@ -2,11 +2,65 @@ extends RefCounted
 ## Il piatto finito: la stoviglia dipinta (maiolica) o il coccio, il cibo di quella ricetta e il condimento.
 ## Lo usano il gesto «impiatta» e la tavola della fine ricetta, così il piatto è lo stesso nei due posti.
 
+const PortataForme := preload("res://cucina/portata_forme.gd")
 const Cibo := preload("res://cucina/cibo.gd")
 
 ## Il piatto di ogni ricetta, dalla parola che lo riconosce (vale la prima che combacia):
 ## [parola, colore del fondo («» = niente), [[cibo, quanti, grandezza], …], che cosa ci va sopra, in che cosa si serve]
 const PIATTI := [
+	# nomi interi: torte, dolci al cucchiaio, salse e vasetti hanno la loro forma (portata_forme.gd)
+	["^torta di ricotta$", "", [], "", &"piatto", ["torta", "fff4d8", "ecc878", "f8ecc8", "zucchero"]],
+	["^torta di zucca", "", [], "", &"piatto", ["torta", "d8821c", "b0661c", "e89a2a"]],
+	["^crostate?$", "", [], "", &"piatto", ["torta", "9c1c22", "cf9140", "ecd08a", "grata"]],
+	["^pasta frolla$", "", [], "", &"piatto", ["torta", "f0c468", "d89c44", "f6dc98", "pinoli"]],
+	["^pan di spagna$", "", [], "", &"piatto", ["torta", "eab250", "d08c36", "fbe08a", "zucchero"]],
+	["^ciambelle", "", [], "", &"piatto", ["anello", "d9a048", "zucchero"]],
+	["^latte br", "", [], "", &"piatto", ["cupola", "eccf82", "6a2c0a", "b86a14"]],
+	["^budino di riso$", "", [], "", &"piatto", ["cupola", "e6c070", "a8661c", "c98a2c"]],
+	["^charlotte$", "", [], "", &"piatto", ["cupola", "e8c884", "f4ead0", "8a2a2a"]],
+	["^crema inglese$", "", [], "", &"piatto", ["coppa", "eab93a", "f2ca52", "7a3a14"]],
+	["^zabaione$", "", [], "", &"piatto", ["coppa", "e6a828", "f0bc3c", "f8dc80", "7a4a20"]],
+	["^zuppa inglese$", "", [], "", &"piatto", ["coppa", "a81c3a", "f0c84a", "c9a060", "4a2412", "f0c84a", "b01830"]],
+	["^sorbetto", "", [], "", &"piatto", ["coppa", "f4ecb0", "faf4c8", "7aa030"]],
+	["^besciamella$", "", [], "", &"piatto", ["ciotola", "f4ecd4"]],
+	["^maionese$", "", [], "", &"piatto", ["ciotola", "f2d860"]],
+	["^salsa verde$", "", [], "", &"piatto", ["ciotola", "4a6a1c", "basilico"]],
+	["^sugo di pomodoro$", "", [], "", &"piatto", ["ciotola", "b02410", "basilico"]],
+	["^sapa$", "", [], "", &"piatto", ["vasetto", "3a1408"]],
+	["^marmellata di aran", "", [], "", &"piatto", ["vasetto", "d86a0c"]],
+	["^conserva di pomodoro", "", [], "", &"piatto", ["vasetto", "a81c0c"]],
+	["^nocino$", "", [], "", &"piatto", ["liquore", "2a1406"]],
+	["^rosolio", "", [], "", &"piatto", ["liquore", "d8d048"]],
+	["^amaretti$", "", [], "", &"piatto", ["mucchio", "tondo", 15, "c98a40"]],
+	["^biscotti", "", [], "", &"piatto", ["mucchio", "bislungo", 13, "d49a48"]],
+	["^ricciarelli", "", [], "", &"piatto", ["mucchio", "rombo", 13, "e6cc9a"]],
+	["^cavallucci", "", [], "", &"piatto", ["mucchio", "tondo", 13, "e0c08a"]],
+	["^taralli", "", [], "", &"piatto", ["mucchio", "anello", 13, "d8a04a"]],
+	["^cotognata$", "", [], "", &"piatto", ["mucchio", "quadro", 12, "b0500c"]],
+	["^cipolline", "", [], "", &"piatto", ["mucchio", "tondo", 20, "b86a24"]],
+	["^cuddhura", "", [], "", &"piatto", ["cuddhura"]],
+	["^cappelletti", "", [], "", &"piatto", ["cappelletti"]],
+	["^frittata di cipolle$", "", [], "", &"piatto", ["frittata", "cipolla_cotta", 14]],
+	["^frittata di spinaci$", "", [], "", &"piatto", ["frittata", "foglia_cotta", 9]],
+	["^ossobuco$", "", [], "", &"piatto", ["ossobuco"]],
+	# il riso e gli altri ingredienti che danno il nome, sennò restava il mucchio col pomodoro
+	["^risotto coi piselli$", "e6d8a0", [[&"riso", 130, 1.2], [&"pisello", 40, 1.1]], "formaggio", &"piatto", ["foto"]],
+	["^risotto coi funghi$", "d8c088", [[&"riso", 130, 1.2], [&"fungo", 13, 1.0]], "formaggio", &"piatto", ["foto"]],
+	["^risotto al pomodoro$", "d8703c", [[&"riso", 150, 1.2], [&"basilico", 3, 0.6]], "formaggio", &"piatto", ["foto"]],
+	["^funghi in umido$", "8a4420", [[&"fungo", 24, 1.2], [&"pomodoro", 3, 0.6]], "prezzemolo", &"piatto", ["foto"]],
+	["^melanzane in umido$", "a02c14", [[&"melanzana", 14, 0.48]], "prezzemolo", &"piatto", ["foto"]],
+	["^patate sauté$", "", [[&"patata_rosolata", 18, 1.05]], "prezzemolo", &"piatto", ["foto"]],
+	["^crocchette", "", [], "", &"piatto", ["mucchio", "bislungo", 11, "d89030"]],
+	["^fagiolini", "e6c454", [[&"fagiolino", 40, 1.0]], "", &"piatto", ["foto"]],
+	["^tagliatelle verdi$", "", [[&"nido_spaghetti", 9, 1.15, "90b050"]], "formaggio", &"piatto", ["foto"]],
+	["^pappardelle", "7a3414", [[&"nido_spaghetti", 7, 1.25], [&"carne", 3, 0.7], [&"ragu", 26, 0.9]], "", &"piatto", ["foto"]],
+	["^passatelli", "c99a3a", [[&"maccherone", 34, 0.75]], "", &"coccio", ["foto"]],
+	["^minestra di pangrattato$", "c99a3a", [[&"grano", 110, 1.1]], "prezzemolo", &"coccio", ["foto"]],
+	["^zuppa di lenticchie$", "6e4220", [[&"cappero", 100, 1.15, "b0743c"], [&"sedano", 3, 0.4]], "olio", &"coccio", ["foto"]],
+	["^cardi in teglia$", "e0bc50", [[&"sedano", 15, 1.1]], "formaggio", &"coccio", ["foto"]],
+	["^insalata russa$", "eee2a8", [[&"pisello", 24, 1.1], [&"carota", 10, 0.7], [&"patata", 9, 0.65]], "", &"piatto", ["foto"]],
+	["^scaloppine", "8a5020", [[&"fettina", 5, 1.2, "b87a48"]], "prezzemolo", &"piatto", ["foto"]],
+	["^triglie alla livornese$", "a82c14", [[&"triglia", 4, 1.7]], "prezzemolo", &"piatto", ["foto"]],
 	["pasticciott", "", [[&"pasticciotto", 2, 1.55], [&"pasticciotto_aperto", 1, 1.55]], "", &"piatto"],
 	["pittul", "", [[&"pittula", 9, 0.9]], "", &"piatto"],
 	["fris", "", [[&"frisa", 1, 1.0], [&"pomodoro", 8, 0.9]], "olio", &"piatto"],
@@ -36,8 +90,6 @@ const PIATTI := [
 	["agnello.*patat", "", [[&"carne", 5, 1.05], [&"patata_rosolata", 10, 1.0], [&"pomodoro", 5, 0.75]], "", &"piatto"],
 	# dolci, minestre e secondi che cadevano nel mucchio generico: in tavola c'era un disco di sugo rosso
 	["purc?edd", "", [[&"purceddhruzzo", 109, 0.5]], "confettini", &"piatto"],  # la piramide di Natale
-	["budino di riso", "d9a441", [], "", &"piatto"],
-	["latte br", "b7772c", [], "", &"piatto"],
 	["composta", "c4702e", [[&"spicchio_cotogna", 18, 1.1]], "", &"coccio"],
 	["acetosa", "6f8426", [[&"crostino", 14, 0.42]], "", &"coccio"],
 	["pasta e fagi", "8e5a30", [[&"fagiolo", 26, 1.1], [&"ditalino", 24, 1.1]], "", &"coccio"],
@@ -114,7 +166,22 @@ const SOLO_IN_FOTO := "(mustazz|pesce|polp[oi]\\b|sepp|ricci di mare|frutti di m
 ## altre il mucchio generico sembrava un disco di sugo: in tavola si porta la foto
 static func ha_il_suo_piatto(r: Dictionary) -> bool:
 	var titolo := str(r.get("titolo", "")).to_lower()
-	return riga_di(titolo, "", "")[0] != "" and not Cibo.dice(titolo, SOLO_IN_FOTO)
+	var riga := riga_di(titolo, "", "")
+	# col sesto campo (forme di portata_forme.gd, o ["foto"]) il piatto serve alla nonna e al passo «servi»:
+	# «In tavola» mostra la foto, più bella
+	return riga[0] != "" and riga.size() < 6 and not Cibo.dice(titolo, SOLO_IN_FOTO)
+
+
+## La riga del piatto finito di una ricetta: la stessa per «In tavola» e per il piatto che porta la nonna
+static func riga_finita(r: Dictionary) -> Array:
+	var nomi := PackedStringArray()
+	for i: Dictionary in r.get("ingredienti", []):
+		nomi.append(str(i.get("nome", "")))
+	var riga := riga_di(str(r.get("titolo", "")).to_lower(), "", ", ".join(nomi).to_lower())
+	if str(r.get("categoria", "")) == "dolci" and riga[0] == "":
+		riga[1] = "e2b25c"
+		riga[3] = "zucchero"
+	return riga
 
 
 # ---------------------------------------------------------------- le stoviglie
@@ -238,9 +305,16 @@ static func porzione(padre: Node3D, riga: Array) -> Dictionary:
 		if a_mucchio(riga):
 			mucchio = [Vector2(0.092, 0.006), Vector2(0.082, 0.01), Vector2(0.06, 0.013), Vector2(0.035, 0.015), Vector2(0.015, 0.016), Vector2(0.001, 0.016)]
 		fondo = Forme.pezzo(padre, Forme.grumi(Forme.tornio(mucchio, 44), 0.003 if a_mucchio(riga) else 0.006), m)
+	if riga.size() > 5:
+		PortataForme.metti(padre, riga[5])
 	var pezzi: Array[MultiMeshInstance3D] = []
 	for c: Array in riga[2]:
 		pezzi.append(_metti(padre, riga, c[0], c[1], c[2], fondo, pezzi.size()))
+		if c.size() > 3:  # lo stesso pezzo d'altro colore (tagliatelle verdi, lenticchie)
+			var tinto := Cibo.materiale(0.6).duplicate() as StandardMaterial3D
+			tinto.vertex_color_use_as_albedo = false
+			tinto.albedo_color = Color(str(c[3]))
+			pezzi[-1].material_override = tinto
 	return {"fondo": fondo, "materiale": m, "pezzi": pezzi}
 
 

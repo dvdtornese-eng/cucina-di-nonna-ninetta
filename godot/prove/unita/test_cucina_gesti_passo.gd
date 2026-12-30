@@ -379,7 +379,7 @@ func test_niente_sugo_ne_olio_dove_non_c_entrano() -> void:
 		var riga: Array = portata.call(&"riga_di", nome, "servite.", "zucchero, uova")
 		assert_ne(str(riga[1]), "b9522a", nome)
 		assert_ne(str(riga[3]), "olio", nome)
-		assert_false(str(riga[1]) == "" and (riga[2] as Array).is_empty(), nome + ": il piatto non resta vuoto")
+		assert_false(str(riga[1]) == "" and (riga[2] as Array).is_empty() and riga.size() < 6, nome + ": il piatto non resta vuoto")
 	var pasta: Array = portata.call(&"riga_di", "pasta e fagioli alla leccese", "", "")
 	assert_eq((pasta[2] as Array).map(func(c: Array) -> StringName: return c[0]), [&"fagiolo", &"ditalino"], "fagioli e pasta corta")
 	# nessun pezzo perso nell'unione: l'osso della fiorentina e le code dei pesci non si disegnavano

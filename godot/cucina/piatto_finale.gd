@@ -100,13 +100,7 @@ func _ready() -> void:
 
 ## Il piatto di quella ricetta: la stoviglia, il cibo, il condimento, il vapore di ciò che si mangia caldo
 func imbandisci() -> void:
-	var nomi := PackedStringArray()
-	for i: Dictionary in ricetta.get("ingredienti", []):
-		nomi.append(str(i.get("nome", "")))
-	riga = Portata.riga_di(str(ricetta.get("titolo", "")).to_lower(), "", ", ".join(nomi).to_lower())
-	if str(ricetta.get("categoria", "")) == "dolci" and riga[0] == "":
-		riga[1] = "e2b25c"
-		riga[3] = "zucchero"
+	riga = Portata.riga_finita(ricetta)
 	Portata.stoviglia(piatto, riga[4], false)
 	Portata.porzione(piatto, riga)
 	Portata.condisci(piatto, riga)

@@ -2,12 +2,13 @@ extends RefCounted
 ## La fine della ricetta: porta il piatto (le braccia di «Porta» sopra la camminata, il piatto fra le mani), lo posa in
 ## tavola con «Serve» e lo offre; al belvedere, dove un tavolo non c'è, resta voltata verso chi gioca col piatto in mano.
 ## Il piatto non compare né sparisce di colpo: cresce mentre le braccia salgono, resta in tavola finché lei è lì.
-## Dentro c'è la ricetta finita (erano sempre orecchiette al sugo, anche per il pasticciotto).
-## Dipende da: oggetti (la maglia del piatto), animazioni (lo strato «Porta»), DisegnoPiatto (il genere della ricetta).
+## Dentro c'è il piatto della ricetta finita, lo stesso di «In tavola» (cucina/portata.gd).
+## Dipende da: oggetti (la maglia del piatto), animazioni (lo strato «Porta»), Portata (il cibo).
 
 const Animazioni := preload("res://nonna/animazioni.gd")
 const Oggetti := preload("res://nonna/oggetti.gd")
-const Pietanza := preload("res://nonna/pietanza.gd")
+const Portata := preload("res://cucina/portata.gd")
+const CIBO_SCALA := 0.78  ## il piatto di Portata è più largo del suo: il cibo si stringe in proporzione
 
 const POSA_S := 2.45  ## istante di «Serve» in cui le mani lasciano il piatto sul tavolo
 const SOPRA_LE_MANI := 0.018  ## m dal polso al fondo del piatto, se nessun dito sta sotto
@@ -33,7 +34,7 @@ const VIA_S := 0.3  ## s per farlo rientrare se lei va altrove col piatto in man
 ## · &"resta" (servito, e lei sta andando via) · &"via" (lo aveva in mano e va altrove)
 var fase: StringName = &""
 var piatto: MeshInstance3D
-var _cibo: MeshInstance3D
+var _cibo: Node3D
 
 var _anim: Animazioni
 var _oggetti: Oggetti
@@ -66,7 +67,7 @@ func prepara(padre: Node3D, sk: Skeleton3D, anim: Animazioni, oggetti: Oggetti) 
 	_vuoto_scala = base.scale if base else Vector3.ONE
 	piatto.top_level = true
 	piatto.visible = false
-	_cibo = MeshInstance3D.new()
+	_cibo = Node3D.new()
 	_cibo.name = "Cibo"
 	piatto.add_child(_cibo)
 	cucinato({})
@@ -75,7 +76,16 @@ func prepara(padre: Node3D, sk: Skeleton3D, anim: Animazioni, oggetti: Oggetti) 
 
 ## Che cosa c'è nel piatto: quello della ricetta appena finita ({} = le orecchiette di casa)
 func cucinato(ricetta: Dictionary) -> void:
-	_cibo.mesh = Pietanza.new().maglia(ricetta)
+	for n: Node in _cibo.get_children():
+		_cibo.remove_child(n)
+		n.queue_free()
+	var riga := Portata.riga_di("orecchiette", "", "") if ricetta.is_empty() else Portata.riga_finita(ricetta)
+	_cibo.scale = Vector3.ONE * CIBO_SCALA
+	_cibo.position.y = 0.016 - 0.006 * CIBO_SCALA  # dal fondo del piatto di Portata al fondo del suo
+	if riga[4] == &"coccio":  # minestre e sughi arrivano nella scodella, posata sul piatto
+		Portata.stoviglia(_cibo, &"coccio")
+	Portata.porzione(_cibo, riga)
+	Portata.condisci(_cibo, riga)
 
 
 func comincia() -> void:
