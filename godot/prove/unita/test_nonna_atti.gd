@@ -136,3 +136,15 @@ func test_alla_pentola_parla_con_la_sinistra() -> void:
 	assert_eq(nonna.clip_corrente(), &"Focolare", "continua a mescolare")
 	assert_gt(lontana, 0.12, "intanto la sinistra accompagna le parole")
 	assert_lt(salto, 0.06, "senza scatti")
+
+
+func test_se_il_passo_vieta_di_mescolare_non_prende_il_mestolo() -> void:
+	Gioco.in_cucina = true
+	for testo: String in ["Cuoci piano, senza mescolare: scuoti solo la pentola.", "Scuotendo spesso la casseruola, falle cuocere."]:
+		Eventi.passo_ricetta.emit("prova", 0, {"stazione": &"focolare", "atto": &"stir", "testo": testo})
+		_passi(20.0)
+		assert_eq(nonna.gesti.qui(), &"", testo)
+		assert_ne(nonna._anim.corrente(), &"Focolare", testo)
+	Eventi.passo_ricetta.emit("prova", 1, {"stazione": &"focolare", "atto": &"stir", "testo": "Mescola e lascia cuocere."})
+	_passi(20.0)
+	assert_eq(nonna.gesti.qui(), &"Focolare", "quando si mescola, mescola")

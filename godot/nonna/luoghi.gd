@@ -102,12 +102,12 @@ const GIRO_ATTI := {
 const CLIP_ATTO := {
 	&"wait": &"Idle", &"water": &"Idle", &"pick": &"Prendi", &"cut": &"Tocca", &"plate": &"Tocca", &"pour": &"Idle",
 	&"stir": &"Tocca", &"knead": &"Tocca", &"roll": &"Tocca", &"shape": &"Tocca", &"fry": &"Tocca", &"taste": &"Tocca",
-	&"oven": &"Tocca", &"cheer": &"Idle", &"sprinkle": &"Tocca", &"touch": &"Tocca", &"sit": &"Idle",
+	&"oven": &"Tocca", &"cheer": &"Idle", &"sprinkle": &"Tocca", &"touch": &"Tocca", &"sit": &"Idle", &"guarda": &"Idle",
 }
 ## con i gesti generici la testa sta un poco china sul lavoro (radianti)
 const TESTA_CHINA := {
 	&"knead": 0.35, &"roll": 0.35, &"shape": 0.35, &"cut": 0.35, &"sprinkle": 0.3, &"stir": 0.3, &"fry": 0.3, &"pick": 0.2,
-	&"pour": 0.25, &"plate": 0.15,
+	&"pour": 0.25, &"plate": 0.15, &"guarda": 0.45,
 }
 
 static var _nodi: Dictionary = {}

@@ -756,7 +756,7 @@ func _guarda(dt: float) -> void:
 	if parla:
 		annuisce = 0.14 * Suoni.bocca() if Suoni.sta_parlando() else 0.07 * sin(tempo * 5.5)
 	var china := 0.0
-	if _anim.corrente() in [&"Tocca", &"Prendi", &"Versa"]:
+	if _anim.corrente() in [&"Tocca", &"Prendi", &"Versa"] or (_cammino.atto == &"guarda" and not _cammino.occupata()):
 		china = Luoghi.TESTA_CHINA.get(_cammino.atto, 0.0)
 	# al tagliere la clip la tiene così china che di lei, dall'alto, si vedeva solo la crocchia
 	china -= ALZA_AL_TAGLIO * _anim.peso(&"Taglia") + ALZA_NELL_ORTO * _anim.peso(&"Orto")
@@ -831,6 +831,9 @@ func _segui_cucina() -> void:
 		giro(true)
 
 
+const NON_SI_MESCOLA := "senza mescolare|non mescolare|senza alzare il coperchio|scuot\\w+ [^.]*(pentola|casseruola|pignata|tegame|padella)"
+
+
 func _su_passo_ricetta(_slug: String, _indice: int, passo: Dictionary) -> void:
 	attivita()
 	_al_passo = true
@@ -840,6 +843,9 @@ func _su_passo_ricetta(_slug: String, _indice: int, passo: Dictionary) -> void:
 	var che_cosa := StringName(str(passo.get("atto", passo.get("azione", "wait"))))
 	var testo := str(passo.get("testo", ""))
 	gesti.sagne = "asciug" in testo.to_lower()
+	# se il passo vieta di mescolare, al focolare non prende il mestolo: sta a guardare la pentola
+	if dove == &"focolare" and RegEx.create_from_string(NON_SI_MESCOLA).search(testo.to_lower()):
+		che_cosa = &"guarda"
 	# resta finché si cucina quel passo: così anche «Fammi vedere» ritrova sul tagliere il cibo giusto
 	_oggetti.sul_tagliere(TaglioScelta.scegli(testo) if che_cosa == &"cut" else &"")
 	if dove == &"":

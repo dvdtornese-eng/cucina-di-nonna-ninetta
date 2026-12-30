@@ -234,7 +234,8 @@ func test_ogni_animale_si_vede_da_vicino_e_poi_si_torna() -> void:
 		var alto := camera.unproject_position(punto).distance_to(camera.unproject_position(punto + camera.global_basis.x * ingombro))
 		var quota := alto / minf(libero.size.x, libero.size.y)
 		gut.p("    %s: camera a %.2f m, l'ingombro prende %.2f del riquadro" % [chiave, q.distance_to(punto), quota])
-		assert_between(quota, 0.55, 1.0, "%s: da vicino e tutto intero" % chiave)
+		assert_between(quota, 0.4, 1.0, "%s: da vicino" % chiave)
+		assert_eq(_fuori_schermo(), 0, "%s: muso, orecchie e coda nella parte libera" % chiave)
 		var maglie: Array = camera.ostacoli._maglie if b.nel_mondo else camera.ostacoli.maglie_casa()
 		assert_false(camera.ostacoli.tocca(q, maglie) or camera.ostacoli.colpisce(punto, q, maglie), "%s: senza muri in mezzo" % chiave)
 		assert_gt(q.distance_to(nonna.testa()), 0.5, "%s: non dentro di lei" % chiave)
@@ -242,6 +243,41 @@ func test_ogni_animale_si_vede_da_vicino_e_poi_si_torna() -> void:
 		assert_false(camera.guarda_animale(), "%s: poi torna" % chiave)
 		assert_lt(camera.global_position.distance_to(prima), 0.3, "%s: torna dov'era" % chiave)
 	assert_eq(fatti.size(), 7, "asino, cane, due gatti, gallina, gallo, pulcino")
+
+
+## quanti punti dell'animale inquadrato finiscono fuori dalla parte libera
+func _fuori_schermo() -> int:
+	var fuori := 0
+	for p: Vector3 in camera._primo._contorno():
+		if camera.is_position_behind(p) or not libero.has_point(camera.unproject_position(p)):
+			fuori += 1
+	return fuori
+
+
+func test_col_collo_teso_l_asino_resta_tutto_nello_schermo() -> void:
+	var animali := _animali()
+	nonna.salta(&"uliveto")
+	camera.salta_dietro()
+	_avanti(1.0)
+	for largo: bool in [false, true]:
+		if largo:
+			get_tree().root.size = Vector2i(1280, 800)
+			schermo = camera.get_viewport().get_visible_rect().size
+			libero = Rect2(0, 60, schermo.x * 0.65, schermo.y - 60)
+			camera.inquadra_libero(libero)
+		for b: Bestia in animali.bestie:
+			if b.specie != &"asino":
+				continue
+			camera._primo.chiudi(true)
+			_guarda(b)
+			var peggio := 0
+			for i in 120:  # ragliando allunga il muso ben oltre com'era quando lo si è toccato
+				animali.passo(DT)
+				camera.passo_camera(DT)
+				if i >= 45:
+					peggio = maxi(peggio, _fuori_schermo())
+			assert_eq(peggio, 0, "schermo %s" % schermo)
+	get_tree().root.size = Vector2i(390, 844)
 
 
 func test_il_tocco_vero_il_dito_e_il_ritorno() -> void:

@@ -7,16 +7,21 @@ const Stanze := preload("res://camera/stanze.gd")
 const DURA_S := 5.0  ## quanto resta, dall'ultimo comando
 const SFUMA_S := 0.9  ## andata e ritorno
 const CAMPO := 42.0  ## gradi
-## specie → [ingombro da far stare nello schermo (m), altezza del punto guardato (m)], misurati sui modelli
+## specie → [ingombro minimo che si inquadra (m), altezza del punto (m)]: più vicino di così non ci si mette
 const MISURE := {&"asino": [1.75, 1.05], &"cane": [0.9, 0.4], &"gatto": [0.55, 0.18], &"gallina": [0.6, 0.22],
 	&"gallo": [0.75, 0.3], &"pulcino": [0.2, 0.05]}
 const RIEMPIE := 0.8  ## quanta parte del riquadro libero prende l'animale
-const PIU_SU := 0.07  ## di quanto sta sopra il centro (in riquadri), per lasciare posto a un fumetto in basso
+const PIU_SU := 0.05  ## di quanto sta sopra il centro (in riquadri), per lasciare posto a un fumetto in basso
 ## angoli provati rispetto al muso (rad)
 const GIRI := [0.6, -0.6, 0.0, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, PI]
 const ALZI := [0.3, 0.55, 0.85]  ## rad sopra l'orizzonte
 
+static var _scatole := {}  ## Mesh → {legame: scatola dei suoi vertici nello spazio dell'osso}
+
 var bestia: Bestia
+var _maglie: Array[MeshInstance3D] = []  ## di lui
+var _punti := PackedVector3Array()  ## che cosa di lui deve stare nello schermo, adesso
+var _zoom := 1.0  ## quello che hanno chiesto le due dita
 var peso := 0.0  ## 0 = dalla nonna, 1 = sull'animale
 var durata := DURA_S
 var _resta := 0.0
@@ -52,9 +57,12 @@ func apri(camera: CameraNonna, specie: StringName, dove: Vector3) -> bool:
 		_da = _ultimo
 		_cambio = 0.0
 	bestia = scelta
-	_mira = _punto()
-	_lontano = _distanza(camera)
+	_maglie.assign(bestia.find_children("*", "MeshInstance3D", true, false))
+	_punti = _contorno()
+	_mira = _centro()
+	_zoom = 1.0
 	_scegli_angolo(camera)
+	_lontano = _distanza(camera, _giro, _alzo)
 	_resta = durata
 	return true
 
@@ -72,8 +80,9 @@ func gira(punti: Vector2) -> void:
 
 
 func ingrandisci(camera: CameraNonna, fattore: float) -> void:
-	var giusta := _distanza(camera)
-	_lontano = clampf(_lontano * fattore, giusta * 0.55, giusta * 2.0)
+	var prima := _zoom
+	_zoom = clampf(_zoom * fattore, 0.55, 2.0)
+	_lontano *= _zoom / prima
 	_resta = durata
 
 
@@ -85,7 +94,11 @@ func passo(camera: CameraNonna, dt: float, calmo: bool) -> float:
 	_resta = maxf(0.0, _resta - dt)
 	var t := dt / SFUMA_S
 	peso = 1.0 if calmo and _resta > 0.0 else clampf(peso + (t if _resta > 0.0 else (-1.0 if calmo else -t)), 0.0, 1.0)
-	_mira = _punto() if calmo else _mira.lerp(_punto(), 1.0 - exp(-dt * 5.0))
+	_punti = _contorno()
+	_mira = _centro() if calmo else _mira.lerp(_centro(), 1.0 - exp(-dt * 5.0))
+	# se allunga il collo ci si scosta subito; per riavvicinarsi con calma, sennò l'inquadratura respira
+	var vuole := _distanza(camera, _giro, _alzo)
+	_lontano = vuole if calmo else lerpf(_lontano, vuole, 1.0 - exp(-dt * (9.0 if vuole > _lontano else 0.6)))
 	var q := _posto(camera, _giro, _alzo, _lontano)
 	# si guarda un filo sotto di lui: sullo schermo sta un poco più su del centro
 	var visibile := 2.0 * q.distance_to(_mira) * tan(deg_to_rad(CAMPO) / 2.0)
@@ -121,17 +134,76 @@ func _trova(camera: CameraNonna, specie: StringName, dove: Vector3) -> Bestia:
 	return meglio
 
 
-func _punto() -> Vector3:
-	return bestia.global_position + Vector3.UP * float(MISURE[bestia.specie][1])
+## Gli angoli delle scatole di ogni osso, mossi come sta adesso: muso, orecchie e coda compresi
+func _contorno() -> PackedVector3Array:
+	var punti := PackedVector3Array()
+	for m in _maglie:
+		if not is_instance_valid(m) or not m.mesh or not m.is_visible_in_tree():
+			continue
+		var sk := m.get_node_or_null(m.skeleton) as Skeleton3D
+		if not m.skin or not sk:
+			_angoli(punti, m.global_transform, m.mesh.get_aabb())
+			continue
+		var scatole := _scatole_di(m)
+		for i: int in scatole:
+			var nome := m.skin.get_bind_name(i)
+			var k := sk.find_bone(nome) if nome != &"" else m.skin.get_bind_bone(i)
+			_angoli(punti, sk.global_transform * sk.get_bone_global_pose(k), scatole[i])
+	if punti.is_empty():
+		punti.append(bestia.global_position + Vector3.UP * float(MISURE[bestia.specie][1]))
+	return punti
 
 
-## abbastanza lontano perché stia tutto nella parte libera dello schermo, in altezza e in larghezza
-func _distanza(camera: CameraNonna) -> float:
+static func _angoli(punti: PackedVector3Array, t: Transform3D, scatola: AABB) -> void:
+	for i in 8:
+		punti.append(t * scatola.get_endpoint(i))
+
+
+static func _scatole_di(m: MeshInstance3D) -> Dictionary:
+	if _scatole.has(m.mesh):
+		return _scatole[m.mesh]
+	var esito := {}
+	for s in m.mesh.get_surface_count():
+		var a := m.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ossa: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var pesi: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		var n := ossa.size() / v.size()
+		for j in v.size():
+			var meglio := j * n
+			for p in range(j * n + 1, j * n + n):
+				if pesi[p] > pesi[meglio]:
+					meglio = p
+			var i := ossa[meglio]
+			var q := m.skin.get_bind_pose(i) * v[j]
+			esito[i] = (esito[i] as AABB).expand(q) if esito.has(i) else AABB(q, Vector3.ZERO)
+	_scatole[m.mesh] = esito
+	return esito
+
+
+## il centro di ciò che si inquadra
+func _centro() -> Vector3:
+	var scatola := AABB(_punti[0], Vector3.ZERO)
+	for p in _punti:
+		scatola = scatola.expand(p)
+	return scatola.get_center()
+
+
+## abbastanza lontano perché da quell'angolo stia tutto nella parte libera dello schermo, in altezza e in larghezza
+func _distanza(camera: CameraNonna, giro: float, alzo: float) -> float:
 	var s := camera.get_viewport().get_visible_rect().size
 	var libero := camera.riquadro_libero()
-	var apre := 2.0 * tan(deg_to_rad(CAMPO) / 2.0) * RIEMPIE / maxf(1.0, s.y)
-	var ingombro: float = MISURE[bestia.specie][0]
-	return maxf(0.45, ingombro / (apre * maxf(1.0, minf(libero.size.x, libero.size.y))))
+	var apre := tan(deg_to_rad(CAMPO) / 2.0) * RIEMPIE / maxf(1.0, s.y)
+	var largo := apre * maxf(1.0, libero.size.x)
+	var alto := apre * maxf(1.0, libero.size.y)
+	var verso := Vector3(sin(giro) * cos(alzo), sin(alzo), cos(giro) * cos(alzo))
+	var destra := Vector3.UP.cross(verso).normalized()
+	var su := verso.cross(destra)
+	var lontano := maxf(0.45, float(MISURE[bestia.specie][0]) / (2.0 * apre * maxf(1.0, minf(libero.size.x, libero.size.y))))
+	for p in _punti:
+		var r := p - _mira
+		lontano = maxf(lontano, r.dot(verso) + maxf(absf(r.dot(destra)) / largo, absf(r.dot(su)) / alto))
+	return lontano * _zoom
 
 
 func _posto(camera: CameraNonna, giro: float, alzo: float, lontano: float) -> Vector3:
@@ -158,7 +230,7 @@ func _scegli_angolo(camera: CameraNonna) -> void:
 			var v: float = absf(GIRI[i]) * 4.0 + absf(angle_difference(adesso, giro)) * 0.8 + alzo * 3.0
 			if v >= voto:
 				continue
-			var q := _mira + Vector3(sin(giro) * cos(alzo), sin(alzo), cos(giro) * cos(alzo)) * _lontano
+			var q := _mira + Vector3(sin(giro) * cos(alzo), sin(alzo), cos(giro) * cos(alzo)) * _distanza(camera, giro, alzo)
 			if _coperto(camera, q):
 				continue
 			voto = v

@@ -140,6 +140,9 @@ func test_la_testa_non_entra_nel_corpo() -> void:
 				v.pausa = Vector2(999.0, 999.0)
 				v._attesa = 999.0
 				_assesta(b, caso[1], caso[2])
+				if caso[0] == &"cane":  # la piega curiosa arriva a caso: qui si misura il solo vezzo
+					b.set("_curioso", 999.0)
+					c.voglio.testa_inclina = 0.0
 				if caso[0] == &"gatto":
 					b.set("_da_quando", 10.0)  # il gatto conta il sonno camminando: qui sta fermo
 				var senza := _dentro(b)
@@ -154,7 +157,7 @@ func test_la_testa_non_entra_nel_corpo() -> void:
 						peggio = maxf(peggio, _di_piu(_dentro(b), senza))
 				assert_eq(v.nome, nome, "%s %s: il vezzo %s si è visto" % [caso[0], caso[1], nome])
 				assert_lt(peggio, DENTRO_MAX, "%s %s %s lato %d: testa dentro il corpo" % [caso[0], caso[1], nome, lato])
-				gut.p("ZZ %s %s %s %d: %.1f%%" % [caso[0], caso[1], nome, lato, peggio * 100.0])
+				gut.p("    %s %s %s %d: %.1f%%" % [caso[0], caso[1], nome, lato, peggio * 100.0])
 	for b: Bestia in bestie.values():
 		b.nel_mondo = true
 
@@ -175,5 +178,5 @@ func test_il_cane_seduto_non_punta_il_cielo() -> void:
 		if q.z > naso.z:
 			naso = q
 	var su := rad_to_deg(asin((c._delta[testa] * naso).normalized().y))
-	gut.p("ZZ cane seduto: muso %.0f gradi" % su)
+	gut.p("    cane seduto: muso %.0f gradi" % su)
 	assert_between(su, -20.0, 15.0, "il muso sta quasi in piano")

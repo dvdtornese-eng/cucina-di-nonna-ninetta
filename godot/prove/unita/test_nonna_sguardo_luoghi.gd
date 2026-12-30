@@ -53,6 +53,6 @@ func test_in_ogni_posto_la_testa_resta_naturale() -> void:
 					quando = "%.1f s, %s" % [i * DT, nonna._anim.corrente()]
 				peggio.testa = maxf(peggio.testa, rad_to_deg((giro.call(testa) as Quaternion).angle_to(giro.call(petto))))
 				peggio.collo = maxf(peggio.collo, rad_to_deg((giro.call(collo) as Quaternion).angle_to(giro.call(petto))))
-			gut.p("ZZ %s %s: su %.0f (%s) testa %.0f collo %.0f" % [vista, luogo, peggio.su, quando, peggio.testa, peggio.collo])
+			gut.p("    %s %s: su %.0f (%s) testa %.0f collo %.0f" % [vista, luogo, peggio.su, quando, peggio.testa, peggio.collo])
 			assert_lt(peggio.su, SU_MAX, "%s %s: il viso in su (°)" % [vista, luogo])
 			assert_lt(peggio.testa, PETTO_MAX, "%s %s: testa rispetto al petto (°)" % [vista, luogo])
