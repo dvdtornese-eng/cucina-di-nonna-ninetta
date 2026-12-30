@@ -186,7 +186,8 @@ func prepara() -> void:
 		c.top_radius = 0.0068
 		c.bottom_radius = 0.004
 		c.height = 1.0
-		c.radial_segments = 10
+		c.radial_segments = 14
+		c.rings = 20
 		c.cap_top = false
 		c.cap_bottom = false
 		_filo = Forme.pezzo(self, c, liquido)
@@ -211,8 +212,11 @@ func prepara() -> void:
 			_colonna.visible = false
 		if _acqua:
 			_specchio = _fai_acqua(colore, 0.36 if _dentro != &"" else 0.62, true)
+		elif not impasto:  # l'impasto è denso e fermo: resta la sua tinta
+			_specchio = _fai_versato(_fondo.material_override as StandardMaterial3D)
+		if _specchio:
 			_fondo.material_override = _specchio
-			_filo.material_override = _fai_acqua(colore.lightened(0.15), 0.7, false)
+		_filo.material_override = _fai_getto(colore.lightened(0.1) if _acqua else colore, 0.8 if _acqua else 1.0, _acqua)
 		_fondo.visible = false
 		_pioggia = Forme.nuvola(self, 12, 0.3, 0.006, colore.lightened(0.2), Vector3(0, -1.6, 0), 0.22, 60.0)
 		var cerchio := TorusMesh.new()
@@ -284,6 +288,25 @@ func _fai_acqua(colore: Color, velo: float, disco: bool) -> ShaderMaterial:
 	m.shader = load("res://cucina/acqua.gdshader")
 	m.set_shader_parameter(&"colore", Color(colore, velo))
 	m.set_shader_parameter(&"disco", 1.0 if disco else 0.0)
+	m.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
+	return m
+
+
+## Quello che si raccoglie, con la tinta e la trasparenza già scelte per il passo
+func _fai_versato(come: StandardMaterial3D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://cucina/versato.gdshader")
+	m.set_shader_parameter(&"colore", Color(come.albedo_color, come.albedo_color.a if come.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else 1.0))
+	m.set_shader_parameter(&"polpa", 1.0 if ha_parola(["salsa", "passata", "pomodor", "sugo", "pelati", "uova"]) else 0.0)
+	m.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
+	return m
+
+
+func _fai_getto(colore: Color, velo: float, acqua: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://cucina/getto.gdshader")
+	m.set_shader_parameter(&"colore", Color(colore, velo))
+	m.set_shader_parameter(&"chiaro", 1.0 if acqua else 0.0)
 	m.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
 	return m
 

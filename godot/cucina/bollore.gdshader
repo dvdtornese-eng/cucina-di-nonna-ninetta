@@ -7,10 +7,10 @@ uniform float raggio = 0.15;
 uniform vec4 pezzi[12]; // x, z, forza della schiuma, 0
 uniform int quanti = 0;
 uniform float mosso = 1.0; // 0 col movimento ridotto: le bolle stanno ferme
-uniform vec3 fondo = vec3(0.075, 0.175, 0.2);
-uniform vec3 orlo = vec3(0.24, 0.41, 0.45);
-uniform vec3 tinta_bolle = vec3(0.44, 0.63, 0.67); // il latte le vuole crema
-uniform vec3 luce_bolle = vec3(0.8, 0.89, 0.9);
+uniform vec3 fondo = vec3(0.14, 0.18, 0.2);
+uniform vec3 orlo = vec3(0.39, 0.47, 0.5);
+uniform vec3 tinta_bolle = vec3(0.62, 0.69, 0.69); // il latte le vuole crema
+uniform vec3 luce_bolle = vec3(0.86, 0.9, 0.89);
 
 varying vec2 q;
 

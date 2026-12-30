@@ -3,6 +3,7 @@ extends "res://cucina/gesti/friggi.gd"
 ## Per il brodo restano dentro e con la schiumarola si leva la schiuma. La pentola è quella della frittura.
 
 const PRONTO_S := 1.4  ## dopo quanto un pezzo viene a galla
+const PELO := 0.039  ## dove sta l'acqua nella pentola
 const SCOLO := Vector3(0.235, 0.0, 0.035)  ## il piatto di coccio dove si scolano
 
 var schiuma := false  ## per il brodo si schiuma e basta
@@ -22,7 +23,7 @@ const COSE := [
 ## [quanti, grandezza]
 const MISURE := {&"tarallo": [6, 1.0], &"spaghetti": [6, 1.0], &"maccheroni": [10, 1.0], &"tagliatelle": [9, 1.2], &"frisa": [3, 0.52],
 	&"uovo": [6, 1.0], &"polpo": [1, 1.6], &"carne": [6, 1.3], &"cipollina": [9, 1.0], &"fagiolino": [9, 1.0], &"carciofo": [8, 1.2],
-	&"cardo": [9, 1.0], &"foglie": [9, 0.62], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3], &"zucca": [10, 1.0]}
+	&"cardo": [9, 1.0], &"foglie": [9, 0.8], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3], &"zucca": [10, 1.0]}
 
 
 static func che_cosa(testo: String, nome: String, ingredienti_ricetta: String) -> StringName:
@@ -217,7 +218,11 @@ func _metti(i: int) -> void:
 	else:
 		var galla := clampf((_eta[i] - PRONTO_S) / 0.3, 0.0, 1.0)
 		var dondola := 0.0 if calmo else sin(_eta[i] * 4.0 + i) * 0.0025
-		dove.y += lerpf(-0.016, -0.004, galla) + dondola * galla
+		# il grosso sta a mollo per più di metà; quello piatto galleggia sopra le bolle, sennò le foglie sparivano
+		var pezzo := _mm.mesh.get_aabb()
+		var a_mollo := 0.6 if pezzo.size.y > 0.02 else 0.1
+		var a_galla := PELO + 0.0065 - (pezzo.position.y + pezzo.size.y * a_mollo) * _forma.y
+		dove.y = lerpf(a_galla - 0.012, a_galla, galla) + dondola * galla
 	_mm.set_instance_transform(i, Transform3D(base, dove + Vector3(0, sin(u * PI) * 0.06, 0)))
 
 

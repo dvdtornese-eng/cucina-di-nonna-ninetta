@@ -7,29 +7,33 @@ const IN_FILA := 6  ## le costolette
 const PASSO_GRIGLIA := 0.021
 const DITO := 0.036  ## quanto è largo il segno della spatola
 const PIENO := 0.85  ## quanta parte va coperta perché basti
-## parole → colore e lucentezza (ruvidezza) di quello che si spalma; vince la prima riga che combacia
+## parole → colore, lucentezza (ruvidezza), spessore, pezzetti e chiazze di quello che si spalma; vince la prima riga
 const COSA := [
-	["(maccheron|sugo)", "a8361a", 0.3],
-	["maionese", "f0e0a0", 0.3],
-	["(nutella|cioccolat)", "45220f", 0.18],
-	["(conserva|marmellat)", "9e1f2a", 0.12],
-	["(crema|mascarpone)", "f2cf66", 0.3],
-	["(rosso d'uovo|tuorl|uovo)", "f2a41c", 0.14],
-	["(burro|lardo|ungi|olio)", "f6e7a8", 0.1],
+	["(maccheron|sugo)", "a8361a", 0.22, 0.006, 0.6, 0.6],
+	["maionese", "f0e0a0", 0.28, 0.007, 0.0, 0.14],
+	["(nutella|cioccolat)", "45220f", 0.16, 0.005, 0.0, 0.25],
+	["(conserva|marmellat)", "941a24", 0.16, 0.0045, 1.0, 0.5],
+	["(crema|mascarpone)", "f2cf66", 0.24, 0.007, 0.0, 0.18],
+	["(rosso d'uovo|tuorl|uovo)", "f2a41c", 0.1, 0.0025, 0.0, 0.3],
+	["(burro|lardo|ungi|olio)", "f6e7a8", 0.1, 0.002, 0.0, 0.2],
 ]
+const LATO := R * 2.3  ## quanto è grande il piano su cui si dipinge
+const PUNTI := 96  ## quanti punti di lato ha la maschera
 
 var che_base: StringName = &"teglia"  ## teglia, frolla, torta, stampo, pane, carne
 var _celle: Array[Vector2] = []
 var _fatte := PackedByteArray()
 var _coperte := 0
-var _macchie: MultiMesh
+var _maschera: Image  ## dove è già spalmato (r) e in che direzione è passata la spatola (g)
+var _tela: ImageTexture
+var _da_rinfrescare := false
+var _verso := 0.0  ## direzione dell'ultima passata, 0..1 per mezzo giro
 var _pezzi: MultiMeshInstance3D  ## savoiardi o maccheroni, che compaiono man mano
 var _posti: Array[Transform3D] = []
 var _coperchio: MeshInstance3D  ## la sfoglia che riveste la teglia, alla fine
 var _spatola := Node3D.new()
 var _dove := Vector3(0.04, 0.0, 0.05)
 var _quota := 0.014  ## dove sta il colore
-var _caso := RandomNumberGenerator.new()
 
 
 static func base(testo: String, nome: String = "") -> StringName:
@@ -51,12 +55,10 @@ static func base(testo: String, nome: String = "") -> StringName:
 func prepara() -> void:
 	var testo := testo_passo()
 	che_base = base(testo, ricetta_nome)
-	var colore := Color("f2cf66")
-	var ruvido := 0.3
+	var cosa: Array = COSA[4]
 	for c: Array in COSA:
 		if Cibo.dice(testo, c[0]):
-			colore = Color(str(c[1]))
-			ruvido = c[2]
+			cosa = c
 			break
 	istruzione = "Passa il dito e fai lo strato" if Cibo.dice(testo, "(strato|riempi)") else ("Passa il dito e ungi" if Cibo.dice(testo, "^ungi") else "Passa il dito e spalma")
 	raggio = 0.21
@@ -65,7 +67,6 @@ func prepara() -> void:
 	elevazione = 58.0
 	Forme.ombra(self, 0.44, 0.44, Vector3(0, -0.012, 0), 0.6)
 	_fai_base()
-	_caso.seed = 11
 	var meta := int(R / PASSO_GRIGLIA)
 	for i in range(-meta, meta + 1):
 		for j in range(-meta, meta + 1):
@@ -73,27 +74,7 @@ func prepara() -> void:
 			if p.length() <= R * 0.86:
 				_celle.append(p)
 	_fatte.resize(_celle.size())
-	var goccia := SphereMesh.new()
-	goccia.radius = PASSO_GRIGLIA * 1.2
-	goccia.height = 0.0075
-	goccia.radial_segments = 14
-	goccia.rings = 5
-	_macchie = MultiMesh.new()
-	_macchie.transform_format = MultiMesh.TRANSFORM_3D
-	_macchie.use_colors = true
-	_macchie.mesh = goccia
-	_macchie.instance_count = _celle.size()
-	var m := Forme.materiale(Color.WHITE, ruvido)
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	for i in _celle.size():
-		_macchie.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), Vector3(0, -0.02, 0)))
-		_macchie.set_instance_color(i, colore.darkened(_caso.randf_range(0.0, 0.07)))
-	var velo := MultiMeshInstance3D.new()
-	velo.multimesh = _macchie
-	velo.material_override = m
-	velo.custom_aabb = AABB(Vector3(-R, 0, -R), Vector3(R * 2.0, 0.1, R * 2.0))
-	add_child(velo)
+	_fai_velo(cosa)
 	if Cibo.dice(testo, "savoiard"):
 		_fai_pezzi(Forme.lastra(0.024, 0.074, 0.013, 0.011, 0.004), 9, [Color("b83248"), Color("f0d79a")])
 	elif Cibo.dice(testo, "maccheron"):
@@ -111,6 +92,42 @@ func prepara() -> void:
 	Forme.pezzo(_spatola, Forme.lastra(0.044, 0.07, 0.008, 0.02), Forme.legno(), Vector3(0, 0.006, 0.02)).rotation.x = deg_to_rad(-16.0)
 	Forme.pezzo(_spatola, Forme.lastra(0.018, 0.15, 0.014, 0.007, 0.004), Forme.legno(), Vector3(0, 0.043, 0.118)).rotation.x = deg_to_rad(-22.0)
 	_spatola.position = _dove + Vector3(0, _quota, 0)
+
+
+## Lo strato: un piano fitto che il disegno fa vedere e gonfia solo dove la maschera dice che si è passati
+func _fai_velo(cosa: Array) -> void:
+	_maschera = Image.create_empty(PUNTI, PUNTI, false, Image.FORMAT_RGBA8)
+	_tela = ImageTexture.create_from_image(_maschera)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://cucina/spalmato.gdshader")
+	m.set_shader_parameter(&"maschera", _tela)
+	m.set_shader_parameter(&"lato", LATO)
+	m.set_shader_parameter(&"raggio", R)
+	m.set_shader_parameter(&"colore", Color(str(cosa[1])))
+	m.set_shader_parameter(&"ruvido", cosa[2])
+	m.set_shader_parameter(&"spesso", cosa[3])
+	m.set_shader_parameter(&"pezzetti", cosa[4])
+	m.set_shader_parameter(&"chiazze", cosa[5])
+	var piano_velo := PlaneMesh.new()
+	piano_velo.size = Vector2.ONE * LATO
+	piano_velo.subdivide_width = 47
+	piano_velo.subdivide_depth = 47
+	var velo := Forme.pezzo(self, piano_velo, m, Vector3(0, _quota, 0))
+	velo.custom_aabb = AABB(Vector3(-R, 0, -R), Vector3(R * 2.0, 0.03, R * 2.0))
+
+
+## Una ditata nella maschera, morbida ai bordi: resta il valore più alto
+func _dipingi(dove: Vector2) -> void:
+	var c := (dove / LATO + Vector2(0.5, 0.5)) * PUNTI
+	var r := PASSO_GRIGLIA * 1.55 / LATO * PUNTI
+	for y in range(maxi(0, floori(c.y - r)), mini(PUNTI, ceili(c.y + r))):
+		for x in range(maxi(0, floori(c.x - r)), mini(PUNTI, ceili(c.x + r))):
+			var w := 1.0 - smoothstep(0.55, 1.0, Vector2(x + 0.5, y + 0.5).distance_to(c) / r)
+			if w <= 0.0:
+				continue
+			var era := _maschera.get_pixel(x, y)
+			_maschera.set_pixel(x, y, Color(maxf(era.r, w), _verso if w > 0.4 else era.g, 0.0))
+	_da_rinfrescare = true
 
 
 ## Quello che si copre: teglia di ferro (con o senza sfoglia), stampo alto, torta, fette di pane, costolette
@@ -188,6 +205,8 @@ func muovi(p: Vector3) -> void:
 	super(p)
 	if not premuto:
 		return
+	if Vector2(p.x - da.x, p.z - da.z).length() > 0.002:
+		_verso = fposmod(atan2(p.z - da.z, p.x - da.x), PI) / PI
 	# il colpo di spatola copre tutta la strada fatta dal dito, non solo dove arriva
 	var passi := maxi(1, ceili(da.distance_to(p) / (DITO * 0.5)))
 	for s in passi:
@@ -215,7 +234,8 @@ func _copri(p: Vector3) -> void:
 			mm.set_instance_transform(i, _posti[i])
 	if fatto >= 1.0:  # quel poco che manca si chiude da sé: a lavoro fatto non restano buchi
 		for i in _celle.size():
-			_stendi(i)
+			if _fatte[i] == 0:
+				_stendi(i)
 		vibra(25)
 		if _coperchio:
 			_coperchio.visible = true
@@ -223,8 +243,7 @@ func _copri(p: Vector3) -> void:
 
 func _stendi(i: int) -> void:
 	_fatte[i] = 1
-	var giro := Basis(Vector3.UP, i * 2.39996).scaled_local(Vector3(1.0 + 0.3 * fmod(i * 0.618, 1.0), 0.9 + 0.2 * fmod(i * 0.414, 1.0), 1.0))
-	_macchie.set_instance_transform(i, Transform3D(giro, Vector3(_celle[i].x, _quota + 0.0003 * (i % 3), _celle[i].y)))
+	_dipingi(_celle[i])
 
 
 ## Il dito finto gira a spirale dall'orlo al centro e ritorno: così copre tutto
@@ -238,6 +257,9 @@ func accenno(t: float) -> Vector3:
 
 
 func _process(delta: float) -> void:
+	if _da_rinfrescare:
+		_da_rinfrescare = false
+		_tela.update(_maschera)
 	var meta := Vector3(dito.x, 0, dito.z).limit_length(R) if premuto else Vector3(0.04, 0, 0.05)
 	_dove = _dove.lerp(meta, 1.0 - exp(-delta * 16.0))
 	_spatola.position = _dove + Vector3(0, _quota + (0.0 if premuto else 0.025), 0)
