@@ -61,6 +61,8 @@ func prepara() -> void:
 			istruzione = "Trita con la lunetta: avanti e indietro"
 	elif _forma == Cose.RICCI:
 		istruzione = "Apri %s: coltello avanti e indietro" % ("le cozze" if quale == &"cozze" else "i ricci")
+		if quale == &"frisa":
+			istruzione = "Taglia le friselle a metà: coltello avanti e indietro"
 	# la vista sta su quello che succede: la cosa intera e le fette che si coricano alla sua destra
 	var da := -_lungo / 2.0 - 0.02
 	var a := 0.2

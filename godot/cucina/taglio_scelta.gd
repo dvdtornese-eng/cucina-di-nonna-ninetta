@@ -43,6 +43,7 @@ const PAROLE := {
 	&"cavolo": ["cavol"],
 	&"prezzemolo": ["prezzemol", "basilico", "menta\\b"],
 	&"cipolla": ["cipoll", "sponzal"],
+	&"frisa": ["fris(a|e|ell)"],
 	&"pomodoro": ["pomodor"],
 	&"aglio": ["aglio\\b", "spicch(i|io) d'aglio"],
 	&"cicoria": ["cicori", "rap[ae]\\b", "verdur", "erbe\\b", "bietol"],
@@ -115,6 +116,12 @@ static func di_che_cosa(testo: String, nome: String, ingredienti: String) -> Str
 		if cosa == &"ortaggio":
 			cosa = scegli(altro)
 	match cosa:
+		&"torta":
+			if Cibo.dice(n, "ricotta"):
+				return &"torta_bianca"
+		&"cordone":
+			if Cibo.dice(ingredienti, "cacao"):
+				return &"cordone_cacao"
 		&"biscotto":
 			if Cibo.dice(t, "(spezz|sbriciol)"):
 				return &"biscotti_secchi"

@@ -10,6 +10,7 @@ const PIATTI := [
 	["pasticciott", "", [[&"pasticciotto", 2, 1.55], [&"pasticciotto_aperto", 1, 1.55]], "", &"piatto"],
 	["pittul", "", [[&"pittula", 9, 0.9]], "", &"piatto"],
 	["fris", "", [[&"frisa", 1, 1.0], [&"pomodoro", 8, 0.9]], "olio", &"piatto"],
+	["mustazz", "", [[&"mustazzolo", 11, 1.0]], "", &"piatto"],
 	["(ciceri|tria\\b)", "b47c2c", [[&"ceci", 64, 1.35], [&"tria", 13, 1.15], [&"tria_fritta", 9, 1.2]], "olio", &"coccio"],
 	["fav.*pane", "d8c46c", [[&"pane", 1, 1.0], [&"foglia_cotta", 14, 0.75]], "olio", &"coccio"],
 	["fav", "d8c46c", [[&"foglia_cotta", 20, 0.8]], "olio", &"coccio"],
@@ -106,7 +107,7 @@ static func riga_di(nome: String, testo: String, ingredienti: String) -> Array:
 
 ## cose che nessun piatto di qui sa mostrare: con questi nomi in tavola si porta la foto anche se la riga c'è
 ## (le orecchiette col polpo senza polpo, il riso con le fave fatto crema)
-const SOLO_IN_FOTO := "(pesce|polp[oi]\\b|sepp|ricci di mare|frutti di mare|gamber|cozz|asparag|riso\\b|frittata|pasticcio di macch|olive|budino|latte br|composta|acetosa|fagi(uo|o)li|uova strapazzate|fiorentina|bistecca|milanese|alla francese|cavolo nero|tonnato|zeppol|rustico|scattarisciat)"
+const SOLO_IN_FOTO := "(mustazz|pesce|polp[oi]\\b|sepp|ricci di mare|frutti di mare|gamber|cozz|asparag|riso\\b|frittata|pasticcio di macch|olive|budino|latte br|composta|acetosa|fagi(uo|o)li|uova strapazzate|fiorentina|bistecca|milanese|alla francese|cavolo nero|tonnato|zeppol|rustico|scattarisciat)"
 
 
 ## Vero solo se il piatto in tre dimensioni è davvero quello della ricetta (riga di PIATTI dal nome); per tutte le

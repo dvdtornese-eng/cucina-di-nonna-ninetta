@@ -125,7 +125,7 @@ static func ruvido(nome: StringName) -> float:
 		return 0.68
 	if nome in [&"carne", &"bistecca", &"baccala_fritto"]:  # umida e lucida di sugo, non laccata
 		return 0.45
-	if nome in [&"rustico", &"pomodoro_scoppiato", &"spicchio_cotogna"]:  # lucidi d'uovo e d'olio
+	if nome in [&"rustico", &"pomodoro_scoppiato", &"spicchio_cotogna", &"mustazzolo"]:  # lucidi d'uovo, d'olio e di glassa
 		return 0.3
 	if nome in PESCI or nome in [&"pomodoro", &"peperone", &"melanzana", &"alloro", &"carciofo_cotto", &"cipolla_cotta"]:
 		return 0.32
@@ -539,6 +539,17 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 				var fuori := smoothstep(0.45, 0.85, Vector2(p.x / 0.017, p.z / 0.015).length())
 				return Color("b98c42").lerp(Color("dcc07a"), fuori).darkened(clampf(r.get_noise_3dv(p) * 0.3, 0.0, 0.2))
 			return _solido(9, 16, punto, tinta)
+		&"mustazzolo":
+			# il rombo schiacciato coperto di glassa scura, col biscotto che si vede sul bordo
+			var cerchi := [Vector2(0.01, -0.007), Vector2(0.94, -0.007), Vector2(1.02, -0.001), Vector2(0.95, 0.008), Vector2(0.62, 0.0115), Vector2(0.01, 0.013)]
+			var crepe := _rumore(31, 70.0)
+			var punto := func(i: int, a: float) -> Vector3:
+				var q: Vector2 = cerchi[i]
+				var r: float = q.x / (absf(cos(a)) / 0.031 + absf(sin(a)) / 0.019)
+				return Vector3(cos(a) * r, q.y, sin(a) * r)
+			var tinta := func(p: Vector3) -> Color:
+				return Color("7a4522") if p.y < 0.0 else Color("34170b").lerp(Color("512812"), clampf(crepe.get_noise_3dv(p) + 0.4, 0.0, 1.0))
+			return _solido(6, 16, punto, tinta)
 		&"pittula":
 			return _palla(Vector3(0.029, 0.022, 0.026), Color("a35f18"), Color("efc063"), 0.46, 23, 26, 0.2)
 		&"pasticciotto":

@@ -42,6 +42,7 @@ const COSE := {
 	&"cetriolo": [LUNGA, 0.17, 0.028, "2c521e", "dbe8b2", "b9d283"],
 	&"cardo": [LUNGA, 0.24, 0.036, "a4b784", "e2e8c6", "c3d09e"],
 	&"cordone": [LUNGA, 0.24, 0.019, "e2c57e", "f2dfaa", "ecd596"],  # il filoncino di pasta
+	&"cordone_cacao": [LUNGA, 0.24, 0.019, "5c2f18", "6e3a1f", "643419"],
 	&"polpo": [LUNGA, 0.22, 0.036, "8c3c50", "f2e8e0", "e8d5d0"],
 	&"cicoria": [FOGLIE, 0.24, 0.042, "3e6b2a", "8fb155", "d8e2ae"],
 	&"insalata": [FOGLIE, 0.23, 0.046, "6f9f30", "b9d873", "ecf2cc"],
@@ -63,6 +64,7 @@ const COSE := {
 	&"cialda": [STRATI, 0.2, 0.048, "e6d6b0", "f5ecd4", "f9f3e0", 1.2, 0.009],
 	&"biscotto": [STRATI, 0.22, 0.042, "ac6c2a", "efd596", "c98c3c", 1.2, 0.046],
 	&"torta": [STRATI, 0.2, 0.1, "b9772c", "f2e2b6", "cb8b38", 1.0, 0.044],
+	&"torta_bianca": [STRATI, 0.2, 0.1, "e9dab0", "f6efdc", "efe4c4", 1.0, 0.044],  # cotta coperta: resta bianca
 	&"fungo": [SAGOMA, 0.2, 0.049, "84522a", "efe4c6", "c4a272"],
 	&"carciofo": [SAGOMA, 0.2, 0.048, "55722f", "cdd08c", "efe8bd"],
 	&"mandorle": [MUCCHIO, 0.19, 0.05, "a06a34", "dfbc80", "c2934f"],
@@ -72,6 +74,7 @@ const COSE := {
 	&"prezzemolo": [MUCCHIO, 0.18, 0.048, "2f6417", "4f8c25", "8cbf52"],
 	&"biscotti_secchi": [MUCCHIO, 0.2, 0.052, "b87a30", "dfae5a", "ecca84"],
 	&"ricci": [RICCI, 0.23, 0.045, "24121f", "ee8a1e", "59324f"],
+	&"frisa": [RICCI, 0.23, 0.038, "8a5420", "d9b06a", "b57e3a"],  # ciambelle di pane da aprire a metà
 	&"cozze": [RICCI, 0.23, 0.045, "10131f", "f0a040", "333c5c"],
 }
 
@@ -96,7 +99,7 @@ static func _caso(i: int, sale: int) -> float:
 
 ## Il materiale giusto: impasti e dolci opachi con la grana, agrumi e cotogne coi pori, melanzana lucida
 static func veste(nome: StringName) -> StandardMaterial3D:
-	if nome in [&"torta", &"biscotto", &"cialda", &"pasta_cruda"]:
+	if nome in [&"torta", &"torta_bianca", &"biscotto", &"cialda", &"pasta_cruda", &"frisa"]:
 		return Cibo.granoso()
 	if nome in [&"arancia", &"limone", &"cotogna"]:
 		return Cibo.bucciato()
@@ -152,6 +155,9 @@ static func fetta(nome: StringName, i: int, trito: bool = false) -> ArrayMesh:
 	if fette[i] == null:
 		var passo := lungo(nome) / FETTE
 		var x := -lungo(nome) / 2.0 + passo * i
+		if nome == &"torta_bianca":
+			fette[i] = _sbianca(fetta(&"torta", i))
+			return fette[i]
 		match forma(nome):
 			STRATI:
 				fette[i] = _strati(x, x + passo, i, nome)
@@ -165,6 +171,8 @@ static func fetta(nome: StringName, i: int, trito: bool = false) -> ArrayMesh:
 				fette[i] = _corpo(x, x + passo, nome)
 				if nome == &"pollo" and i == FETTE - 1:
 					fette[i] = _con_osso(fette[i], passo)
+				elif nome == &"polpo":
+					fette[i] = _con_ventose(fette[i], x, x + passo)
 	return fette[i]
 
 
@@ -314,7 +322,7 @@ static func _orlo(nome: StringName, x: float, meta: float, a: float, dentro: flo
 		elif nome == &"verza":  # le foglie increspate
 			r *= 1.0 + 0.03 * sin(a * 6.0 + x * 80.0) + 0.018 * sin(a * 11.0 - x * 140.0)
 		elif nome == &"polpo":
-			r *= lerpf(0.34, 1.08, clampf(t, 0.0, 1.0))
+			r *= lerpf(0.17, 1.1, clampf(t, 0.0, 1.0))
 		elif nome == &"cardo":
 			# la costa: piatta, con le righe per il lungo
 			r *= 1.0 + 0.11 * absf(cos(a * 7.0))
@@ -322,7 +330,7 @@ static func _orlo(nome: StringName, x: float, meta: float, a: float, dentro: flo
 		mezza = r_max * schiaccia
 		z = cos(a) * r
 		y = sin(a) * r * schiaccia
-	var piega := 0.02 * sin(t * 5.2) if nome == &"polpo" else 0.0
+	var piega := 0.02 * sin(t * 5.2) - 0.04 * pow(1.0 - clampf(t / 0.4, 0.0, 1.0), 2.0) if nome == &"polpo" else 0.0  # la punta si arriccia
 	return Vector3(x - meta, mezza + y * dentro, piega + z * dentro)
 
 
@@ -1003,6 +1011,8 @@ static func _mucchietto(nome: StringName, i: int, trito: bool) -> ArrayMesh:
 
 ## Ciò che si apre col coltello: il riccio, o la cozza nel suo mezzo guscio
 static func da_aprire(nome: StringName, aperto: bool) -> ArrayMesh:
+	if nome == &"frisa":
+		return _frisa(aperto)
 	if nome != &"cozze":
 		return riccio(aperto)
 	var chiave := "cozze%d" % int(aperto)
@@ -1012,6 +1022,65 @@ static func da_aprire(nome: StringName, aperto: bool) -> ArrayMesh:
 		st.append_from(Cibo.maglia(&"cozza") if aperto else Cibo.maglia(&"cozza_chiusa"), 0, Transform3D(grande, Vector3(0, 0.008 if aperto else 0.016, 0)))
 		_pezzetti[chiave] = st.commit()
 	return _pezzetti[chiave]
+
+
+## La frisa intera è fatta di due metà a specchio; aperta, quella di sopra si rovescia dietro, mollica in su
+static func _frisa(aperto: bool) -> ArrayMesh:
+	var chiave := "frisa%d" % int(aperto)
+	if not _pezzetti.has(chiave):
+		var st := SurfaceTool.new()
+		var mezza := Cibo.maglia(&"frisa")
+		var misura := Basis.IDENTITY.scaled(Vector3(0.4, 0.75, 0.4))
+		st.append_from(mezza, 0, Transform3D(misura, Vector3(0, 0.0135, 0)))
+		if aperto:
+			st.append_from(mezza, 0, Transform3D(misura, Vector3(0, 0.0135, -0.078)))
+		else:  # sopra la crosta dorata, non il fondo scuro
+			st.append_from(_tinta(mezza, Color("d29a50"), 0.6), 0, Transform3D(Basis(Vector3.RIGHT, PI) * misura, Vector3(0, 0.0255, 0)))
+		_pezzetti[chiave] = st.commit()
+	return _pezzetti[chiave]
+
+
+## La torta cotta coperta: chiara dappertutto, la pasta di sotto appena più calda
+static func _sbianca(torta: ArrayMesh) -> ArrayMesh:
+	return _tinta(torta, Color("f7f0de"), 0.8, 0.012)
+
+
+## La stessa maglia tirata verso un colore; sotto la quota `da` solo un poco
+static func _tinta(maglia: Mesh, verso: Color, quanto: float, da: float = -1.0) -> ArrayMesh:
+	var dati := maglia.surface_get_arrays(0)
+	var punti: PackedVector3Array = dati[Mesh.ARRAY_VERTEX]
+	var tinte: PackedColorArray = dati[Mesh.ARRAY_COLOR]
+	for i in tinte.size():
+		tinte[i] = tinte[i].lerp(verso, quanto if punti[i].y > da else quanto * 0.3)
+	dati[Mesh.ARRAY_COLOR] = tinte
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
+	return m
+
+
+## Le ventose sul fianco che si vede: due file, più piccole verso la punta
+static func _con_ventose(pelle: ArrayMesh, x0: float, x1: float) -> ArrayMesh:
+	var cerchi := [Vector2(0.0002, 0.0008), Vector2(0.0018, 0.0007), Vector2(0.0028, 0.0024), Vector2(0.0042, 0.002), Vector2(0.0052, -0.0004)]
+	var st := _inizia()
+	for n in 10:
+		var a := TAU * n / 10.0
+		var b := TAU * (n + 1) / 10.0
+		for k in cerchi.size() - 1:
+			var c: Vector2 = cerchi[k]
+			var d: Vector2 = cerchi[k + 1]
+			_quadro(st, Color("a8626c") if k == 0 else Color("edd2cc"), Vector3(cos(a) * c.x, c.y, sin(a) * c.x), Vector3(cos(a) * d.x, d.y, sin(a) * d.x),
+				Vector3(cos(b) * d.x, d.y, sin(b) * d.x), Vector3(cos(b) * c.x, c.y, sin(b) * c.x))
+	var ventosa := _chiudi(st)
+	var tutto := SurfaceTool.new()
+	tutto.append_from(pelle, 0, Transform3D.IDENTITY)
+	var meta := (x0 + x1) / 2.0
+	var x := meta
+	var t: float = clampf(x / float(COSE[&"polpo"][1]) + 0.5, 0.0, 1.0)
+	for a: float in [0.2, 0.85]:
+		var su := _normale(&"polpo", x, meta, a)
+		var giro := Basis(Quaternion(Vector3.UP, su)) * Basis.IDENTITY.scaled(Vector3.ONE * lerpf(0.4, 1.0, t))
+		tutto.append_from(ventosa, 0, Transform3D(giro, _orlo(&"polpo", x, meta, a, 1.0)))
+	return tutto.commit()
 
 
 ## Un riccio chiuso, o aperto a metà con le lingue arancioni
