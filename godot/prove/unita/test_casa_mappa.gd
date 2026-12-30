@@ -380,3 +380,16 @@ func test_l_invito_alla_voce_si_ritira_da_solo() -> void:
 		invito._process(0.1)
 	assert_true(invito.is_queued_for_deletion(), "senza risposta se ne va")
 	assert_false(invito.is_in_group(&"invito_voce"), "il fumetto non lo aspetta più")
+
+
+func test_il_saluto_segue_l_ora() -> void:
+	var prima := Ambiente.ora
+	Ambiente.imposta_ora(0.04)
+	var casa: Vista = autofree(Casa.new())
+	add_child(casa)
+	casa.mostra("")
+	assert_eq(casa.titolo, "Buonanotte!")
+	Ambiente.imposta_ora(0.42)
+	await wait_process_frames(2)
+	assert_eq(casa.titolo, "Buongiorno!", "a pagina aperta il saluto cambia con l'ora")
+	Ambiente.imposta_ora(prima)

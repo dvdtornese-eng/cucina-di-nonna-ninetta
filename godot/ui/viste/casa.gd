@@ -43,7 +43,6 @@ func _timer_accesi() -> void:
 		add_child(b)
 		_in_corso.append([b, v.t, "%s, passo %d" % [str(Ricettario.ricetta(slug).get("titolo", "La cucina")), v.passo + 1]])
 	_scrivi_tempi()
-	set_process(_in_corso.any(func(x: Array) -> bool: return x[1].stato == &"corre"))
 
 
 func _timer_cambiati() -> void:
@@ -61,6 +60,10 @@ func _scrivi_tempi() -> void:
 
 func _process(_delta: float) -> void:
 	_scrivi_tempi()
+	# un giorno della masseria dura pochi minuti: il saluto lo segue anche a pagina aperta
+	var saluto := titolo_per(Ambiente.ora)
+	if saluto != titolo:
+		titolo = saluto
 
 
 func _exit_tree() -> void:
