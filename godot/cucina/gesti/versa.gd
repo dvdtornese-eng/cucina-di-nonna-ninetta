@@ -95,6 +95,8 @@ func prepara() -> void:
 			colore = Color("b23a1c")
 		elif Cibo.dice(ricetta_nome, "aranc") and Cibo.dice(ricetta_nome, "(conserva|marmellat)"):
 			colore = Color("e8821a")
+	if ha_parola(["quasi nera"]):  # il fondo scuro si scioglie nell'acqua
+		colore = Color(0.36, 0.17, 0.07)
 	verso_che = dove_finisce(testo_passo(), str(passo.get("luogo", "")))
 	_pronto = Condito.per(passo, ricetta_nome, ingredienti)
 	if not _pronto.is_empty():
@@ -686,6 +688,9 @@ func _gia_dentro() -> void:
 		if nome == &"carne" and Cibo.dice(ricetta_nome, "poll"):  # il pollo è più chiaro e dorato
 			for i in quanti:
 				n.multimesh.set_instance_color(i, Color(1.5, 1.3, 0.9))
+		if nome == &"carne" and ha_parola(["quasi nera"]):  # già rosolata a fondo
+			for i in quanti:
+				n.multimesh.set_instance_color(i, Color(0.45, 0.25, 0.15))
 		for i in quanti:
 			k += 1
 			var r: float = {&"vaso": 0.038, &"ciotola": 0.052}.get(verso_che, 0.08) * sqrt(fmod(k * 0.618, 1.0))

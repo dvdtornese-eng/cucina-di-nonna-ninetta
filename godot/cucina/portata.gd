@@ -84,7 +84,8 @@ const PIATTI := [
 	["polpett", "a8341a", [[&"polpetta", 13, 1.0]], "formaggio", &"piatto"],
 	["brodo ripieno", "c99a3a", [[&"polpetta", 16, 0.55], [&"sedano", 4, 0.45]], "prezzemolo", &"coccio"],
 	["^brodo( di carne)?$", "c99a3a", [[&"sedano", 5, 0.55]], "prezzemolo", &"coccio"],
-	["sugo di carne", "7a2410", [[&"cipolla_cotta", 9, 0.8]], "", &"coccio"],
+	["cacciucco", "a8341a", [[&"pesce", 3, 1.6], [&"triglia", 3, 1.35], [&"seppia", 6, 1.0], [&"gambero", 4, 1.2]], "", &"coccio", ["foto"]],
+	["sugo di carne", "3c1806", [], "", &"coccio"],  # passato al setaccio: scuro e liscio
 	["(maccheron|pizzarieddh|pasticcio di macch)", "8e1f0e", [[&"maccherone", 62, 1.05], [&"ragu", 42, 1.1]], "formaggio", &"piatto"],
 	["spinaci", "2c4a14", [[&"foglia_cotta", 22, 0.75]], "formaggio", &"piatto"],
 	# il coniglio con le patate sta nel suo letto di cipolla al vino rosso

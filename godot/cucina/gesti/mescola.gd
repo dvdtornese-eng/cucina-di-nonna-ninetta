@@ -71,6 +71,16 @@ const NEL_PASSO := [
 	["torta di zucca", "mortaio", {"miscuglio": [Color("c8975a"), Color("a8763e"), Color("efdcb2")], "quanti": 110, "grandezza": 0.9}, "asciutto"],
 	["ricciarelli", "mortaio", {"miscuglio": [Color("c8975a"), Color("a8763e"), Color("efdcb2"), Color("f8f4ea")], "quanti": 130, "grandezza": 0.85}, "asciutto"],
 	["cipolline", "assaggia prima", [[&"cipolla", 9, 0.8]], "9a4e24"],  # anche assaggia.gd legge queste righe
+	# soffritti: il battuto fine si vede a pezzettini, la carne si rivolta nel coccio
+	["cavolo nero", "battutino", {"miscuglio": [Color("dd8f80"), Color("f3dcc6"), Color("f6efd8"), Color("e8e0b8")], "quanti": 110, "grandezza": 0.6}, "d9a62c"],
+	["pappardelle", "battuto fine", {"miscuglio": [Color("8a3a24"), Color("dd9c8a"), Color("f2ead0"), Color("7c9c3a"), Color("e8781c")], "quanti": 130, "grandezza": 0.65}, "d9a62c"],
+	["risotto coi funghi", "battuto", {"miscuglio": [Color("f2ead0"), Color("7c9c3a"), Color("e8781c"), Color("4f7a22")], "quanti": 90, "grandezza": 0.65}, "d9a62c"],
+	["zuppa di fagi", "il trito", {"miscuglio": [Color("f2ead0"), Color("7c9c3a"), Color("e8781c"), Color("4f7a22")], "quanti": 90, "grandezza": 0.65}, "d9a62c"],
+	["maccheroni alla napoletana", "battuto", [[&"carne", 1, 2.6, Color(0.8, 0.55, 0.4)], [&"cipolla", 14, 0.8]], "d9a62c"],
+	["spaghetti colle acciughe", "olio buono", [[&"acciuga", 8, 0.8]], "d9a41e"],
+	["sugo di carne", "aggiungi qua", [[&"cipolla", 10, 0.8], [&"sedano", 4, 0.6], [&"carne", 8, 0.75]], "asciutto"],
+	["sugo di carne", "rivolta la carne", [[&"carne", 8, 0.8, Color(0.62, 0.36, 0.22)], [&"cipolla", 10, 0.8, Color(0.62, 0.4, 0.18)]], "a8661c"],
+	["cacciucco", "insieme al pesce", [[&"pesce", 4, 1.5], [&"triglia", 3, 1.25], [&"seppia", 5, 1.0], [&"gambero", 4, 1.2]], "a8361a"],
 ]
 
 const NEL_TEGAME := {&"ceci": 72, &"fave": 18, &"cipolla": 18, &"aglio": 4, &"peperone": 11, &"carciofo": 9, &"carne": 6, &"ossobuco": 4,
@@ -96,6 +106,26 @@ var _tinte_miscuglio: Array = []
 var _copre := false
 var _con_mano := false  ## «sbatti con la mano»: niente mestolo, le dita dentro la pastella
 var _senza_manici := false
+var _basso := 0.0  ## quanto scendono sugo e mestolo nel soffritto
+
+
+## Soffritto: un velo di grasso sul fondo, con i pezzi e il mestolo più in basso
+func _poco_grasso() -> void:
+	_basso = 0.03
+	_liquido.set_shader_parameter(&"raggio", R * 0.93)
+	_bolle.position.y -= _basso
+	if nel_passo(self).is_empty():  # solo grasso caldo: il pomodoro viene dopo
+		_tinta = Color("d9a62c")
+		_liquido.set_shader_parameter(&"chiaro", _tinta)
+		_liquido.set_shader_parameter(&"denso", Color("b47c14"))
+	if not (get_node("Sugo") as Node3D).visible:
+		return
+	for posa: Array in _posa:
+		for p: Array in posa:
+			if p.size() > 2:
+				p[2] -= 0.029
+			else:
+				p.append(-0.029)
 
 
 ## La sagoma del tegame di coccio di raggio `r`
@@ -246,6 +276,8 @@ func prepara() -> void:
 	orlo.gradient.offsets = PackedFloat32Array([0.0, 0.55, 0.82, 1.0])
 	orlo.gradient.colors = PackedColorArray([Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.3), Color.WHITE, Color(1, 1, 1, 0)])
 	_tinta = tinte[0]
+	if str(passo.get("azione", "")) == "fry":
+		_poco_grasso()
 
 
 ## Il sugo disegna in trasparenza la coppa che ci sta dentro
@@ -406,6 +438,7 @@ func _process(delta: float) -> void:
 	var meta := Vector3(dito.x, 0, dito.z).limit_length(R * 0.7) if premuto else _mestolo.position
 	_mestolo.position = _mestolo.position.lerp(meta, 1.0 - exp(-delta * 16.0))
 	_mestolo.position.y = -0.012 * fatto  # segue il sugo che cala
+	_mestolo.position.y -= _basso
 	_vela_coppa()
 	_mani_al_lavoro(delta)
 	_veloce = lerpf(_veloce, 0.0, 1.0 - exp(-delta * 1.8))
@@ -423,6 +456,7 @@ func _process(delta: float) -> void:
 	_bolle.speed_scale = 1.0 + clampf(absf(_veloce) / 2.0, 0.0, 1.0) * 1.6
 	# addensandosi il sugo cala un poco e fuma meno
 	(get_node("Sugo") as Node3D).position.y = 0.062 - 0.012 * fatto
+	(get_node("Sugo") as Node3D).position.y -= _basso
 
 
 func _exit_tree() -> void:

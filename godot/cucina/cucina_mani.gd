@@ -113,6 +113,18 @@ var _da_atto: StringName = &""
 var _spenti: Array[Node3D] = []  ## gli oggetti del lavoro della nonna, tolti durante il gesto
 
 
+## Il soffritto (battuto, cipolla o aglio in poco grasso) non è una frittura
+const SOFFRITTO := "(soffri|battutino|battuto|il trito\\b|cipolla (tritata|bruciata)|(trita fine|metti) [^.]*cipolla|l'aglio (comincia a prendere|ha preso) colore)"
+## [parola del titolo, parola del passo]: altre padelle dove non si frigge
+const IN_POCO_GRASSO := [["frittata di cipolle", "in padella"], ["spaghetti colle acciughe", "olio buono"]]
+
+
+static func soffritto(testo: String, nome: String) -> bool:
+	if Cibo.dice(testo, "(frigg|bollente|baccal)"):
+		return false
+	return Cibo.dice(testo, SOFFRITTO) or IN_POCO_GRASSO.any(func(c: Array) -> bool: return Cibo.dice(nome, c[0]) and Cibo.dice(testo, c[1]))
+
+
 ## Quale gesto e in quale posto: di solito lo dice l'azione, ma le parole del passo possono cambiarlo
 ## (la carne nella teglia non si impasta, le pittule non si fanno come le orecchiette).
 ## Dà [nome del file in gesti/, azione che sceglie il posto in cucina].
@@ -136,6 +148,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	# scaldare l'olio e basta: non si gira niente
 	if azione in [&"stir", &"pour", &"fry"] and Cibo.dice(testo, "scald\\w+ [^.]*olio") and not Cibo.dice(testo, "(aggiung|unisc|con |coi |poi |pomodor|aglio|cipoll)"):
 		return ["riscalda", &"fry"]
+	# il soffritto si gira col mestolo nel coccio
+	if azione == &"fry" and soffritto(testo, str(contesto[0])):
+		return ["mescola", &"stir"]
 	# il passo comincia tagliando: si taglia, anche se poi va in pentola
 	if azione in [&"stir", &"pour", &"water"] and Cibo.dice(testo, "^(tagli(a|ate) |pulisci le seppie e tagli)"):
 		return ["taglia", &"cut"]
