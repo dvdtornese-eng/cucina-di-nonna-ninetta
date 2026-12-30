@@ -11,6 +11,8 @@ const ARCO_Z := 0.38  ## m di mezza larghezza utile dell'arco (il vano va da −
 const ARCO_ALTO := 2.0  ## m dal pavimento: sotto la volta dell'arco
 const LONTANA := 1.8  ## m in pianta: la distanza da lei che si cerca camminando
 const BOCCA := 0.3  ## m prima e dopo il muro dove si imbocca l'arco
+## il camino in pianta (x, z): guardandola da lì dentro, lo stipite e la mensola attraversavano il primo piano
+const CAMINO := Rect2(-3.65, -2.8, 1.85, 2.0)
 ## posti provati camminando, in ordine di preferenza: [avanti, di lato] in metri rispetto a dove lei va
 const POSTI := [[2.3, 0.9], [2.3, -0.9], [2.2, 0.0], [1.7, 0.6], [1.7, -0.6], [-2.0, 0.6], [-2.0, -0.6], [3.0, 0.0]]
 
@@ -97,6 +99,8 @@ func davanti(piedi: Vector3, testa: Vector3, rotta: float, cam: Vector3, vede: C
 		q.y += clampf((LONTANA - lontano) * 0.8, 0.0, 0.7)  # se si sta vicini, da un poco più in alto
 		# conta di più vederla e non starle addosso; poi non saltare da un posto all'altro
 		var v_i := minf(i, POSTI.size()) * 0.12 + q.distance_to(cam) * 0.3 + maxf(0.0, LONTANA - lontano) * 4.0 - (0.5 if i == _posto else 0.0)
+		if CAMINO.has_point(Vector2(q.x, q.z)):
+			v_i += 20.0
 		if indice(q.x) == indice(cam.x) and not vede.call(cam, q):
 			v_i += 3.0  # per andarci si passerebbe in un muro
 		if not vede.call(testa, q):

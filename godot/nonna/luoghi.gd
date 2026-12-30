@@ -32,7 +32,7 @@ const DENTRO := {
 	&"tagliere": [0.0, 1.05, PI, Vector3(1.6, 1.75, 2.5)],
 }
 ## quanto la postazione si avvicina al mobile (le mani arrivano agli oggetti) e quanto si sposta di lato
-const VICINO := {&"focolare": 0.44, &"tavola": 0.16, &"sala": 0.84, &"forno": 0.15, &"tagliere": 0.16, &"cantina": 0.15, &"dispensa": 0.2}
+const VICINO := {&"focolare": 0.44, &"tavola": 0.16, &"sala": 0.84, &"forno": 0.15, &"tagliere": 0.16, &"cantina": 0.15, &"dispensa": 0.1}
 const LATO := {&"tagliere": -0.52}
 ## dove il gesto si vede male dalla camera di Blender, la camera del luogo è questa (relativa alla nonna)
 const CAMERA_GESTO := {

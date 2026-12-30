@@ -79,7 +79,7 @@ const POSTI := [
 	# --- l'orto: gli attrezzi contro il muretto
 	["orto", &"zappa", -12.75, 3.95, 0.0, {}],
 	["orto", &"annaffiatoio", -9.6, 3.7, -0.8, {}],
-	["orto", &"cesto", -12.7, 3.45, 0.0, {"r": 0.24, "dentro": &"verdure"}],
+	["orto", &"cesto", -12.7, 3.45, 0.0, {"r": 0.24}],  # il raccolto ce lo mette mondo/verde/orto.gd, secondo la stagione
 	# --- il sedile di pietra del belvedere, che guarda il mare
 	["costa", &"panca", 3.0, 32.9, PI, {"lunga": 1.7, "spalliera": true}],
 	["costa", &"vaso", 3.62, 32.9, PI, {"r": 0.085, "h": 0.47}],

@@ -8,6 +8,8 @@ extends RefCounted
 const Verdure := preload("res://mondo/verde/verdure.gd")
 const C := preload("res://mondo/verde/costruttore.gd")
 
+const CESTO := Vector2(-12.7, 3.45) ## il cesto del raccolto (lo posa mondo/terra/arredi.gd)
+
 const RIGHE: Array[float] = [-1.55, -0.45, 0.65, 1.75, 2.85] ## m: le porche, in z
 const TRATTI: Array[Vector2] = [Vector2(-19.2, -13.3), Vector2(-28.4, -19.9)] ## m in x: il tratto accanto alla nonna e quello in fondo
 
@@ -78,7 +80,9 @@ static func stagione(quale: String, leggera: bool) -> Dictionary:
 			lato = -lato
 	for a in PORCHE_VICINE:
 		_porca(terra, caso, Vector2(a.x, a.y), a.z)
-		_zolle(terra, caso, Vector2(a.x, a.y), a.z, 8 if leggera else 13)
+		_zolle(terra, caso, Vector2(a.x, a.y), a.z, 8 if leggera else 9)
+	var nel_cesto := Vector3(CESTO.x, Quote.altezza(CESTO.x, CESTO.y) + 0.13, CESTO.y)
+	Verdure.raccolto(quale, nel_cesto, caso, foglie, solidi)
 	return {"foglie": foglie.maglia(), "solidi": solidi.maglia(), "terra": terra.maglia()}
 
 

@@ -211,6 +211,84 @@ static func _basilico(p: Vector3, caso: RandomNumberGenerator, f: C) -> void:
 		f.foglia_curva(da, fuori + Vector3.UP * lerpf(0.1, 1.1, t), lungo, lungo * 1.05, cella(OVALE), Color(0.58 * luce, luce, 0.24 * luce), 0.18, 0.3, 2)
 
 
+## Il raccolto nel cesto dell'orto (raggio 24 cm, `p` al centro del fondo): ciò che l'orto dà in quella stagione
+static func raccolto(stagione: String, p: Vector3, caso: RandomNumberGenerator, f: C, s: C) -> void:
+	# il fondo di foglie, che riempie il cesto fin quasi all'orlo
+	s.palla(p - Vector3(0, 0.01, 0), Vector3(0.19, 0.04, 0.19), 3, 8, Color(0.16, 0.26, 0.07, 0.85), Color(0.3, 0.46, 0.12, 0.85), 7, 0.18)
+	match stagione:
+		"estate": _raccolto_estate(p, caso, s)
+		"primavera": _raccolto_primavera(p, caso, f, s)
+		_: _raccolto_inverno(p, caso, f, s)
+
+
+## Finocchi coricati col ciuffo di fuori, un mazzo di cime di rapa e le cicorie sotto
+static func _raccolto_inverno(p: Vector3, caso: RandomNumberGenerator, f: C, s: C) -> void:
+	for i in 6: # le cicorie fanno il letto e ricadono dall'orlo
+		var a := i * TAU / 6.0 + caso.randf() * 0.4
+		f.foglia_curva(p + _verso(a, 0.0) * 0.05, _verso(a, 0.75), 0.19 * caso.randf_range(0.9, 1.1), 0.12, cella(CICORIA), _tono(caso, 0.1), 0.55, 0.14, 2)
+	for i in 2:
+		var d := _verso(3.2 + i * 2.1, 0.0)
+		var lato := d.cross(Vector3.UP)
+		var c := p + Vector3(0, 0.055 + 0.012 * i, 0) + d * 0.085
+		s.palla(c, Vector3(0.078, 0.064, 0.058), 4, 8, Color(0.82, 0.86, 0.68, 0.5), Color(0.98, 0.99, 0.92, 0.5), 5, 0.14, Basis(d, Vector3.UP, lato))
+		for k in [-1.0, 1.0]: # i gambi verdi tagliati e le barbe
+			var cima: Vector3 = c + d * 0.12 + lato * k * 0.032 + Vector3(0, 0.07 + 0.012 * k, 0)
+			s.tubo(PackedVector3Array([c + d * 0.04 + lato * k * 0.014, cima]), 0.017, 0.01, 3, Color(0.58, 0.71, 0.36, 0.6))
+			f.foglia_curva(cima - d * 0.02, (d + lato * k * 0.3 + Vector3(0, 0.6, 0)).normalized(), 0.13, 0.11, cella(FINOCCHIO), _tono(caso, 0.1), 0.45, 0.2, 2)
+	# le cime di rapa: foglie lunghe e in punta i broccoletti, a grappoli, coi primi fiori gialli
+	var verso := _verso(0.75, 0.0)
+	var piede := p + Vector3(0, 0.04, 0) - verso * 0.09
+	for i in 5:
+		var apre := (i - 2) * 0.34
+		f.foglia_curva(piede + Vector3(0, 0.008 * i, 0), (verso.rotated(Vector3.UP, apre) + Vector3(0, 0.55, 0)).normalized(), 0.24, 0.12, cella(RAPA), _tono(caso, 0.12), 0.4, 0.16, 2)
+	for i in 4:
+		var cima := p + verso.rotated(Vector3.UP, (i - 1.5) * 0.62) * (0.11 - 0.05 * (i % 2)) + Vector3(0, 0.11 + 0.02 * (i % 2), 0)
+		s.tubo(PackedVector3Array([piede, cima]), 0.01, 0.007, 3, GAMBO)
+		for k in 3:
+			var g := k * TAU / 3.0 + i
+			s.palla(cima + Vector3(cos(g) * 0.019, 0.006 * (k % 2), sin(g) * 0.019), Vector3(0.021, 0.017, 0.021), 2, 5, Color(0.28, 0.44, 0.12, 0.8), Color(0.56, 0.7, 0.24, 0.8))
+		s.palla(cima + Vector3(0, 0.022, 0), Vector3.ONE * 0.011, 2, 4, Color(0.96, 0.82, 0.1, 0.7))
+
+
+## Pomodori col picciolo, peperoni e due zucchine
+static func _raccolto_estate(p: Vector3, caso: RandomNumberGenerator, s: C) -> void:
+	for i in 2:
+		var d := _verso(0.4 + i * 0.5, 0.0)
+		var c := p + Vector3(0, 0.07 + 0.035 * i, 0) + d.cross(Vector3.UP) * (0.07 - 0.04 * i)
+		s.tubo(PackedVector3Array([c - d * 0.15, c, c + d * 0.15 + Vector3(0, 0.04, 0)]), 0.032, 0.024, 5, Color(0.2, 0.36, 0.08, 0.45))
+	for i in 6:
+		var a := i * 2.39996
+		var c := p + Vector3(cos(a), 0, sin(a)) * 0.115 * sqrt((i + 0.5) / 6.0) + Vector3(0, 0.125 + 0.02 * (i % 2), 0)
+		s.palla(c, Vector3(0.047, 0.039, 0.047), 3, 7, Color(0.6, 0.06, 0.02, 0.35), Color(0.86, 0.16, 0.05, 0.35))
+		s.palla(c + Vector3(0, 0.039, 0), Vector3(0.017, 0.006, 0.017), 2, 4, GAMBO)
+	for i in 3:
+		var a := 1.1 + i * TAU / 3.0 + caso.randf() * 0.3
+		var asse := _verso(a, 0.1)
+		var c := p + Vector3(cos(a), 0, sin(a)) * 0.08 + Vector3(0, 0.17, 0)
+		var giu := Basis(asse.cross(Vector3.UP).normalized(), asse, asse.cross(Vector3.UP).normalized().cross(asse))
+		var rosso := i != 1
+		s.palla(c, Vector3(0.036, 0.062, 0.036), 3, 7, Color(0.5, 0.03, 0.01, 0.35) if rosso else Color(0.8, 0.52, 0.02, 0.35), Color(0.74, 0.1, 0.02, 0.35) if rosso else Color(0.96, 0.74, 0.08, 0.35), 4, 0.1, giu)
+		s.tubo(PackedVector3Array([c + asse * 0.05, c + asse * 0.085 + Vector3(0, 0.012, 0)]), 0.008, 0.005, 3, GAMBO)
+
+
+## Baccelli di fave, carciofi e un cespo di lattuga
+static func _raccolto_primavera(p: Vector3, caso: RandomNumberGenerator, f: C, s: C) -> void:
+	_rosetta(f, caso, p + Vector3(-0.05, 0.05, -0.04), LATTUGA, 4, 0.15, 0.13, 0.9, 0.3, Color(1.05, 1.08, 0.9))
+	for i in 6:
+		var a := 0.2 + i * 0.47
+		var asse := _verso(a, 0.05)
+		var lato := asse.cross(Vector3.UP).normalized()
+		var c := p + lato * (i - 2.5) * 0.02 + Vector3(0.03, 0.065 + 0.02 * (i % 3), 0.04)
+		s.palla(c, Vector3(0.024, 0.098, 0.02), 4, 5, Color(0.36, 0.56, 0.14, 0.5), Color(0.6, 0.74, 0.28, 0.5), 0, 0.0, Basis(lato, asse, lato.cross(asse)))
+	for i in 3:
+		var c := p + _verso(3.3 + i * 0.85, 0.0) * 0.1 + Vector3(0, 0.15, 0)
+		s.palla(c, Vector3(0.046, 0.054, 0.046), 3, 8, Color(0.4, 0.52, 0.28, 0.6), Color(0.6, 0.56, 0.48, 0.6), 7, 0.16)
+		for k in 3: # le brattee in punta
+			var g := k * TAU / 3.0
+			s.palla(c + Vector3(cos(g) * 0.019, 0.042, sin(g) * 0.019), Vector3(0.016, 0.028, 0.016), 2, 4, Color(0.52, 0.42, 0.52, 0.6))
+		s.tubo(PackedVector3Array([c - Vector3(0, 0.035, 0), c - Vector3(0, 0.07, 0)]), 0.012, 0.01, 3, GAMBO)
+
+
 static func _verza(p: Vector3, caso: RandomNumberGenerator, f: C, s: C) -> void:
 	_rosetta(f, caso, p + Vector3(0, 0.02, 0), CAVOLO, 9, 0.28, 0.26, 0.45, 0.2)
 	_rosetta(f, caso, p + Vector3(0, 0.05, 0), CAVOLO, 4, 0.17, 0.17, 1.8, 0.35, Color(1.1, 1.14, 1.0), 1.3)
