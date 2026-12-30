@@ -37,9 +37,9 @@ float stelle(vec3 d, float scala, float soglia) {
 	}
 	vec3 f = fract(p) - 0.5 - (vec3(h13(i + 7.0), h13(i + 13.0), h13(i + 23.0)) - 0.5) * 0.55;
 	float grande = (h - soglia) / (1.0 - soglia);
-	float raggio = 0.09 + 0.13 * grande * grande;
+	float raggio = 0.13 + 0.16 * grande * grande;
 	float brillio = 1.0 - brillare * 0.22 * (0.5 - 0.5 * sin(tempo_mondo * (1.5 + 3.0 * h13(i + 3.0)) + h * 90.0));
-	return smoothstep(raggio, raggio * 0.25, length(f)) * (0.35 + 1.5 * grande * grande * grande) * brillio;
+	return smoothstep(raggio, raggio * 0.25, length(f)) * (0.55 + 2.0 * grande * grande * grande) * brillio;
 }
 
 // Quanta nuvola c'è in un punto del piano delle nuvole: forme larghe con sopra le gobbe, orli sfrangiati dalla trama fine
@@ -103,7 +103,9 @@ void sky() {
 			nc = mix(nc * (1.0 - pioggia * 0.28), nubi.rgb, pioggia * 0.22);
 			// lontano le nuvole si sciolgono nel colore dell'orizzonte
 			nc = mix(c, nc, smoothstep(0.0, 0.16, d.y) * 0.8 + 0.2);
-			float a = cop * mix(0.94, 1.0, velatura);
+			// di notte, senza maltempo, i cumuli si fanno radi: coprivano le stelle e parevano nuvole di giorno
+			nc *= 1.0 - 0.18 * notte * (1.0 - coltre);
+			float a = cop * mix(0.94, 1.0, velatura) * (1.0 - 0.45 * notte * (1.0 - coltre) * (1.0 - velatura));
 			nubi = vec4(mix(nubi.rgb, nc, a / max(a + nubi.a * (1.0 - a), 1e-4)), a + nubi.a * (1.0 - a));
 		}
 	}

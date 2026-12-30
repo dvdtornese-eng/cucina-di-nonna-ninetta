@@ -164,6 +164,9 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 		# in cantina il sole non arriva: di giorno la lampada resta accesa, o a mezzogiorno è più buia che di notte
 		if stanza == StanzeCasa.CANTINA:
 			l.light_energy += 1.1 * g * (1.0 - lk)
+		# in sala c'è una lampada sola su un tavolo scuro: di sera un poco di più, o il piatto non si vede
+		if stanza == StanzeCasa.SALA:
+			l.light_energy += 0.55 * lk
 		# larghe e morbide: la sera sono loro a far leggere la stanza fino agli angoli
 		l.omni_range = 6.5
 		l.omni_attenuation = 1.1

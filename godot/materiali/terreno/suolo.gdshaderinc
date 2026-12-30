@@ -99,6 +99,11 @@ float chianca(vec2 q, out vec2 verso, out float id) {
 	return min(lati.x, lati.y);
 }
 
+// dove affiora una placca di roccia (0 terra, 1 pietra), a orlo netto e frastagliato
+float gradino(vec2 p) {
+	return smoothstep(0.7, 0.74, texture(rumore, p / 8.0).g + (texture(rumore, p / 1.7 + 0.4).r - 0.5) * 0.32);
+}
+
 void fragment() {
 	vec2 xz = v_mondo.xz;
 	float fw_m = max(fwidth(xz.x), fwidth(xz.y));  // metri per punto dello schermo
@@ -377,15 +382,21 @@ void fragment() {
 	}
 
 	// scoglio: placche di calcare chiaro che affiorano in riva; fra l'una e l'altra i cespi bassi
-	float scoglio = riva * smoothstep(0.56, 0.76, texture(rumore, xz / 14.0).g + (n_vicino - 0.5) * 0.6);
+	float scoglio = riva * gradino(xz);
 	if (riva > 0.01) {
 		vec4 sc = texture(rumore, xz / 3.1 + 0.31);
 		// il calcare è chiaro, bucherellato, con l'orlo un filo in ombra
 		vec4 buchi = texture(rumore, xz / 0.9 + 0.13);
 		vec3 calcare = vec3(0.42, 0.36, 0.255) * (0.76 + 0.48 * sc.b) * (0.85 + 0.3 * n2);
 		calcare *= 1.0 - 0.28 * smoothstep(0.66, 0.84, buchi.b) * (1.0 - smoothstep(0.02, 0.06, fw_m));
-		calcare *= 1.0 - 0.22 * (1.0 - smoothstep(0.35, 0.75, scoglio));
-		c = mix(c, calcare, scoglio * 0.85);
+		// la faccia a bozze: chiara dal lato del sole, in ombra dall'altro
+		vec2 al_sole = vec2(0.35, 0.94);
+		calcare *= 1.08 + (texture(rumore, xz / 0.8).g - texture(rumore, (xz + al_sole * 0.05) / 0.8).g) * 0.28;
+		c = mix(c, calcare, scoglio * 0.9);
+		// il gradino della placca: l'orlo che prende luce e l'ombra che butta sulla terra, sennò pareva una macchia
+		float verso_sole = riva * gradino(xz + al_sole * 0.1);
+		float dietro = riva * gradino(xz - al_sole * 0.1);
+		c *= 1.0 + 0.45 * max(scoglio - verso_sole, 0.0) - 0.32 * max(verso_sole - scoglio, 0.0) - 0.12 * max(scoglio - dietro, 0.0);
 		vec4 mc = texture(rumore, xz / 4.4 + 0.77);
 		float cespo = smoothstep(0.62, 0.76, mc.r + (sc.g - 0.5) * 0.5) * riva * (1.0 - scoglio) * step(-0.1, v_mondo.y);
 		c = mix(c, vec3(0.055, 0.085, 0.028) * (0.6 + 1.3 * sc.a), cespo * 0.88);
