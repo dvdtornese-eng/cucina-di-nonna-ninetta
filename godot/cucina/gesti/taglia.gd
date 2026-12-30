@@ -169,7 +169,8 @@ func _fai_mozzarella() -> void:
 	for k in 8:
 		var dado := Forme.pezzo(self, Forme.lastra(0.015, 0.015, 0.015, 0.004), bianco,
 			Vector3(dove.x + 0.058 + 0.017 * (k % 4) + 0.003 * Cibo.caso(k, 67), 0.0075, dove.z + 0.018 * (k / 4) - 0.008 + 0.003 * Cibo.caso(k, 68)))
-		dado.rotation.y = 1.4 * Cibo.caso(k, 69)
+		dado.rotation = Vector3(0.25 * (Cibo.caso(k, 72) - 0.5), 1.4 * Cibo.caso(k, 69), 0)
+		dado.scale = Vector3(0.8 + 0.4 * Cibo.caso(k, 73), 0.7 + 0.35 * Cibo.caso(k, 74), 0.8 + 0.4 * Cibo.caso(k, 75))
 
 
 ## La cotognata e il candito «a dadini», se il passo li nomina insieme a ciò che si taglia: già pronti davanti
@@ -195,16 +196,16 @@ func _fai_dadini() -> void:
 ## Il picciolo con le sue foglioline, in punta: è quello che fa di una palla rossa un pomodoro
 func _fai_picciolo() -> void:
 	var ciuffo := Node3D.new()
-	ciuffo.position = Vector3(-_lungo / 2.0 + _lungo * 0.09, _alto * 0.81, 0)
+	ciuffo.position = Vector3(-_lungo / 2.0 + _lungo * 0.09, _alto * 0.81, _fondo * 0.2)
 	ciuffo.rotation.z = deg_to_rad(48.0)
 	add_child(ciuffo)
 	var verde := Forme.materiale(Color("3f6a20"), 0.7)
 	verde.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var foglia := Cibo.foglia(0.034, 0.011, Color("2f5416"), Color("5b8a2e"), 0.2, 0)
-	for k in 5:
+	var foglia := Cibo.foglia(0.031, 0.0065, Color("2f5416"), Color("5b8a2e"), 0.0, 0)
+	for k in 6:  # i sepali stretti a stella, con la punta un poco alzata
 		var f := Forme.pezzo(ciuffo, foglia, Cibo.materiale(0.7))
-		f.rotation.y = TAU * k / 5.0 + 0.4
-		f.position = Vector3(cos(f.rotation.y), 0.0, -sin(f.rotation.y)) * 0.013
+		f.rotation = Vector3(-0.22 - 0.12 * (k % 2), TAU * k / 6.0 + 0.3, 0)
+		f.position = f.basis.z * 0.0145
 	var gambo := CylinderMesh.new()
 	gambo.top_radius = 0.0028
 	gambo.bottom_radius = 0.0042

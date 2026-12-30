@@ -26,15 +26,7 @@ func prepara() -> void:
 	elevazione = 62.0
 	spianatoia(0.82, 0.5)  # gli angoli in fondo restano fuori dalla vista
 	_tinta = (load("res://cucina/gesti/impasta.gd") as GDScript).call(&"tinte_pasta", self)[1]
-	var pasta := Forme.materiale(Color.WHITE, 0.86)
-	pasta.vertex_color_use_as_albedo = true
-	pasta.vertex_color_is_srgb = true
-	pasta.albedo_texture = Forme.grana("sfoglia")
-	pasta.albedo_color = Color(1.06, 1.06, 1.08)  # la grana scurisce: si ridà luce e un filo di pallore
-	pasta.roughness = 0.72
-	pasta.uv1_triplanar = true
-	pasta.uv1_scale = Vector3.ONE * 3.6
-	pasta.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pasta := materiale_pasta()
 	_sotto = Forme.ombra(self, 0.27, 0.27, Vector3(0.006, 0.0006, 0.006), 0.55)
 	_sfoglia = Forme.pezzo(self, _foglio(_tinta), pasta, Vector3(0, 0.001, 0))
 	_sfoglia.scale = Vector3(1.0, ALTO_PANETTO, 0.9)
@@ -76,7 +68,21 @@ static func _chiaro(tinta: Color) -> Color:
 
 
 ## La sfoglia: piatta sopra, orlo tondo e irregolare; spessore che va e viene e un poco di farina rimasta
-static func _foglio(tinta: Color) -> ArrayMesh:
+static func materiale_pasta() -> StandardMaterial3D:
+	var pasta := Forme.materiale(Color.WHITE, 0.86)
+	pasta.vertex_color_use_as_albedo = true
+	pasta.vertex_color_is_srgb = true
+	pasta.albedo_texture = Forme.grana("sfoglia")
+	pasta.albedo_color = Color(1.06, 1.06, 1.08)  # la grana scurisce: si ridà luce e un filo di pallore
+	pasta.roughness = 0.72
+	pasta.uv1_triplanar = true
+	pasta.uv1_scale = Vector3.ONE * 3.6
+	pasta.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return pasta
+
+
+## `squadro` 1 dà il tondo del panetto, meno di 1 il rettangolo dagli angoli molli di una sfoglia già tirata
+static func _foglio(tinta: Color, squadro: float = 1.0) -> ArrayMesh:
 	var r := FastNoiseLite.new()
 	r.seed = 41
 	r.frequency = 30.0
@@ -89,8 +95,8 @@ static func _foglio(tinta: Color) -> ArrayMesh:
 			var a := TAU * j / spicchi
 			var k: float = anelli[i]
 			var raggio_pasta := 0.107 * lerpf(1.0, _orlo(a), k * k)
-			var x := cos(a) * raggio_pasta * k
-			var z := sin(a) * raggio_pasta * k
+			var x := signf(cos(a)) * pow(absf(cos(a)), squadro) * raggio_pasta * k
+			var z := signf(sin(a)) * pow(absf(sin(a)), squadro) * raggio_pasta * k
 			var alta := 0.011 * sqrt(maxf(0.0, 1.0 - pow(k, 9.0))) + r.get_noise_2d(x, z) * 0.0016 * (1.0 - k * k) + 0.0006
 			var farina := clampf((r.get_noise_2d(x * 2.6 + 3.0, z * 2.6) - 0.16) * 2.0, 0.0, 0.55)
 			var c := tinta.lerp(_chiaro(tinta), 0.3 + 0.16 * (1.0 - k)).darkened(0.09 * smoothstep(0.86, 1.0, k))

@@ -157,7 +157,7 @@ static func _cappelletto(k: float, seme: int, c: Color) -> ArrayMesh:
 ## Il disco nella sfoglia: all'inizio non si vede, il solco gli si chiude intorno e poi si alza
 static func _disco(k: float) -> ArrayMesh:
 	var su := 0.006 * clampf((k - 0.7) / 0.3, 0.0, 1.0)
-	var chiaro := Color("eeddae") if k >= 1.0 else Color("e6d29c").lerp(Color("eeddae"), k)
+	var chiaro := Color("d6b772").lerp(Color("dfc283"), clampf(k, 0.0, 1.0))
 	var faccia := func(i: int, a: float) -> Vector3:
 		var q: float = [0.02, 0.5, 1.0][i]
 		return Vector3(cos(a) * q * 0.0285, su + 0.0006, sin(a) * q * 0.0285)

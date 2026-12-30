@@ -105,7 +105,7 @@ static func veste(nome: StringName) -> StandardMaterial3D:
 		return Cibo.bucciato()
 	if nome == &"cotognata":  # soda e opaca: lucida pareva gomma
 		return Cibo.materiale(0.75)
-	return Cibo.materiale({&"melanzana": 0.22, &"acciughe": 0.7}.get(nome, 0.42))
+	return Cibo.materiale({&"melanzana": 0.22, &"acciughe": 0.7, &"pomodoro": 0.52}.get(nome, 0.42))
 
 
 static func forma(nome: StringName) -> int:
@@ -200,9 +200,11 @@ static func tocchetti(nome: StringName, i: int) -> ArrayMesh:
 	var polpa := Color(str(d[4]))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lato := 0.0092
+	var cuore := Color(str(d[5]))
 	for n in 3:
 		var seme := i * 30 + n
+		var lato := 0.0092 * (0.76 + 0.48 * _caso(seme, 5))  # a mano non vengono mai uguali
+		var mezzi := Vector3(1.0, 0.68 + 0.42 * _caso(seme, 6), 0.76 + 0.48 * _caso(seme, 7))
 		var centro := Vector3((_caso(seme, 1) - 0.5) * 0.012, lato + 0.009 * float(n == 2), (n - 1) * 0.0135 * float(n != 2))
 		var base := Basis(Vector3.UP, _caso(seme, 2) * TAU) * Basis(Vector3.RIGHT, (_caso(seme, 3) - 0.5) * 0.5)
 		var con_buccia := int(_caso(seme, 4) * 6.0)
@@ -215,7 +217,11 @@ static func tocchetti(nome: StringName, i: int) -> ArrayMesh:
 			a[(asse + 1) % 3] = 1.0
 			var b := fuori.cross(a)
 			var angoli := [fuori - a - b, fuori + a - b, fuori + a + b, fuori - a + b]
-			var colore := buccia if faccia == con_buccia else polpa.darkened(0.05 * (faccia % 3))
+			for k in 4:  # spigoli storti, uguali per le facce che li dividono
+				var v: Vector3 = angoli[k]
+				var quale := int(v.x > 0.0) + 2 * int(v.y > 0.0) + 4 * int(v.z > 0.0)
+				angoli[k] = (v + Vector3(_caso(seme, 10 + quale) - 0.5, _caso(seme, 20 + quale) - 0.5, _caso(seme, 30 + quale) - 0.5) * 0.45) * mezzi
+			var colore := buccia if faccia == con_buccia else polpa.darkened(0.1 * _caso(seme, 40 + faccia)).lerp(cuore, 0.22 * _caso(seme, 50 + faccia))
 			# giro orario visto da fuori
 			var giro := [0, 1, 2, 0, 2, 3]
 			var normale: Vector3 = ((angoli[1] as Vector3) - angoli[0]).cross((angoli[2] as Vector3) - angoli[0])
@@ -225,6 +231,18 @@ static func tocchetti(nome: StringName, i: int) -> ArrayMesh:
 				st.set_color(colore)
 				st.set_normal(base * fuori)
 				st.add_vertex(centro + base * ((angoli[k] as Vector3) * lato * 0.62))
+			if nome == &"pomodoro" and faccia == 2 and faccia != con_buccia:  # due semi sulla faccia di sopra
+				for q in 2:
+					var u := (angoli[0] as Vector3).lerp(angoli[1], 0.28 + 0.4 * q)
+					var p := u.lerp((angoli[3] as Vector3).lerp(angoli[2], 0.28 + 0.4 * q), 0.3 + 0.35 * _caso(seme, 60 + q))
+					var su := base * fuori * 0.0003
+					var lati := [base.x * lato * 0.11, base.z * lato * 0.07]
+					var qui: Vector3 = centro + base * (p * lato * 0.62) + su
+					var orli: Array[Vector3] = [qui - lati[0], qui - lati[1], qui + lati[0], qui + lati[1]]
+					for k: int in [0, 1, 2, 0, 2, 3]:
+						st.set_color(SEME)
+						st.set_normal(base * fuori)
+						st.add_vertex(orli[k])
 	st.index()
 	return st.commit()
 
@@ -323,6 +341,8 @@ static func _orlo(nome: StringName, x: float, meta: float, a: float, dentro: flo
 			r *= 1.0 + 0.03 * sin(a * 6.0 + x * 80.0) + 0.018 * sin(a * 11.0 - x * 140.0)
 		elif nome == &"polpo":
 			r *= lerpf(0.17, 1.1, clampf(t, 0.0, 1.0))
+		elif nome == &"pomodoro":  # le coste morbide che partono dal picciolo
+			r *= 1.0 + 0.075 * (absf(cos(a * 3.0)) - 0.6) * (1.0 - smoothstep(0.15, 0.9, t))
 		elif nome == &"cardo":
 			# la costa: piatta, con le righe per il lungo
 			r *= 1.0 + 0.11 * absf(cos(a * 7.0))
@@ -464,8 +484,11 @@ static func _colore_fuori(nome: StringName, p: Vector3, a: float) -> Color:
 	match nome:
 		&"cipolla":  # le vene sottili da punta a coda sulla buccia ramata
 			return _muovi(base, sin(a * 13.0 + n * 0.8), 0.07)
-		&"pomodoro":  # la buccia liscia, unita: solo verso il picciolo vira all'arancio
-			return buccia.lerp(Color("d9661c"), clampf(-x / 0.13 * 1.5 - 0.25, 0.0, 0.55))
+		&"pomodoro":  # spalle aranciate verso il picciolo, venature chiare per il lungo, chiazze e puntini appena
+			var spalla := clampf(-x / 0.13 * 1.7 - 0.2, 0.0, 0.6)
+			var pelle := _muovi(buccia, n, 0.035).lerp(Color("da6a1c"), spalla)
+			pelle = pelle.lerp(Color("d8481f"), pow(absf(sin(a * 8.0 + n * 0.5)), 6.0) * 0.16)
+			return pelle.lerp(Color("e8924a"), smoothstep(0.7, 1.0, g) * 0.14)
 		&"mela", &"fico":  # strisce sottili dal picciolo al fondo, ora più ora meno marcate
 			var striscia := pow(maxf(0.0, sin(a * 15.0 + n * 1.2)), 3.0) * (0.75 + 0.25 * n)
 			return buccia.lerp(Color("d9a92e") if nome == &"mela" else Color("7f8a48"), striscia * 0.34)

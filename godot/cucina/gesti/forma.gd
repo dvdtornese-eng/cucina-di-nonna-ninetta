@@ -163,6 +163,7 @@ func _prepara_pezzi() -> void:
 		if tipo == &"disco":  # stanno nella sfoglia: niente ombra propria
 			var d := Forme.pezzo(self, _maglia_pezzo(0.0, i), Cibo.materiale(0.75), posto(i) + Vector3(0, 0.0064, 0))
 			d.scale = Vector3.ONE * (1.0 if i < 6 else 1.18)
+			d.visible = false  # nella sfoglia il disco non c'è finché il tagliapasta non lo segna
 			_nodi.append(d)
 			continue
 		Forme.ombra(self, largo, {&"sagne": 0.045, &"tarallo": 0.072, &"cuddhura": 0.135, &"rustico": 0.085}.get(tipo, 0.055), posto(i) + Vector3(0, 0.001, 0), 0.5)
@@ -189,9 +190,13 @@ func _prepara_pezzi() -> void:
 
 ## La sfoglia stesa da cui si ritagliano i dischi, e il tagliapasta di latta che va dove lavora il dito
 func _fai_sfoglia() -> void:
-	_colore = Color("eeddae")
+	_colore = Color("e8cd90")
 	Forme.ombra(self, 0.36, 0.28, Vector3(0, 0.001, -0.02), 0.45)
-	Forme.pezzo(self, Forme.lastra(0.32, 0.24, 0.006, 0.05, 0.002), Forme.materiale(Color("e6d29c"), 0.75), Vector3(0, 0.0032, -0.02))
+	var stendi := load("res://cucina/gesti/stendi.gd") as GDScript
+	var pasta: StandardMaterial3D = stendi.call(&"materiale_pasta")
+	pasta.albedo_color = Color(0.92, 0.9, 0.86)  # sotto la finestra la sfoglia chiara sbiancava
+	var foglio := Forme.pezzo(self, stendi.call(&"_foglio", Color("dcbc76"), 0.45), pasta, Vector3(0, 0.0004, -0.02))
+	foglio.scale = Vector3(1.52, 0.5, 1.2)
 	var anello := TorusMesh.new()
 	anello.inner_radius = 0.029
 	anello.outer_radius = 0.0315
@@ -305,6 +310,7 @@ func _segna(i: int, verso: Vector2) -> void:
 		if passo_k != _a_che_punto[i]:
 			_a_che_punto[i] = passo_k
 			_nodi[i].mesh = _maglia_pezzo(passo_k / 10.0, i)
+			_nodi[i].visible = tipo != &"disco" or passo_k > 0
 		return
 	_mm.set_instance_custom_data(i, Color(_fatti[i], verso.x, verso.y, i * 3.7))
 
