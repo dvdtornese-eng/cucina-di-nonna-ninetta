@@ -33,6 +33,7 @@ static func passi(o: F, l: F) -> Array[Callable]:
 			Legna.legnaia(o),
 		func() -> void:
 			Ponente.formaggio(o, Vector3(-3.19, 1.182, 0.94))
+			Ponente.fianco(o)
 			Ponente.lavello(o, l),
 		func() -> void:
 			_secchio(o, l, Vector3(1.45, 0.0, 2.42 * -1.0))

@@ -459,6 +459,19 @@ void fragment() {
 		}
 	}
 
+	// il prato vicino non è un tappeto: cespi fitti e scuri, radure dove affiora la terra, ciuffi ingialliti
+	float prato_q = b.y * kp * (1.0 - riva);
+	if (prato_q > 0.05) {
+		vec4 p1 = texture(rumore, xz / 6.3 + 0.83);
+		vec4 p2 = texture(rumore, xz / 2.1 + 0.27);
+		float fitto = smoothstep(0.55, 0.8, p1.g + (p2.r - 0.5) * 0.55);
+		float rado = smoothstep(0.66, 0.86, p1.a + (p2.g - 0.5) * 0.5) * (1.0 - fitto);
+		c = mix(c, c * vec3(0.66, 0.78, 0.58), fitto * prato_q);
+		c = mix(c, c0.rgb * 0.95, rado * prato_q * 0.65);
+		c = mix(c, c * vec3(1.22, 1.08, 0.72), smoothstep(0.58, 0.88, p2.b) * (1.0 - fitto) * prato_q * 0.5);
+		c *= 1.0 + prato_q * (p2.a - 0.5) * 0.22;
+	}
+
 	// piede scuro sotto edifici, muretti e pozzo (solo dentro la mappa)
 	vec2 um = uv_mappa(xz);
 	float dentro_mappa = step(0.0, um.x) * step(um.x, 1.0) * step(0.0, um.y) * step(um.y, 1.0);

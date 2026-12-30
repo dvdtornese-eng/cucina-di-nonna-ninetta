@@ -161,6 +161,9 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 		l.visible = visibili.has(stanza)
 		var base := 0.42 - 0.15 * g + lk * 0.65 + (1.0 - coperto) * 0.3 * g
 		l.light_energy = base * (0.96 + 0.04 * tremolio) * (2.3 if stanza == StanzeCasa.CANTINA else 1.0) * lerpf(1.0, 1.2, lk)
+		# in cantina il sole non arriva: di giorno la lampada resta accesa, o a mezzogiorno è più buia che di notte
+		if stanza == StanzeCasa.CANTINA:
+			l.light_energy += 1.1 * g * (1.0 - lk)
 		# larghe e morbide: la sera sono loro a far leggere la stanza fino agli angoli
 		l.omni_range = 6.5
 		l.omni_attenuation = 1.1

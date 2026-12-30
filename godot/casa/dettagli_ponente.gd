@@ -25,6 +25,17 @@ static func formaggio(o: F, dove: Vector3) -> void:
 	o.lastra(lama, PackedVector2Array([Vector2(-0.085, -0.013), Vector2(0.0, -0.013), Vector2(0.0, 0.013), Vector2(-0.085, 0.013)]), 0.012, F.LEGNO, C.LEGNO_SCURO)
 
 
+## Il fianco della credenza, verso chi guarda dalla dispensa: cornice in rilievo e specchiatura di legno dipinto,
+## sennò è un rettangolo bianco senza forma
+static func fianco(o: F) -> void:
+	var cornice := Color(0.82, 0.83, 0.8)
+	for x: float in [-3.4, -2.97]:
+		o.scatola(Vector3(x, 0.6, 0.694), Vector3(0.05, 0.92, 0.016), F.LISCIO, cornice)
+	for y: float in [0.165, 1.035]:
+		o.scatola(Vector3(-3.185, y, 0.694), Vector3(0.38, 0.05, 0.016), F.LISCIO, cornice)
+	o.scatola(Vector3(-3.185, 0.6, 0.697), Vector3(0.3, 0.74, 0.008), F.LEGNO, Color(0.96, 0.97, 0.93))
+
+
 ## Una fetta di forma fra gli angoli `da` e `a` (x = cos, z = sin), alta 10 cm, coi due tagli
 static func _fetta(o: F, t: Transform3D, r: float, da: float, a: float) -> void:
 	var alto := 0.1

@@ -16,10 +16,11 @@ const CAMPO_MASSIMO := 84.0  ## gradi su tutto lo schermo (la striscia ne vede m
 ## piedi (con le misure della striscia in piedi restava tagliata alle ginocchia)
 const ALTA_GIRATO := 2.4  ## m
 const TESTA_IN_GIRATO := 0.38  ## sopra resta il posto per un fumetto di due righe
-## dove la striscia vuole altro: al pozzo la conca dell'acqua sta per terra davanti a lei, all'orto lavora chinata
-const ALTA_AL := {&"pozzo": 2.45, &"orto": 2.4}
+## dove la striscia vuole altro: al pozzo la conca dell'acqua sta per terra davanti a lei, all'orto lavora chinata,
+## all'uliveto c'è ai suoi piedi la cesta delle olive
+const ALTA_AL := {&"pozzo": 2.45, &"orto": 2.4, &"uliveto": 2.45}
 ## e la testa più in su, perché sotto ci stiano le cose per terra
-const TESTA_IN_AL := {&"pozzo": 0.37}
+const TESTA_IN_AL := {&"pozzo": 0.37, &"uliveto": 0.36}
 ## la camera del luogo sulla striscia, rispetto alla nonna: al pozzo da poco più a sud, sennò il puteale le copriva
 ## le gambe, e non troppo alta, sennò lei diventa una figurina; alla dispensa dall'altro lato, perché da vicino lei
 ## usciva di lato e davanti c'era solo il formaggio
@@ -33,7 +34,7 @@ const POSTO_AL := {&"pozzo": Vector3(3.0, 2.3, 0.45), &"dispensa": Vector3(-0.4,
 ## tre quarti e il cesto di fianco (da sud lo copriva lei e la cicoria colta spariva nel niente)
 ## Al forno e in dispensa da più indietro: da vicino lei riempiva la vista, e forno e ripiani restavano tagliati
 const POSTO := {&"focolare": Vector3(1.9, 1.75, 0.55), &"orto": Vector3(-1.8, 2.05, 2.4), &"tagliere": Vector3(0.45, 2.15, -1.6),
-	&"forno": Vector3(2.3, 1.8, -0.55), &"dispensa": Vector3(-0.4, 1.7, -1.8)}
+	&"forno": Vector3(2.3, 1.8, -0.55), &"dispensa": Vector3(-0.4, 1.7, -1.8), &"uliveto": Vector3(0.35, 1.85, -2.65)}
 ## di quanto lo sguardo va oltre la testa, verso il mobile del gesto (m, nel mondo): al forno verso la bocca
 const VERSO := {&"forno": Vector3(-0.1, 0, -0.35)}
 ## iPad in piedi: accanto alla colonna resta una fetta alta e stretta, e con il campo normale lei la riempie

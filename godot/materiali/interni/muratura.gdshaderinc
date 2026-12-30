@@ -182,19 +182,23 @@ void muratura(float tipo, vec3 l, vec3 n, float alto, float cotta, float aa, ino
 		base = mix(base, lin(vec3(0.89, 0.85, 0.74)), step(0.6, caso));
 		base = mix(base, lin(vec3(0.69, 0.62, 0.51)), step(0.83, caso));
 		float nuvole = macchia(p * 4.3 + tono * 23.0);
-		base *= 0.7 + 0.2 * macchia(p * vec2(2.5, 15.0) + tono * 9.0) + 0.4 * nuvole;
+		base *= 0.83 + 0.12 * macchia(p * vec2(2.5, 15.0) + tono * 9.0) + 0.22 * nuvole;
 		// la patina del tempo: aloni scuri che passano da un concio all'altro
 		base *= 1.0 - 0.22 * smoothstep(0.5, 0.8, macchia(p * 1.9 + 7.0));
 		float su = step(0.6, h21(vec2(tono, 17.0)));
 		float scalpello = macchia(mat2(vec2(0.77, mix(0.64, -0.64, su)), vec2(mix(-0.64, 0.64, su), 0.77)) * p * vec2(5.0, 46.0));
 		base *= 1.0 + (scalpello - 0.5) * 0.1 * grana_muri * (1.0 - smoothstep(0.004, 0.012, aa));
 		if (fine > 0.0) {
-			base *= 1.0 - (0.09 * fori(p, 0.017, 0.3 - 0.18 * caso) + 0.07 * fori(p + 0.31, 0.047, 0.12)) * fine;  // pori appena accennati
+			// la grana della sabbia e i granelli di conchiglia: senza, da vicino la pietra pareva una foto mossa
+			float minuta = fine * (1.0 - smoothstep(0.003, 0.008, aa));
+			base *= 1.0 + (macchia(p * 34.0) - 0.5) * 0.16 * fine + (macchia(p * 105.0) - 0.5) * 0.18 * minuta;
+			base *= 1.0 - 0.24 * fori(p + 0.13, 0.009, 0.12) * minuta;
+			base *= 1.0 - (0.16 * fori(p, 0.017, 0.34 - 0.18 * caso) + 0.12 * fori(p + 0.31, 0.047, 0.14)) * fine;  // i pori
 			base *= 1.0 + (macchia(p * 26.0) - macchia((p + vec2(0.0, 0.009)) * 26.0)) * 0.4 * fine;
 		}
 		float largo = 0.004 + 0.007 * macchia(p * 12.0);
-		float giunto = piano ? 0.0 : 1.0 - smoothstep(largo, largo + 0.002 + aa, d);
-		vec2 smusso = piano ? vec2(0.0) : vec2(1.0) - smoothstep(vec2(0.0), vec2(0.036), lati);
+		float giunto = piano ? 0.0 : 1.0 - smoothstep(largo, largo + aa, d);
+		vec2 smusso = piano ? vec2(0.0) : vec2(1.0) - smoothstep(vec2(0.0), vec2(0.024), lati);
 		base *= 1.0 + 0.16 * smusso.y * bordo.y - 0.08 * smusso.x;
 		col = mix(base, lin(vec3(0.72, 0.68, 0.58)) * (0.7 + 0.6 * macchia(p * 33.0)), giunto * 0.9);
 		if (!piano) {
