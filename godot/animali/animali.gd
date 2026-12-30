@@ -314,6 +314,8 @@ func tocca(pos_schermo: Vector2) -> bool:
 	if meglio:
 		toccato = meglio  # prima della reazione: chi ascolta `Eventi.gesto` sa che è stato un tocco
 		meglio.reagisci()
+		if Gioco.nonna:
+			Gioco.nonna.viso.espressione(&"sorriso", 2.5)  # sorride di chi accarezza le sue bestie
 	return meglio != null
 
 

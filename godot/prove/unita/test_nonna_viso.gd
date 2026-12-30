@@ -41,6 +41,16 @@ func test_batte_le_palpebre_fino_in_fondo() -> void:
 	assert_gt(massimo, 0.95, "le palpebre si chiudono")
 
 
+## il viso di riposo è accogliente, e sul lavoro è attenta senza broncio
+func test_a_riposo_e_al_lavoro_non_e_severa() -> void:
+	for nome: StringName in [&"", &"concentrata"]:
+		viso.umore(nome)
+		for i in 120:
+			viso.avanza(DT, 0.0, false)
+		assert_gt(viso.sorriso, 0.1, "un accenno di sorriso (%s)" % nome)
+		assert_gt(viso.sopracciglia, -0.2, "niente sopracciglia aggrottate (%s)" % nome)
+
+
 func test_gli_occhi_vanno_dalla_parte_giusta_e_non_escono() -> void:
 	assert_gt(Viso.verso_occhi(Vector3(0.5, 0.0, 1.0)).x, 0.002, "alla sua sinistra (+X)")
 	assert_lt(Viso.verso_occhi(Vector3(-0.5, 0.0, 1.0)).x, -0.002, "alla sua destra")

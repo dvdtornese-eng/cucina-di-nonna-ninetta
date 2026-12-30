@@ -136,6 +136,7 @@ func test_tocco_sullo_schermo() -> void:
 	cam.look_at_from_position(asino.global_position + Vector3(3, 1.5, 3), asino.global_position + Vector3.UP * 0.5)
 	var p := cam.unproject_position(asino.global_position + Vector3.UP * asino.altezza_corpo() * 0.7)
 	assert_true(animali.tocca(p), "toccando l'asino sullo schermo")
+	assert_eq(nonna.viso.espressione_corrente(), &"sorriso", "e la nonna sorride")
 	assert_false(animali.tocca(Vector2(-500, -500)), "fuori da tutto")
 
 

@@ -155,6 +155,13 @@ void fragment() {
 			albedo = mix(albedo, vec3(0.56, 0.33, 0.32), orlo * (1.0 - buco) * smoothstep(0.001, 0.004, apre) * 0.55);
 			liscia = max(liscia, buco);
 		}
+		// distesa, la ruga dipinta fra le sopracciglia si spiana
+		if (sopracciglia > 0.01) {
+			vec2 r = (p - vec2(MEZZO + 0.0045, 1.59)) / vec2(0.0038, 0.011);
+			float spiana = exp(-dot(r, r)) * min(sopracciglia * 5.0, 1.0);
+			albedo = mix(albedo, textureLod(fronte, di_fronte(p), 4.0).rgb, spiana * 0.7);
+			liscia = max(liscia, spiana * 0.6);
+		}
 		// la piega fra gli occhi quando si concentra
 		if (sopracciglia < -0.01) {
 			float x = abs(p.x - MEZZO) - 0.0042;
