@@ -462,6 +462,16 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			var asse := func(t: float) -> Vector3: return Vector3((t - 0.5) * 0.048, sin(PI * t) * 0.009, 0)
 			var traverso := func(t: float) -> Vector3: return Vector3(0, 0, 0.0075 * (0.6 + 0.4 * sin(PI * t)))
 			return nastro(8, asse, traverso, Color("d5391f"), Color("a81c12"), 0.5)
+		&"ossobuco":  # la fetta di stinco: la carne tonda, l'osso bianco in mezzo e il midollo
+			var profilo := [Vector2(0.001, -0.006), Vector2(0.026, -0.006), Vector2(0.033, 0.001), Vector2(0.03, 0.009), Vector2(0.0225, 0.0095),
+				Vector2(0.0135, 0.0085), Vector2(0.0128, 0.012), Vector2(0.0072, 0.012), Vector2(0.0066, 0.009), Vector2(0.001, 0.0095)]
+			var tinta := func(i: int, a: float) -> Color:
+				if i >= 8:
+					return Color("c8883c")
+				if i >= 5:
+					return Color("f4ead0")
+				return Color("8e3a24").lerp(Color("b4583a"), clampf(sin(a * 5.0 + i) * 0.5 + 0.5, 0.0, 1.0))
+			return Forme.tornio(profilo, 24, tinta)
 		&"carne", &"carne_cotta":
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(&"carne", nome == &"carne_cotta")
 		&"bistecca", &"patata_rosolata", &"cipolla_cotta", &"spicchio_cotto", &"cozza", &"fetta_patata", &"fetta_zucchina", &"pesce", &"triglia", &"baccala", &"polpo", &"seppia", &"gambero", \

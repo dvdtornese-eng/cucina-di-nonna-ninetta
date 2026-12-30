@@ -60,13 +60,14 @@ const NEL_PASSO := [
 	["minestrone", "asciutto in una casseruola", [[&"cicoria", 10, 0.7], [&"foglia_cotta", 8, 0.7]], "asciutto"],
 	["fagiolini", "tagliali in tre", [[&"fagiolino", 16, 0.8]], "e8c860"],
 	["fagiolini", "salsa si unisca", [[&"fagiolino", 14, 0.8]], "f2d466"],
-	["ossobuco", "sopra il battuto", [[&"carne", 4, 1.3], [&"cipolla", 9, 1.0]], "d9a62c"],
+	["ossobuco", "sopra il battuto", [[&"ossobuco", 4, 1.05], [&"cipolla", 9, 1.0]], "d9a62c"],
+	["ossobuco", "preso sapore", [[&"ossobuco", 4, 1.05], [&"cipolla", 7, 0.8]], "c48a2c"],
 	["acetosa", "quando sono cotte", [[&"foglia_cotta", 12, 0.8]], "8e9a38"],
 	["purc?edd", "miele", [[&"pittula", 46, 0.45]], "c8821a"],
 	["cipolline", "assaggia prima", [[&"cipolla", 9, 0.8]], "9a4e24"],  # anche assaggia.gd legge queste righe
 ]
 
-const NEL_TEGAME := {&"ceci": 72, &"fave": 18, &"cipolla": 18, &"aglio": 4, &"peperone": 11, &"carciofo": 9, &"carne": 6,
+const NEL_TEGAME := {&"ceci": 72, &"fave": 18, &"cipolla": 18, &"aglio": 4, &"peperone": 11, &"carciofo": 9, &"carne": 6, &"ossobuco": 4,
 	&"patata": 9, &"pomodoro": 7, &"tria": 16, &"alloro": 3, &"sedano": 4, &"basilico": 5, &"cicoria": 6,
 	&"pesce": 5, &"triglia": 4, &"baccala": 6, &"polpo": 8, &"seppia": 10, &"gambero": 8, &"cozza": 10}
 

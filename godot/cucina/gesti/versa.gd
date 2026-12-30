@@ -53,6 +53,9 @@ var _letto: Dictionary = {}  ## dove si posa il condimento: le forme di quel cib
 func prepara() -> void:
 	tieni_fermo = true
 	modo = StringName(str(passo.get("azione", "pour")))
+	var metto := modo == &"wait"  # «metti in questo sugo le triglie»: ci vanno i pezzi, poi si aspetta
+	if metto:
+		modo = &"pour"
 	# farina e zucchero senza niente di liquido non escono dalla brocca: si spargono
 	if modo == &"pour" and (Cibo.dice(testo_passo(), "versa il pangrattato") \
 			or Cibo.dice(testo_passo(), "(farin|zucchero)") and not Cibo.dice(testo_passo(), LIQUIDI)):
@@ -100,7 +103,7 @@ func prepara() -> void:
 	_ferro = verso_che == &"pentola" and Cibo.dice(testo_passo() + " " + ricetta_nome, "(frittata|padella)") and not Cibo.dice(testo_passo(), "(teglia|tiella)")
 	_teglia = not _ferro and verso_che == &"pentola" and Cibo.dice(testo_passo() + " " + ricetta_nome, "(teglia|tiella)")
 	_solidi = modo == &"pour" and verso_che == &"pentola" and _pronto.is_empty() \
-		and not Cibo.dice(testo_passo(), LIQUIDI + "|ungi|salamoia|sbatt") and not Cibo.quali(testo_passo(), DENTRO).is_empty()
+		and (metto or not Cibo.dice(testo_passo(), LIQUIDI + "|ungi|salamoia|sbatt")) and not Cibo.quali(testo_passo(), DENTRO).is_empty()
 	var impasto := verso_che in [&"stampo", &"cassetta"] and not _acqua and not ha_parola(["olio", "vino", "latte", "sugo", "salsa", "liquore"])
 	if impasto:
 		colore = Color("e8bd6c")
@@ -626,7 +629,7 @@ func _gia_dentro() -> void:
 			elif legumi:
 				r = 0.03 + 0.04 * fmod(k * 0.414, 1.0)
 				su = 0.038 + 0.004 * (k % 3)
-			var posto := Transform3D(Basis(Vector3.UP, a * 1.7).scaled_local(Vector3.ONE * (0.7 if nome in [&"cicoria", &"arancia", &"sedano"] else 1.0)), Vector3(cos(a) * r, su, sin(a) * r))
+			var posto := Transform3D(Basis(Vector3.UP, a * 1.7).scaled_local(Vector3.ONE * (0.7 if nome in [&"cicoria", &"arancia", &"sedano"] else (1.5 if nome == &"triglia" else 1.0))), Vector3(cos(a) * r, su, sin(a) * r))
 			if _solidi:  # ancora nella ciotola: fuori vista finché non cade
 				_cade.append([n.multimesh, i, posto, -1.0, Vector3.ZERO])
 				posto.origin.y = -5.0

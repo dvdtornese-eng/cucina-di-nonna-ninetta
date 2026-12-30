@@ -23,6 +23,8 @@ const AMMOLLO := "(ammollo|bagno\\b|sciacqu|giorn|notte|ore\\b)"
 ## «impiatta» che non impiattano: la pasta da lessare, quello che si spalma o si fa a strati, quello che va in pentola
 const SI_SPALMA := "(ungi|ungile|distendi|spalm|farcisc|riemp|stampo|forma scannellata|strato|strati|savoiard|doratel|doral|ricopri|srotola|rivestil)"
 const IN_PENTOLA := "((nella|in) (padella|pignata|pentola)|nel (sugo|tegame)|a (metà|fine) cottura|cottura del sugo|^spegni, aggiung|sul fuoco|^aggiungi qua|legateli)"
+## «attendere» che comincia mettendo qualcosa in pentola: quello si fa con le mani, poi si aspetta
+const METTI_E_ASPETTA := "^(metti in questo sugo|butta giù|aggiungi i pesci)"
 ## passi che nessun gesto racconta: meglio nessun «Lo faccio io» che le orecchiette al posto di un tappo
 const SENZA_GESTO := {&"shape": "(tura\\b|tappi|legate la carne|stecca\\b|battete|spianali|avvolgetele|avvolgile|batti |lega la carne|dallo staccio|al setaccio|buchi del ferro)",
 	# tagliare l'ostia dai bordi non è tritare mandorle; filtrare, mettere da parte e una frittata non si assaggiano dal tegame
@@ -140,6 +142,8 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	# la pastella è liquida: si sbatte nella ciotola, non si impasta sulla spianatoia
 	if azione == &"knead" and Cibo.dice(testo, "pastella"):
 		return ["mescola", azione]
+	if azione == &"wait":
+		return ["versa", &"stir"]
 	if azione == &"plate":
 		if Cibo.dice(testo, "^(less|cuoci)"):
 			return ["lessa", &"fry"]
@@ -195,6 +199,8 @@ static func si_puo(passo: Dictionary) -> bool:
 	# il caffè in ghiaccio si beve: niente mestolo né piatto
 	if azione == &"plate" and Cibo.dice(Cibo.contesto(passo, Ricettario.ricette)[0], "^caff"):
 		return false
+	if azione == &"wait":
+		return Cibo.dice(str(passo.get("testo", "")), METTI_E_ASPETTA)
 	return GESTI.has(azione)
 
 

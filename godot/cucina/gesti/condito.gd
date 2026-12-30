@@ -17,7 +17,7 @@ const PRONTI := [
 	["costolette", &"piatto", "", [[&"carne_cotta", 5, 1.0]]],
 	["cotognata", &"pentola", ACQUA, []],
 	["minestrone", &"pentola", "8c6a24", [[&"fagiolo", 16, 1.0], [&"cicoria", 4, 0.45], [&"riso", 90, 1.3]]],
-	["ossobuco", &"pentola", "8a3a18", [[&"carne_cotta", 4, 1.2]]],
+	["ossobuco", &"pentola", "8a3a18", [[&"ossobuco", 4, 1.05]]],
 	["marengo", &"pentola", "9a5a1c", [[&"carne_cotta", 5, 1.0, Color(1.4, 1.22, 0.9)]]],
 	["purc?edd", &"piatto", "", "portata"],
 	["risotto al pomodoro", &"pentola", "c4521f", [[&"riso", 220, 1.35]]],
@@ -82,8 +82,10 @@ static func ricordo(titolo: String, testo: String) -> Array:
 	var cibi: Array = []
 	var presi: Array = []
 	var sugo := ""
+	var passato := false  # dopo «passa il sugo» i pezzi di prima non ci sono più
 	for t: String in prima:
-		for c: Array in RESTANO:
+		passato = passato or Cibo.dice(t, "passa (poi )?(il )?sugo")
+		for c: Array in (RESTANO if not passato else []):
 			# quello che il passo di adesso aggiunge non c'è ancora; quello tolto non c'è più
 			if c[0] in presi or cibi.size() >= 4 or not Cibo.dice(t, c[1]) or Cibo.dice(testo, c[1]) \
 					or prima.any(func(x: String) -> bool: return Cibo.dice(x, "(togli|gett[ai] via|scarta)( \\w+)? " + c[1])):
