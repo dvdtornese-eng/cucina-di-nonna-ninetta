@@ -24,8 +24,11 @@ registrazioni storiche in pubblico dominio (vedi sotto). Li citiamo tutti lo ste
 | `barchetta-al-tramonto.mp3` | Barchetta al tramonto | questo progetto | composizione originale | opera del progetto |
 | `pastorale-di-natale.mp3` | Pastorale di Natale | questo progetto | composizione originale | opera del progetto |
 
-Gli strumenti sono quelli campionati del soundfont FluidR3 GM di Frank Wen, licenza MIT
-(«I hereby release Fluid under the MIT license»).
+Strumenti: chitarra, basso e mandolino suonano con la **chitarra classica** campionata dal progetto FreePats
+(https://github.com/freepats/spanish-classical-guitar, CC0 1.0); **flauto e archi** con le registrazioni di
+VSCO 2 Community Edition (https://github.com/sgossner/VSCO-2-CE, CC0 1.0), nei pacchetti
+`@kition/resource-instruments-guitar`, `-flute` e `-strings`. Fisarmonica, clarinetto, oboe, zampogna, arpa e percussioni
+vengono dal soundfont FluidR3 GM di Frank Wen, licenza MIT («I hereby release Fluid under the MIT license»).
 
 ## Come sono stati preparati
 

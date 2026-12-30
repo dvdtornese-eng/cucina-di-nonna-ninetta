@@ -96,14 +96,17 @@ func suona(indirizzo: String, ripeti: bool, dissolvi: float, volume_ora: float) 
 
 func _attacca(blob: String, ripeti: bool, dissolvi: float) -> void:
 	var vecchio := _attivo
-	_sfuma(vecchio, 0.0, dissolvi)
+	# in un passaggio lento (cambia l'ora) il brano nuovo entra quando il vecchio se n'è quasi andato: due tonalità
+	# diverse insieme stonano
+	var attesa := dissolvi * 0.5 if dissolvi >= Musica.DISSOLVI_FASE_S else 0.0
+	_sfuma(vecchio, 0.0, dissolvi * 0.6 if attesa > 0.0 else dissolvi)
 	_attivo = 1 - _attivo
 	_ferma_dopo(vecchio, dissolvi)
 	var el: JavaScriptObject = _lettori[_attivo]
 	el.loop = ripeti
 	el.src = blob
 	_parti(el)
-	_sfuma(_attivo, _volume, dissolvi)
+	_sfuma(_attivo, _volume, dissolvi, attesa)
 
 
 ## play() torna una promessa: se nel frattempo cambia il brano (il silenzio di sblocco, di solito) viene rifiutata,
@@ -157,12 +160,14 @@ func _riprendi() -> void:
 	_contesto.resume().then(null, _niente)
 
 
-func _sfuma(i: int, v: float, secondi: float) -> void:
+func _sfuma(i: int, v: float, secondi: float, attesa := 0.0) -> void:
 	if _guadagni.is_empty():
 		return
 	var g: JavaScriptObject = _guadagni[i].gain
 	g.cancelScheduledValues(_contesto.currentTime)
-	g.setTargetAtTime(v, _contesto.currentTime, secondi / 4.0)
+	if attesa > 0.0:
+		g.setValueAtTime(0.0, _contesto.currentTime)
+	g.setTargetAtTime(v, _contesto.currentTime + attesa, secondi / 4.0)
 
 
 ## Un decimo di secondo di niente, come indirizzo blob:

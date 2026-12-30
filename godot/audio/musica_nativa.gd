@@ -37,12 +37,13 @@ func suona(indirizzo: String, ripeti: bool, dissolvi: float, _volume: float) -> 
 	var brano := AudioStreamMP3.new()
 	brano.data = dati
 	brano.loop = ripeti
-	_sfuma(_attivo, -60.0, dissolvi, true)
+	var attesa := dissolvi * 0.5 if dissolvi >= Musica.DISSOLVI_FASE_S else 0.0  # come nel browser
+	_sfuma(_attivo, -60.0, dissolvi * 0.6 if attesa > 0.0 else dissolvi, true)
 	_attivo = 1 - _attivo
 	_lettori[_attivo].stream = brano
 	_lettori[_attivo].volume_db = -40.0
 	_lettori[_attivo].play()
-	_sfuma(_attivo, 0.0, dissolvi, false)
+	_sfuma(_attivo, 0.0, dissolvi, false, attesa)
 
 
 func ripeti(si: bool) -> void:
@@ -65,10 +66,10 @@ func pausa(si: bool) -> void:
 		p.stream_paused = si
 
 
-func _sfuma(i: int, db: float, secondi: float, poi_ferma: bool) -> void:
+func _sfuma(i: int, db: float, secondi: float, poi_ferma: bool, attesa := 0.0) -> void:
 	if _volumi[i]:
 		_volumi[i].kill()
 	_volumi[i] = create_tween()
-	_volumi[i].tween_property(_lettori[i], "volume_db", db, secondi)
+	_volumi[i].tween_property(_lettori[i], "volume_db", db, secondi).set_delay(attesa)
 	if poi_ferma:
 		_volumi[i].tween_callback(_lettori[i].stop)

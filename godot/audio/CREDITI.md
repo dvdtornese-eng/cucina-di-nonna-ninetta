@@ -19,4 +19,4 @@ creati per questo gioco con la sintesi, senza campioni altrui.
 
 ## Musica
 
-Autori, fonti e licenze dei brani: `apps/nonna-ninetta/musica/CREDITS.md`.
+Autori, fonti, strumenti e licenze dei brani: `apps/nonna-ninetta/musica/CREDITS.md`.
