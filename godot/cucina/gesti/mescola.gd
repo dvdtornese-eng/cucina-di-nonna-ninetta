@@ -8,6 +8,8 @@ const GIRATO := 1.134  ## 65°: il manico esce di lato, verso la mano destra
 ## parole → colore fresco, colore addensato (vale la prima riga che combacia)
 const COLORI := [
 	["pastella", "e9cf8c", "dcb768"],
+	["diventa nero", "c8781c", "2c1406"],  # il caramello che si brucia apposta
+	["zucchero bruciato", "dcb070", "c48e4a"],
 	["lenticch", "8a5a22", "6a4014"],
 	["maionese", "f7e49a", "eed170"],
 	["(passata|pomodor|pelati|sugo)", "c4501f", "8e2a12"],

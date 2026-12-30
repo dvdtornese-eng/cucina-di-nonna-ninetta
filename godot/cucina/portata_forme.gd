@@ -18,6 +18,7 @@ static func metti(padre: Node3D, f: Array) -> void:
 		"liquore": _liquore(padre, Color(str(f[1])))
 		"frittata": _frittata(padre, StringName(str(f[1])), int(f[2]))
 		"ossobuco": _ossobuco(padre)
+		"tonnato": _tonnato(padre)
 		"cuddhura": _cuddhura(padre)
 		"cappelletti": _cappelletti(padre)
 
@@ -277,6 +278,34 @@ static func _ossobuco(padre: Node3D) -> void:
 		pezzo.rotation.y = k * 1.3
 		_anello(padre, dove + Vector3(0, 0.0205, 0), 0.012, 0.004, Color("f6ecd2"), "")
 		Forme.pezzo(padre, Forme.tornio([Vector2(0.0095, 0.0), Vector2(0.001, 0.0025)], 20), _tinta(Color("d8a060")), dove + Vector3(0, 0.0315, 0))
+
+
+## Fettine sottili una sull'altra, la salsa di tonno, i capperi e due spicchi di limone
+static func _tonnato(padre: Node3D) -> void:
+	Forme.pezzo(padre, Forme.tornio([Vector2(0.094, 0.0), Vector2(0.08, 0.003), Vector2(0.001, 0.004)], 44), Forme.materiale(Color("e8d8a4"), 0.2), Vector3(0, 0.0065, 0))
+	var orlo := Forme.tornio([Vector2(0.031, 0.0), Vector2(0.029, 0.003), Vector2(0.001, 0.003)], 22)
+	var cuore := Forme.tornio([Vector2(0.0255, 0.0), Vector2(0.001, 0.0008)], 22)
+	for k in 9:
+		var a := k * TAU / 8.0
+		var dove := Vector3(cos(a) * 0.046, 0.0105 + 0.0009 * k, sin(a) * 0.046) if k < 8 else Vector3(0, 0.014, 0)
+		var fetta := Node3D.new()
+		fetta.position = dove
+		fetta.rotation = Vector3(0.0, -a, 0.06)
+		fetta.scale = Vector3(1.0, 1.0, 0.82)
+		padre.add_child(fetta)
+		Forme.pezzo(fetta, orlo, _tinta(Color("a8705a")))
+		Forme.pezzo(fetta, cuore, _tinta(Color("d9a590").lightened(0.05 * (k % 3))), Vector3(0, 0.0031, 0))
+	var salsa := _tinta(Color("eee0ac"))
+	for k in 6:
+		var velo := Forme.pezzo(padre, Forme.grumi(Forme.tornio([Vector2(0.018, 0.0), Vector2(0.012, 0.004), Vector2(0.001, 0.0045)], 16), 0.003), salsa,
+			Vector3(cos(k * 2.39996) * 0.012 * k * 0.6, 0.0205, sin(k * 2.39996) * 0.012 * k * 0.6))
+		velo.scale = Vector3(1.0, 0.7, 0.8)
+		velo.rotation.y = k * 1.1
+	_granelli(padre, Color("5f7028"), 18, 0.062, 0.025, 0.0075)
+	for k in 2:
+		var spicchio := Forme.pezzo(padre, _settore(0.03, 0.012, -0.55, 0.55, Vector3.ZERO, Color("fbe88a"), Color("f0c818"), Color("fdf2b0")), Cibo.materiale(0.3),
+			Vector3(0.052 + 0.012 * k, 0.01, 0.058 - 0.022 * k))
+		spicchio.rotation.y = 0.9 + k * 0.5
 
 
 static func _cuddhura(padre: Node3D) -> void:

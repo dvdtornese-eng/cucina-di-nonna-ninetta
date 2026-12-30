@@ -100,7 +100,7 @@ const PIATTI := [
 	["risotto.*milanese", "e3ad1e", [[&"riso", 150, 1.2]], "formaggio", &"piatto"],
 	["piselli alla francese", "7fa032", [[&"pisello", 90, 1.0], [&"cipolla_cotta", 4, 0.6]], "", &"coccio"],
 	["cavolo nero", "33521c", [[&"foglia_cotta", 12, 0.8]], "", &"piatto"],
-	["vitello tonnato", "d9c79a", [[&"fettina", 7, 1.1], [&"cappero", 14, 0.8]], "", &"piatto"],
+	["vitello tonnato", "", [], "", &"piatto", ["tonnato"]],
 	["uova strapazzate", "e8b93a", [], "", &"piatto"],
 	["spaghetti", "", [[&"nido_spaghetti", 9, 1.15], [&"pomodoro", 7, 0.5]], "", &"piatto"],
 	# i classici senza foto, che in tavola arrivavano come un disco qualunque

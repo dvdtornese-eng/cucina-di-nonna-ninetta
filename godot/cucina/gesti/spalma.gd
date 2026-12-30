@@ -41,7 +41,7 @@ static func base(testo: String, nome: String = "") -> StringName:
 		return &"pane"
 	if Cibo.dice(testo, "costolett") or (Cibo.dice(nome, "costolett") and Cibo.dice(testo, "(dorat|doral)")):
 		return &"carne"
-	if Cibo.dice(testo, "(stampo|forma scannellata)"):
+	if Cibo.dice(testo, "(stampo|forma scannellata)") or Cibo.dice(nome, "zuppa inglese"):
 		return &"stampo"
 	if Cibo.dice(testo, "(teglia|piatto di rame)"):
 		return &"teglia"
@@ -60,6 +60,8 @@ func prepara() -> void:
 		if Cibo.dice(testo, c[0]):
 			cosa = c
 			break
+	if che_base == &"stampo" and Cibo.dice(testo, "crema"):
+		cosa = COSA[4]  # il burro unge e la confettura sta già sotto: col dito si stende la crema
 	istruzione = "Passa il dito e fai lo strato" if Cibo.dice(testo, "(strato|riempi)") else ("Passa il dito e ungi" if Cibo.dice(testo, "^ungi") else "Passa il dito e spalma")
 	raggio = 0.21
 	alto = 0.17
@@ -139,7 +141,7 @@ func _fai_base() -> void:
 		&"teglia":
 			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 1.0, -0.008), Vector2(R * 1.14, 0.028), Vector2(R * 1.09, 0.03), Vector2(R * 0.99, 0.006), Vector2(0.001, 0.008)], 48), ferro)
 		&"stampo":
-			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 0.92, -0.008), Vector2(R * 1.12, 0.06), Vector2(R * 1.06, 0.062), Vector2(R * 0.93, 0.008), Vector2(0.001, 0.008)], 24), Forme.materiale(Color("9a958c"), 0.3, 0.7))
+			_fai_stampo()
 		&"frolla":
 			Forme.pezzo(self, Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 1.04, -0.008), Vector2(R * 1.1, 0.02), Vector2(R * 1.02, 0.024), Vector2(R * 0.96, 0.008), Vector2(0.001, 0.009)], 40), frolla)
 		&"vassoio":
@@ -167,6 +169,35 @@ func _fai_base() -> void:
 				c.scale = Vector3(1.5, 0.6, 1.5)
 				c.rotation.y = k * 1.3
 			_quota = 0.018  # il velo resta fra i pezzi e ne lascia vedere la cima
+
+
+## Lo stampo scannellato di latta, con dentro quello che c'è già dai passi di prima
+func _fai_stampo() -> void:
+	var liscio := Forme.tornio([Vector2(0.001, -0.008), Vector2(R * 0.92, -0.008), Vector2(R * 1.12, 0.06), Vector2(R * 1.17, 0.062), Vector2(R * 1.06, 0.064),
+		Vector2(R * 0.93, 0.008), Vector2(0.001, 0.008)], 120)
+	var dati := liscio.surface_get_arrays(0)
+	var punti: PackedVector3Array = dati[Mesh.ARRAY_VERTEX]
+	for i in punti.size():
+		var p := punti[i]
+		if Vector2(p.x, p.z).length() > R * 0.9:  # le coste stanno sul fianco, il fondo resta piano
+			var k := 1.0 + 0.035 * absf(sin(atan2(p.z, p.x) * 12.0)) - 0.017
+			punti[i] = Vector3(p.x * k, p.y, p.z * k)
+	dati[Mesh.ARRAY_VERTEX] = punti
+	var scannellato := ArrayMesh.new()
+	scannellato.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
+	var st := SurfaceTool.new()
+	st.create_from(scannellato, 0)
+	st.deindex()
+	st.generate_normals()
+	Forme.pezzo(self, st.commit(), Forme.materiale(Color("cfc8ba"), 0.45, 0.45))
+	var testo := testo_passo()
+	var sotto := ""
+	if Cibo.dice(testo, "confettur"):
+		sotto = "9c1c2a"
+	elif Cibo.dice(testo, "(savoiard|ripeti|altra crema)"):
+		sotto = "dfae3c"  # la crema degli strati di prima, un poco più scura di quella che si stende
+	if sotto != "":
+		Forme.pezzo(self, Forme.tornio([Vector2(R * 0.95, 0.0), Vector2(R * 0.9, 0.0035), Vector2(0.001, 0.004)], 44), Forme.materiale(Color(sotto), 0.3), Vector3(0, 0.0085, 0))
 
 
 func _fai_pezzi(maglia: Mesh, quanti: int, tinte: Array) -> void:

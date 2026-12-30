@@ -650,6 +650,7 @@ func _fai_strato() -> void:
 	_ombra_dito.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_area.add_child(_ombra_dito)
 	_esci = Pezzi.bottone("Fai tu, nonna", lascia, &"Pieno")
+	_esci.mouse_filter = Control.MOUSE_FILTER_STOP  # il dito sul tasto non è anche un dito sul gesto
 	_esci.custom_minimum_size = Vector2(180, 48)
 	_area.add_child(_esci)
 	_libero = Rect2()
@@ -974,12 +975,14 @@ func _compiuto() -> void:
 func _fai_avanti() -> void:
 	var prima := _esci
 	_esci = Pezzi.bottone("Avanti", _vai_avanti, &"Pieno")
+	_esci.mouse_filter = Control.MOUSE_FILTER_STOP
 	_esci.custom_minimum_size = prima.custom_minimum_size
 	_esci.visible = prima.visible
 	prima.hide()
 	prima.queue_free()
 	_area.add_child(_esci)
 	_resta = Pezzi.bottone("Torna alla ricetta", lascia, &"Velato")
+	_resta.mouse_filter = Control.MOUSE_FILTER_STOP
 	_resta.custom_minimum_size = Vector2(180, 44)
 	_resta.visible = _esci.visible
 	_area.add_child(_resta)

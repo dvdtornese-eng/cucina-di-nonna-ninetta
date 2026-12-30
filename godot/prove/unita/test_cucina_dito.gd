@@ -53,3 +53,27 @@ func test_un_tocco_fa_un_pezzo_e_si_ferma() -> void:
 	_bottone(false)
 	_scorri(1.5)
 	assert_gt(_mani.gesto.fatto, dopo_uno)
+
+
+## Il tasto «Fai tu, nonna» sta sopra la scena: premerlo non deve contare anche come dito sul gesto
+func test_il_tasto_non_tocca_anche_il_gesto() -> void:
+	var schermo := SubViewport.new()  # senza finestra lo schermo vero è di 64 punti
+	schermo.size = Vector2i(390, 664)
+	add_child_autofree(schermo)
+	var mani: CucinaMani = (load("res://cucina/cucina.tscn") as PackedScene).instantiate()
+	schermo.add_child(mani)
+	mani.comincia({"azione": "stir", "testo": "Prova"}, Callable())
+	await wait_process_frames(3)
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = mani._esci.get_global_rect().get_center()
+	schermo.push_input(e, true)
+	assert_eq(mani._esci.get_draw_mode(), BaseButton.DRAW_PRESSED, "la pressione arriva al tasto")
+	assert_false(mani._giu, "e non al gesto")
+	assert_false(mani.gesto.premuto)
+	e.pressed = false
+	e.position = Vector2(8, 8)  # il dito scappa dal tasto: il tasto non scatta e il gesto non fa un colpo
+	schermo.push_input(e, true)
+	assert_eq(mani._colpo, 0.0)
+	mani.lascia()
