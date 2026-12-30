@@ -265,6 +265,8 @@ func _avvisa_senza_rete() -> void:
 ## Mette in memoria una risposta di «tutte» (usata anche dalle prove)
 func usa(dati: Dictionary) -> void:
 	ricette = (dati.get("ricette", []) as Array).duplicate()
+	for x: Dictionary in ricette:
+		_al_caldo(x)
 	var chiavi := {}
 	for x: Dictionary in ricette:
 		chiavi[x.slug] = Ricerca.piano(str(x.titolo))
@@ -279,6 +281,13 @@ func usa(dati: Dictionary) -> void:
 	# dal ricettario salvato sul dispositivo la stagione può essere vecchia di mesi: allora vale quella della data
 	stagione = StringName(s) if s != "" and rete != &"cache" and Avvio.parametro("giorno") == "" and Avvio.parametro("stagione") == "" else Ambiente.stagione
 	festa = Calendario.festa(Calendario.oggi(), ricette)
+
+
+## La pasta lievita al caldo, in cucina: certe schede la mandano in cantina, al fresco
+static func _al_caldo(ricetta: Dictionary) -> void:
+	for p: Variant in ricetta.get("passi", []):
+		if p is Dictionary and str(p.get("luogo", "")) == "cantina" and "lievit" in str(p.get("testo", "")).to_lower():
+			p["luogo"] = "tavola"
 
 
 func _applica_mondo() -> void:

@@ -33,7 +33,16 @@ func prepara() -> void:
 	Forme.pezzo(_pala, Forme.lastra(0.03, 0.34, 0.018, 0.012), Forme.legno(), Vector3(0, 0, 0.28))
 	Forme.ombra(_pala, 0.36, 0.34, Vector3(0.012, -0.0095, 0.012), 0.55)
 	add_child(_teglia)
-	Forme.pezzo(_teglia, Forme.lastra(0.25, 0.21, 0.012, 0.025), Forme.materiale(Color("6a625a"), 0.4, 0.55), Vector3(0, 0.013, 0))
+	if che_cosa(testo_passo(), ricetta_nome) == &"tiella":  # tonda e di coccio, non la teglia di ferro
+		var coccio := Forme.coccio().duplicate() as StandardMaterial3D
+		coccio.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var piatto := Forme.tornio([Vector2(0.001, 0.008), Vector2(0.108, 0.008), Vector2(0.128, 0.022), Vector2(0.136, 0.048),
+			Vector2(0.128, 0.05), Vector2(0.119, 0.027), Vector2(0.104, 0.019), Vector2(0.001, 0.019)], 40)
+		Forme.pezzo(_teglia, piatto, coccio).scale.z = 0.9
+		# il suo sugo sul fondo: il riso non resta asciutto
+		Forme.pezzo(_teglia, Forme.tornio([Vector2(0.111, 0.0), Vector2(0.001, 0.001)], 40), Forme.materiale(Color("c9913a"), 0.2), Vector3(0, 0.0215, 0)).scale.z = 0.9
+	else:
+		Forme.pezzo(_teglia, Forme.lastra(0.25, 0.21, 0.012, 0.025), Forme.materiale(Color("6a625a"), 0.4, 0.55), Vector3(0, 0.013, 0))
 	_carica()
 	_pala.position = Vector3(0, 0.0, FUORI)
 	_teglia.position = _pala.position

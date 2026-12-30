@@ -148,7 +148,7 @@ return [
         ],
         'passi' => [
             ['testo' => 'Sciogli il lievito in una ciotola grande con metà del latte. Aggiungi tanta farina da fare un panetto di giusta consistenza e lascialo in mezzo alla farina, coperto da uno strato alto un dito.', 'luogo' => 'tavola', 'azione' => 'knead'],
-            ['testo' => 'Metti la ciotola in un luogo non freddo e riparato. Quando il panetto è ben lievitato, in otto o dieci ore secondo la stagione, rifallo più grande con il resto del latte e della farina necessaria.', 'luogo' => 'cantina', 'azione' => 'wait'],
+            ['testo' => 'Metti la ciotola in un luogo non freddo e riparato. Quando il panetto è ben lievitato, in otto o dieci ore secondo la stagione, rifallo più grande con il resto del latte e della farina necessaria.', 'luogo' => 'tavola', 'azione' => 'wait'],
             ['testo' => 'Aspetta che lieviti di nuovo e si gonfi bene, ancora otto o dieci ore. Poi mettilo sulla spianatoia e impastalo con la farina rimasta e tutti gli altri ingredienti, lavorandolo con forza finché è tutto omogeneo.', 'luogo' => 'tavola', 'azione' => 'knead'],
             ['testo' => 'Ungi con lo strutto e infarina le teglie. Forma le ciambelle, grandi a piacere, mettile ben distanziate e lasciale lievitare in un posto tiepido finché sono gonfie, ma non troppo.', 'luogo' => 'tavola', 'azione' => 'shape'],
             ['testo' => 'Incidile in superficie con la punta di un coltello, dorale con l\'uovo e spargi lo zucchero in granella.', 'luogo' => 'tavola', 'azione' => 'sprinkle'],

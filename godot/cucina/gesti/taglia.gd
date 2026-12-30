@@ -91,6 +91,8 @@ func prepara() -> void:
 			f.rotation.y = (0.35 if k == 0 else PI + 0.45)
 	if quale != &"cotognata":
 		_fai_dadini()
+	if Cibo.dice(testo_passo(), "mozzarell"):
+		_fai_mozzarella()
 	if quale == &"aglio":  # due spicchi già staccati dietro la testa: così si capisce che cos'è
 		for k in 2:
 			var spicchio := Forme.pezzo(self, Cibo.maglia(&"aglio"), Cibo.materiale(0.5), Vector3(-0.022 + k * 0.042, 0.01, 0.058 + k * 0.008))
@@ -153,6 +155,19 @@ func _fai_lunetta() -> void:
 		Forme.pezzo(_coltello, pomolo, Forme.legno(false), Vector3(0, 0.085, -0.015 + capo * MEZZA))
 	_coltello.position = Vector3(_taglio_x(), _sotto_lama(), 0.03)
 	_coltello.rotation.z = -1.05  # coricata quasi di piatto: da sopra si vede la mezzaluna, non il dorso
+
+
+## «mozzarella e pomodori»: la mozzarella intera dietro e qualche suo dado già pronto davanti
+func _fai_mozzarella() -> void:
+	var latte := Color("f4f1e6")
+	var bianco := Forme.materiale(latte, 0.45)
+	var dove := Vector3(-_lungo / 2.0 + 0.035, 0.031, -_fondo - 0.05)
+	Forme.ombra(self, 0.085, 0.075, Vector3(dove.x, 0.001, dove.z), 0.45)
+	Forme.pezzo(self, Cibo._palla(Vector3(0.042, 0.032, 0.039), latte.darkened(0.04), Color.WHITE, 0.05, 91, 20), Cibo.materiale(0.4), dove)
+	for k in 8:
+		var dado := Forme.pezzo(self, Forme.lastra(0.015, 0.015, 0.015, 0.004), bianco,
+			Vector3(dove.x + 0.058 + 0.017 * (k % 4) + 0.003 * Cibo.caso(k, 67), 0.0075, dove.z + 0.018 * (k / 4) - 0.008 + 0.003 * Cibo.caso(k, 68)))
+		dado.rotation.y = 1.4 * Cibo.caso(k, 69)
 
 
 ## La cotognata e il candito «a dadini», se il passo li nomina insieme a ciò che si taglia: già pronti davanti

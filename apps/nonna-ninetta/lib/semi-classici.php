@@ -31,7 +31,7 @@ return [
             ['testo' => 'Sciogli il lievito in un dito d\'acqua tiepida.', 'luogo' => 'pozzo', 'azione' => 'pour'],
             ['testo' => 'Metti le due farine in una ciotola larga, aggiungi il lievito e versa il resto dell\'acqua poco alla volta.', 'luogo' => 'tavola', 'azione' => 'pour'],
             ['testo' => 'Sbatti la pastella con la mano, dal basso in alto, finché fa le bolle. Il sale va per ultimo.', 'nota' => 'Deve essere morbida: cade dalla mano, ma piano.', 'luogo' => 'tavola', 'azione' => 'knead', 'timer' => 600],
-            ['testo' => 'Copri la ciotola e lasciala lievitare al tiepido finché raddoppia.', 'luogo' => 'cantina', 'azione' => 'wait', 'timer' => 7200],
+            ['testo' => 'Copri la ciotola e lasciala lievitare al tiepido finché raddoppia.', 'luogo' => 'tavola', 'azione' => 'wait', 'timer' => 7200],
             ['testo' => 'Scalda bene l\'olio nella pentola alta. È pronto quando una goccia di pastella torna subito a galla.', 'luogo' => 'focolare', 'azione' => 'wait', 'timer' => 300],
             ['testo' => 'Friggi la pastella a cucchiaiate, poche alla volta, girandole finché sono dorate.', 'luogo' => 'focolare', 'azione' => 'fry', 'timer' => 180],
             ['testo' => 'Scolale sulla carta e portale in tavola calde.', 'luogo' => 'tavola', 'azione' => 'plate'],
@@ -533,7 +533,7 @@ return [
         ],
         'passi' => [
             ['testo' => 'Impasta semola, acqua, lievito e sale finché la pasta è liscia.', 'luogo' => 'tavola', 'azione' => 'knead', 'timer' => 600],
-            ['testo' => 'Coprila e falla lievitare.', 'luogo' => 'cantina', 'azione' => 'wait', 'timer' => 3600],
+            ['testo' => 'Coprila e falla lievitare.', 'luogo' => 'tavola', 'azione' => 'wait', 'timer' => 3600],
             ['testo' => 'Dividi in quattro, fai dei cordoni e chiudili ad anello sulla teglia.', 'luogo' => 'tavola', 'azione' => 'shape'],
             ['testo' => 'Lascia lievitare ancora, coperte.', 'luogo' => 'tavola', 'azione' => 'wait', 'timer' => 3600],
             ['testo' => 'Inforna a 220 gradi.', 'luogo' => 'forno', 'azione' => 'oven', 'timer' => 1200],

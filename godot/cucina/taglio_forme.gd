@@ -23,7 +23,7 @@ enum {TONDA, LUNGA, FOGLIE, PEZZO, ROTOLO, STRATI, SAGOMA, MUCCHIO, RICCI}
 ## `largo` e `alto` moltiplicano il raggio (per gli STRATI `alto` è lo spessore in metri)
 const COSE := {
 	&"cipolla": [TONDA, 0.14, 0.062, "b06a3a", "f2e9dc", "c9a8c8"],
-	&"pomodoro": [TONDA, 0.13, 0.058, "b3261a", "e0553a", "f2a04a"],
+	&"pomodoro": [TONDA, 0.105, 0.047, "b3261a", "e0553a", "f2a04a"],
 	&"aglio": [TONDA, 0.1, 0.038, "e9e0d2", "f7f1df", "e8dfb8"],
 	&"patata": [TONDA, 0.15, 0.05, "a9824f", "ecd998", "e6cf85"],
 	&"peperone": [TONDA, 0.16, 0.055, "b8281c", "d9552e", "f0d79a"],

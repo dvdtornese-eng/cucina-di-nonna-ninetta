@@ -90,3 +90,27 @@ func test_versando_sul_cibo_pronto() -> void:
 			assert_eq((g.get(&"_ammollo") as Array).size(), 0, "%s: nient'altro nel recipiente" % chi)
 			_mani.lascia()
 	assert_eq(trovate.size(), Condito.VERSANDO.size(), "nessuna riga a vuoto")
+
+
+## Un passo al fuoco ricorda che cosa c'era già nel coccio al passo prima
+func test_il_coccio_ricorda_il_soffritto() -> void:
+	var prima := Ricettario.ricette
+	Ricettario.ricette = [{"titolo": "Pomodori di prova", "passi": [
+		{"luogo": "focolare", "testo": "Fai appassire la cipolla nell'olio con il peperoncino."},
+		{"luogo": "focolare", "testo": "Versa i pomodorini nella padella."}]}]
+	var resta: Array = preload("res://cucina/gesti/condito.gd").ricordo("pomodori di prova", "versa i pomodorini nella padella.")
+	Ricettario.ricette = prima
+	assert_false(resta.is_empty(), "il soffritto del passo prima resta")
+	if resta.is_empty():
+		return
+	var nomi: Array = resta[3].map(func(c: Array) -> StringName: return c[0])
+	assert_has(nomi, &"cipolla_cotta")
+	assert_has(nomi, &"peperoncino")
+
+
+## La pasta lievita al caldo vicino al focolare, anche se un server fermo dice ancora cantina
+func test_la_pasta_non_lievita_in_cantina() -> void:
+	var prima := Ricettario.ricette
+	Ricettario.usa({"ricette": [{"slug": "pane-di-prova", "titolo": "Pane di prova", "passi": [{"luogo": "cantina", "testo": "Copri e lascia lievitare."}]}]})
+	assert_eq(str(Ricettario.ricette[0]["passi"][0]["luogo"]), "tavola")
+	Ricettario.ricette = prima

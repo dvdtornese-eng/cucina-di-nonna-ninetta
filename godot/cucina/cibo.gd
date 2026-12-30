@@ -8,7 +8,7 @@ const PAROLE := {
 	&"fave": "fav[ae]\\b", &"ceci": "cec[ei]\\b", &"cicoria": "(cicori|bietol|rape\\b|cime di rapa|verdur)",
 	&"pomodoro": "pomodor", &"cipolla": "cipoll", &"aglio": "(aglio\\b|spicchi d'aglio)", &"peperone": "peperon[ei]\\b",
 	&"carne": "(agnello|coniglio|carne\\b|pollo\\b)", &"patata": "patat", &"carciofo": "carciof", &"melanzana": "melanzan",
-	&"zucchina": "zucchin", &"sedano": "sedano", &"alloro": "alloro", &"basilico": "basilico", &"frisa": "fris(a|e|ell)",
+	&"zucchina": "zucchin", &"carota": "carot", &"sedano": "sedano", &"alloro": "alloro", &"basilico": "basilico", &"frisa": "fris(a|e|ell)",
 	&"pasticciotto": "pasticciott", &"pittula": "pittul", &"sagne": "sagn[ae]\\b", &"gnocchi": "gnocch", &"tria": "tria\\b",
 	&"orecchietta": "orecchiett", &"lievito": "lievito", &"pane": "(pane\\b|puccia|pucce)", &"grano": "grano\\b",
 	&"uovo": "uov[ao]\\b", &"arancia": "aranci[ao]?\\b",
@@ -497,6 +497,13 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			var tinta := func(p: Vector3) -> Color:
 				return Color("56752a") if p.x < -0.044 else Color("2a0f30").lerp(Color("4a1f57"), clampf(p.y * 40.0, 0.0, 1.0))
 			return _solido(17, 18, punto, tinta)
+		&"carota":  # una rondella: l'arancio fuori, il cuore più chiaro
+			var punto := func(i: int, a: float) -> Vector3:
+				var r: float = [0.0004, 0.0062, 0.0118, 0.0122, 0.0118, 0.0062, 0.0004][i]
+				return Vector3(cos(a) * r, [0.0035, 0.0035, 0.003, 0.0, -0.003, -0.0035, -0.0035][i], sin(a) * r)
+			var tinta := func(p: Vector3) -> Color:
+				return Color("f6a94a") if Vector2(p.x, p.z).length() < 0.008 else Color("d8641a")
+			return _solido(6, 16, punto, tinta)
 		&"sedano":
 			return _sedano()
 		&"alloro":

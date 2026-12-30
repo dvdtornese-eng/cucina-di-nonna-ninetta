@@ -63,6 +63,60 @@ const VERSANDO := [
 ]
 
 
+## Cibi che restano in pentola da un passo all'altro: maglia, parola con cui il passo li nomina, quanti, grandezza
+const RESTANO := [
+	[&"cipolla_cotta", "cipoll", 14, 1.0], [&"aglio", "(aglio\\b|spicchi[o]? d'aglio)", 3, 1.0], [&"carne_cotta", "(vitella|carne\\b|agnello|coniglio|poll[oi]\\b|pollo|scaloppin)", 5, 1.0],
+	[&"pomodoro", "(pomodorini|pomodori (a pezzi|freschi))", 7, 0.7], [&"spicchio_cotto", "carciof", 9, 1.0], [&"fungo", "fungh", 8, 1.0],
+	[&"patata", "patat", 9, 0.9], [&"sedano", "sedano", 5, 0.7], [&"riso", "riso\\b", 180, 1.35], [&"fagiolo", "(fagiu?ol[oi]\\b|lenticchie)", 26, 1.0],
+	[&"ceci", "ceci\\b", 46, 1.1], [&"cozza", "cozz", 8, 0.9], [&"seppia", "sepp", 6, 0.9], [&"triglia", "trigli", 4, 1.0], [&"peperoncino", "peperoncin", 3, 1.0],
+]
+const ALTRO_VASO := "(a parte\\b|altr[ao] (pentola|casseruola|tegame|padella)|pentolino|ciotola)"
+
+
+## Quello che c'è già in pentola dai passi di prima al focolare: la riga per `metti`, o vuota. Senza, chi aggiungeva
+## i pomodorini al soffritto li vedeva cadere in una pentola vuota.
+static func ricordo(titolo: String, testo: String) -> Array:
+	if Cibo.dice(testo, ALTRO_VASO):
+		return []
+	var prima := _prima(titolo, testo)
+	var cibi: Array = []
+	var presi: Array = []
+	var sugo := ""
+	for t: String in prima:
+		for c: Array in RESTANO:
+			# quello che il passo di adesso aggiunge non c'è ancora; quello tolto non c'è più
+			if c[0] in presi or cibi.size() >= 4 or not Cibo.dice(t, c[1]) or Cibo.dice(testo, c[1]) \
+					or prima.any(func(x: String) -> bool: return Cibo.dice(x, "(togli|gett[ai] via|scarta)( \\w+)? " + c[1])):
+				continue
+			presi.append(c[0])
+			cibi.append([c[0], c[2], c[3]])
+		if Cibo.dice(t, "(sugo|passata|conserva|salsa di pomodoro|pelati)"):
+			sugo = "a8361a"
+		elif sugo == "" and Cibo.dice(t, "(olio|burro|strutto|lardo|soffrig|imbiond|appassi)"):
+			sugo = "d9a41e"
+	return [] if cibi.is_empty() and sugo == "" else ["", &"pentola", sugo, cibi]
+
+
+## I testi dei passi di seguito al focolare prima di questo, dal più vicino
+static func _prima(titolo: String, testo: String) -> Array:
+	for r: Dictionary in Ricettario.ricette:
+		if str(r.get("titolo", "")).to_lower() != titolo.to_lower():
+			continue
+		var passi: Array = r.get("passi", [])
+		for i in passi.size():
+			if str(passi[i].get("testo", "")).to_lower() != testo.to_lower():
+				continue
+			var trovati: Array = []
+			while i > 0 and str(passi[i - 1].get("luogo", "")) == "focolare":
+				i -= 1
+				var t := str(passi[i].get("testo", ""))
+				if Cibo.dice(t, ALTRO_VASO):
+					break
+				trovati.append(t)
+			return trovati
+	return []
+
+
 ## La riga di quello che c'è già, o vuota se il passo non condisce niente. Per una ricetta fuori elenco valgono i cibi
 ## che si nominano: se non ce n'è nessuno la riga resta senza nome e senza cibi (un fondo e basta).
 static func per(passo: Dictionary, nome: String, ingredienti: String) -> Array:
