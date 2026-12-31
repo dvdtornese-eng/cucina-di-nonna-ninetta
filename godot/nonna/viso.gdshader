@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 // Il materiale della nonna, come quello importato, più il viso vivo (nonna/viso.gd): occhi disegnati netti che guardano,
-// palpebre, labbra con forme diverse, sorriso e sopracciglia. La luce è quella di tutti tranne che a filo di sole (vedi
+// palpebre, bocca che si apre (sui vertici veri del labbro e del mento) e sopracciglia. La luce è quella di tutti tranne che a filo di sole (vedi
 // `light()`): una luce «avvolgente» (provata) illuminava anche le parti girate via, e lì affioravano le ombre a scalini.
 // Il modello non ha forme né ossa del viso: «mappa» dice dove sta sulla testa ogni punto dell'immagine, «fronte» è il
 // viso visto di fronte, da cui si ripesca la pelle quando si sposta (le immagini le cuoce mappa_viso.gd).
@@ -22,6 +22,7 @@ uniform float stupore : hint_range(0.0, 1.0) = 0.0;  // occhi spalancati
 uniform vec2 occhi = vec2(0.0);  // m, di quanto l'iride è spostata
 uniform float riempi = 0.12;  // all'aperto, la luce calda che torna da terra e muri sul lato senza sole (vedi light())
 varying flat float all_aperto;
+varying vec2 mosso_v;  // m, di quanto la bocca che si apre ha spostato questo punto
 // quanto qui la luce va schiarita del suo arancio (vedi fragment)
 varying float senza_arancio;
 global uniform float ora_notte;  // di notte lei, chiara di grembiule, spiccava come sotto un faro: si abbassa
@@ -34,10 +35,6 @@ const vec2 OCCHIO = vec2(0.0134, 0.0047);  // mezza larghezza e mezza altezza
 const float MEZZO = -0.0014;  // m, la linea di mezzo del viso
 const float BOCCA_X = -0.0005;
 const float MEZZA_BOCCA = 0.0265;
-
-void vertex() {
-	all_aperto = step(-100.0, MODEL_MATRIX[3].y);  // le stanze stanno 200 m sotto
-}
 
 vec2 di_fronte(vec2 p) {
 	return vec2(p.x - ORIGINE.x, ORIGINE.y + AMPIEZZA.y - p.y) / AMPIEZZA;
@@ -65,19 +62,43 @@ float sagoma() {
 	return ride_aperta() > bocca ? 0.85 : forma;
 }
 
-// di quanto si è spostata la pelle in «p» (m): sorriso, sopracciglia, forma della bocca
+// di quanto scende il labbro di sotto nel punto a riposo «p» (m). A lente vicino alle labbra, così gli
+// angoli restano chiusi; più giù scende il mento, ma non oltre il bordo di «mappa»: lì la pelle si strapperebbe
+float discesa(vec2 p) {
+	float ap = aperta();
+	float f = sagoma();
+	float ax = (p.x - BOCCA_X) / (MEZZA_BOCCA * 0.93);
+	float sotto = max(linea_labbra(p.x) - p.y, 0.0);
+	float lente = pow(max(1.0 - ax * ax, 0.0), 0.7);
+	float mento = 1.0 - smoothstep(0.7, 1.35, abs(ax));
+	float largo = mix(lente, mento, smoothstep(0.004, 0.022, sotto)) * (1.0 - smoothstep(0.012, 0.029, sotto));
+	return ap * (f < 0.0 ? 0.0068 : mix(0.0068, 0.0046, f)) * largo;
+}
+
+// di quanto le labbra rientrano nella «o» e si allargano nella «e», come parte della distanza dal mezzo
+float stringe(vec2 p) {
+	float f = sagoma();
+	return aperta() * (f < 0.0 ? -0.22 * f : -0.05 * f) * smoothstep(0.035, 0.0, abs(p.y - linea_labbra(p.x)))
+			* (1.0 - smoothstep(0.85, 1.3, abs(p.x - BOCCA_X) / MEZZA_BOCCA));
+}
+
+void vertex() {
+	all_aperto = step(-100.0, MODEL_MATRIX[3].y);  // le stanze stanno 200 m sotto
+	// la bocca si apre muovendo i vertici veri (labbro di sotto e mento), non l'immagine: le labbra restano una sola
+	mosso_v = vec2(0.0);
+	vec3 mv = textureLod(mappa, UV, 0.0).rgb;
+	if (mv.b > 0.99) {
+		vec2 p = ORIGINE + mv.rg * AMPIEZZA;
+		float giu = discesa(p) * step(p.y, linea_labbra(p.x));
+		mosso_v = vec2(-(p.x - BOCCA_X) * stringe(p), -giu);
+		VERTEX.xy += mosso_v;
+		VERTEX.z -= giu * 0.35;
+	}
+}
+
+// di quanto si è spostata la pelle in «p» (m): le sopracciglia (la bocca muove i vertici, vedi vertex())
 vec2 spostamento(vec2 p) {
 	vec2 s = vec2(0.0);
-	if (sorriso > 0.001) {
-		for (int i = 0; i < 2; i++) {
-			float lato = i == 0 ? -1.0 : 1.0;
-			vec2 d = (p - vec2(BOCCA_X + lato * MEZZA_BOCCA, 1.499)) / vec2(0.016, 0.013);
-			s += sorriso * vec2(lato * 0.0042, 0.0078) * exp(-dot(d, d));
-			// le guance salgono con gli angoli della bocca
-			vec2 g = (p - vec2(BOCCA_X + lato * 0.038, 1.518)) / vec2(0.02, 0.017);
-			s.y += sorriso * 0.0038 * exp(-dot(g, g));
-		}
-	}
 	if (abs(sopracciglia) > 0.001) {
 		float lato = p.x < MEZZO ? -1.0 : 1.0;
 		float r = abs(p.x - MEZZO);
@@ -90,13 +111,6 @@ vec2 spostamento(vec2 p) {
 			float dentro = 1.0 - smoothstep(0.012, 0.042, r);
 			s += sopracciglia * w * vec2(lato * 0.0032 * dentro, 0.0058 * (0.2 + dentro));
 		}
-	}
-	float forma_ora = sagoma();
-	if (aperta() > 0.001 && abs(forma_ora) > 0.001) {
-		float dx = (p.x - BOCCA_X) / 0.031;
-		float dy = (p.y - 1.497) / 0.014;
-		float w = exp(-dx * dx * dx * dx - dy * dy) * smoothstep(0.0, 0.35, aperta());
-		s.x += (p.x - BOCCA_X) * w * (forma_ora < 0.0 ? 0.27 * forma_ora : 0.1 * forma_ora);
 	}
 	return s;
 }
@@ -120,39 +134,32 @@ void fragment() {
 		// --- le parti che si muovono
 		vec2 s = spostamento(p);
 		vec2 q = p - s;
-		float apre = 0.0;  // m, di quanto scende il labbro di sotto in mezzo
-		float su = 0.0;
-		float giu = 0.0;
-		float bocca_ora = aperta();
-		float forma_ora = sagoma();
-		float largo = forma_ora < 0.0 ? mix(1.0, 0.6, -forma_ora) : mix(1.0, 1.06, forma_ora);
-		float ax = (p.x - BOCCA_X) / (MEZZA_BOCCA * 0.9 * largo);
-		float dy = p.y - linea_labbra(p.x - s.x);
-		if (bocca_ora > 0.001 && abs(ax) < 1.4) {
-			apre = bocca_ora * (forma_ora < 0.0 ? mix(0.009, 0.0105, -forma_ora) : mix(0.009, 0.0064, forma_ora));
-			apre *= pow(max(1.0 - ax * ax, 0.0), 0.75);
-			su = apre * 0.16;
-			giu = -apre * 0.9;
-			if (dy < giu) {
-				q.y += -giu * (1.0 - smoothstep(0.006, 0.032, giu - dy));
-			} else if (dy > su) {
-				q.y -= su * (1.0 - smoothstep(0.001, 0.012, dy - su));
-			}
-		}
 		float mosso = smoothstep(0.0, 0.0006, length(q - p));
 		if (mosso > 0.0) {
 			albedo = mix(albedo, textureLod(fronte, di_fronte(q), livello).rgb, mosso);
 			liscia = mosso * 0.4;
 		}
-		if (apre > 0.0004) {
-			float buco = smoothstep(giu - sfuma, giu + sfuma, dy) * (1.0 - smoothstep(su - sfuma, su + sfuma, dy)) * smoothstep(0.0004, 0.0016, apre);
-			vec3 cavo = mix(vec3(0.13, 0.05, 0.045), vec3(0.42, 0.19, 0.17), 1.0 - smoothstep(giu, giu + 0.0028, dy));  // la lingua in basso
-			float denti = smoothstep(su - 0.0027, su - 0.0021, dy) * smoothstep(0.002, 0.005, apre) * smoothstep(0.85, 0.5, abs(ax));
-			cavo = mix(cavo, vec3(0.66, 0.60, 0.52), denti * (forma_ora < 0.0 ? 1.0 + forma_ora : 1.0));
+		// La bocca aperta. I triangoli intorno alle labbra sono grandi: stirandosi farebbero un orlo a gradini. Perciò si guarda
+		// dov'è davvero il punto («v») e lì si rimette la pelle giusta, presa da dove stava a labbra chiuse
+		float ap = aperta();
+		if (ap > 0.01) {
+			vec2 v = p + mosso_v;
+			vec2 da = v;
+			for (int i = 0; i < 3; i++) {
+				da.x = BOCCA_X + (v.x - BOCCA_X) / (1.0 - stringe(da));
+				da.y = v.y + (v.y < linea_labbra(da.x) ? discesa(da) : 0.0);
+			}
+			float dy = v.y - linea_labbra(da.x);
+			float apre = discesa(vec2(da.x, linea_labbra(da.x)));
+			float vicino = (1.0 - smoothstep(0.008, 0.014, abs(dy + apre * 0.5))) * (1.0 - smoothstep(1.15, 1.45, abs(da.x - BOCCA_X) / MEZZA_BOCCA));
+			float cambia = vicino * smoothstep(0.01, 0.06, ap);
+			albedo = mix(albedo, textureLod(fronte, di_fronte(da), livello).rgb, cambia);
+			liscia = max(liscia, cambia * 0.7);
+			float buco = smoothstep(-apre - sfuma, -apre + sfuma, dy) * (1.0 - smoothstep(-sfuma, sfuma, dy)) * smoothstep(0.0003, 0.0014, apre);
+			vec3 cavo = mix(vec3(0.15, 0.05, 0.045), vec3(0.36, 0.15, 0.13), 1.0 - smoothstep(0.0, 0.0024, dy + apre));  // la lingua in basso
+			float denti = smoothstep(-0.0024, -0.0017, dy) * smoothstep(0.0028, 0.005, apre);
+			cavo = mix(cavo, vec3(0.60, 0.53, 0.45), denti * 0.8);
 			albedo = mix(albedo, cavo, buco);
-			// l'orlo delle labbra intorno all'apertura
-			float orlo = max(1.0 - smoothstep(0.0, 0.0022, abs(dy - giu + 0.0011)), (1.0 - smoothstep(0.0, 0.0014, abs(dy - su - 0.0007))) * 0.7);
-			albedo = mix(albedo, vec3(0.56, 0.33, 0.32), orlo * (1.0 - buco) * smoothstep(0.001, 0.004, apre) * 0.55);
 			liscia = max(liscia, buco);
 		}
 		// distesa, la ruga dipinta fra le sopracciglia si spiana

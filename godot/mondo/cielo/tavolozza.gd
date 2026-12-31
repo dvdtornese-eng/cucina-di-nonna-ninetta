@@ -49,6 +49,7 @@ const SOLE_NETTO := 0.2  ## quanto in più dà il sole alto e sereno
 const RIEMPIMENTO_NETTO := 0.64  ## e quanto resta del riempimento del cielo (0,6 senza sole netto)
 const OMBRA_CHIARA := Color("d4d0d4")  ## il riempimento delle ombre di giorno: chiaro e quasi neutro
 const OMBRA_SERA := Color("96b0f0")  ## e quello dopo il tramonto: azzurro leggero, contro il rosso della terra
+const OMBRA_FREDDA := Color("9eadd1")  ## di giorno l'ombra tira all'azzurro del cielo, contro il sole caldo
 const PIETRA_SOLE := Color("aea698")  ## il chiaro che la pietra al sole rimanda da sotto
 ## La notte fuori va letta anche da uno schermo piccolo, o il cortile e la nonna si perdono nel blu
 const NOTTE_RIEMPIMENTO := 1.2  ## quanto si alza il riempimento a notte fonda (di più, la nonna pareva un fantasma)
@@ -213,6 +214,17 @@ static func _luce_e_aria(d: Dictionary) -> void:
 	d.nebbia_curva = lerpf(0.65, 0.85, velo)
 	d.nebbia_sole = 0.25 * crepuscolo * (1.0 - velo)
 	d.saturazione = 1.14 - 0.09 * netto - 0.16 * velo - 0.12 * buio - 0.05 * crepuscolo - 0.3 * senza_sole
+	# di giorno e al tramonto più stacco: il sole caldo comanda, l'ombra è più fredda e meno riempita, il lontano si vela
+	# prima e i colori si calmano (la terra rossa non si impasta in arancio)
+	var stacco := (1.0 - buio) * (1.0 - velo)
+	d.amb_energia = maxf(float(d.amb_energia) * lerpf(1.0, 0.55, stacco), 0.52)  # sotto 0,5 le ombre si chiudono
+	d.amb_colore = (d.amb_colore as Color).lerp(OMBRA_FREDDA, 0.45 * stacco)
+	d.amb_cielo = lerpf(float(d.amb_cielo), 0.35, stacco)
+	d.luce = (d.luce as Color).lerp(Color("ffb876"), 0.45 * stacco * crepuscolo)
+	d.luce_energia = minf(float(d.luce_energia) * lerpf(1.0, 1.15, stacco * crepuscolo), 1.6)
+	d.esposizione = float(d.esposizione) * lerpf(1.0, 0.92, stacco * crepuscolo)
+	d.nebbia_fine *= 0.45
+	d.saturazione -= 0.1 * (1.0 - buio)
 	d.bagliore = lerpf(0.4, 0.8, Ambiente.lampade_k)  # oltre 0,8 le luci si sciolgono in un alone
 	d.gradazione = _gradazione(netto, dorata, buio, velo)
 
