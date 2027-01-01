@@ -1,6 +1,5 @@
 // Colore dell'erba: parte da quello del suolo disegnato nello stesso punto (stesse tessiture e stesse regole di
 // materiali/terreno/suolo.gdshaderinc), così il piede si confonde con la terra e le stagioni vanno insieme.
-global uniform float ora_notte;
 uniform sampler2D s_prato : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D s_terra : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rumore : filter_linear_mipmap, repeat_enable;

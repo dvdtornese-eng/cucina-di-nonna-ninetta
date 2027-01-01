@@ -469,7 +469,7 @@ void fragment() {
 	vec3 paese = mix(vec3(0.16, 0.135, 0.058), vec3(0.17, 0.082, 0.04), smoothstep(0.42, 0.66, n_medio.b * 0.4 + n_largo * 0.6));
 	paese = mix(paese, vec3(0.085, 0.1, 0.045), smoothstep(0.55, 0.75, n_paese.a));
 	paese *= mix(vec3(1.0), vec3(0.8, 0.68, 0.6), terra_umida * 0.6);
-	c = mix(c, paese * (0.75 + 0.5 * n2), lontananza * 0.42);
+	c = mix(c, paese * (0.75 + 0.5 * n2), lontananza * 0.55);
 
 	// la terra battuta non è un foglio: chiazze compatte e polverose, ciuffi bassi e sassi che si vedono da qualche metro
 	float battuta = clamp(b.x + b.w, 0.0, 1.0) * kp * (1.0 - riva);

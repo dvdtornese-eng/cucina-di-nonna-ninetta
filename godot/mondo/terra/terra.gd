@@ -48,6 +48,9 @@ func _ready() -> void:
 	for m: GeometryInstance3D in muri.find_children("*", "GeometryInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_campagna(suolo)
+	var lontano := preload("res://mondo/terra/lontano.gd").new()
+	lontano.name = "Lontano"
+	add_child(lontano)
 	_scogliera(muri)
 	var fianchi := muri.get_node("muri") as MeshInstance3D
 	# muretti storti e testate li prepara l'importazione (banco_importa.gd); un modello importato prima li rifà qui

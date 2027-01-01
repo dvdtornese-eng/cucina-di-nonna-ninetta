@@ -154,6 +154,8 @@ void fragment() {
 	c = mix(c, c * vec3(0.82, 0.8, 0.72), sopra * smoothstep(0.6, 0.95, texture(rumore, v_mondo.xz / 17.0).r + (d.r - 0.5) * 0.12));
 	// il terrazzo di coccio e calce è caldo, non grigio
 	c = mix(c, c * vec3(1.05, 0.96, 0.84), sopra);
+	// di notte il lastrico è un piano unito: le chiazze, chiare sul blu, parevano neve
+	c = mix(c, vec3(0.34, 0.31, 0.27), sopra * ora_notte * 0.75);
 
 	// d'estate a mezzogiorno la calce e i terrazzi bruciavano: un tono sotto, con ombre di polvere a chiazze
 	c *= mix(1.0, 0.8 + 0.12 * r_largo.g, polvere * ora_giorno * max(calce, sopra));
@@ -242,7 +244,7 @@ void fragment() {
 		c *= mix(1.0, 0.68, beve);
 		ruvido = mix(ruvido, 0.55, bagnato * (0.4 + sopra * 0.6));
 	}
-	ALBEDO = notturno(c);
+	ALBEDO = notturno(c) * mix(1.0, 0.66, ora_notte);  // di notte la calce non fa da lampada
 	ROUGHNESS = ruvido;
 	SPECULAR = 0.25;
 

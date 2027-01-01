@@ -123,14 +123,14 @@ static func limpido(tempo: StringName) -> float:
 ## Quanto è forte la luce diffusa: piena di giorno, meno della metà a lampade accese, sennò la notte in casa
 ## era uguale al giorno. Il buio resta caldo e leggibile, e le chiazze le fanno fuoco, lampade e la luna sulla porta.
 static func forza_diffusa(g: float, lk: float) -> float:
-	return lerpf(0.78, 0.6, g) * lerpf(1.0, 0.45, lk)
+	return lerpf(0.78, 0.8, g) * lerpf(1.0, 0.45, lk)
 
 
 ## La luce diffusa: chiara di giorno, la sera appena calda (l'arancio è del fuoco e delle lampade); la notte resta
 ## leggibile (mai pareti nere).
 ## Il grigio delle nuvole vale solo quanto c'è giorno `g`: sennò la notte di pioggia la casa diventava buia pesta.
 static func diffusa(g: float, cr: float, coperto: float) -> Color:
-	var c := Color(0.459, 0.416, 0.392).lerp(Color(0.63, 0.62, 0.6), g).lerp(Color(0.58, 0.35, 0.23), cr * 0.6)
+	var c := Color(0.459, 0.416, 0.392).lerp(Color(0.7, 0.655, 0.575), g).lerp(Color(0.58, 0.35, 0.23), cr * 0.6)
 	return c.lerp(Color(0.5, 0.52, 0.56), (1.0 - coperto) * g)
 
 
@@ -141,8 +141,8 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 	var coperto := limpido(Ambiente.tempo)
 	var lk := Ambiente.lampade_k
 	# fuori: azzurro profondo di notte, oro al tramonto, bianco caldo di giorno
-	# di giorno dalle aperture entra il cielo, azzurro: fa contrasto col fuoco e la lampada
-	giorno_col = Color(0.34, 0.56, 0.95).lerp(Color(0.8, 0.88, 1.0) * tinta_stagione(Ambiente.stagione), g).lerp(Color(1.0, 0.55, 0.26), cr * 0.75)
+	# di giorno dalle aperture entra il sole, caldo; la notte la luna, azzurra
+	giorno_col = Color(0.34, 0.56, 0.95).lerp(Color(1.0, 0.9, 0.72) * tinta_stagione(Ambiente.stagione), g).lerp(Color(1.0, 0.55, 0.26), cr * 0.75)
 	giorno_forza = lerpf(0.16, 1.0, g) * coperto + cr * 0.25 * coperto
 	var cucina := visibili.has(StanzeCasa.CUCINA)
 	fuoco.visible = cucina and intensita > 0.01
@@ -154,7 +154,7 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 	fuoco.position = Vector3(0.05 + sin(Ambiente.secondi * 9.0) * 0.015, 0.85 + (tremolio - 1.0) * 0.08, -1.95 + 0.25 * lk)
 	porta.visible = cucina
 	porta.light_color = giorno_col
-	porta.light_energy = lerpf(lerpf(2.6, 1.8, g) * giorno_forza, 1.25 * coperto, lk * (1.0 - cr))  # di notte la luna, azzurra
+	porta.light_energy = lerpf(lerpf(2.6, 2.7, g) * giorno_forza, 1.25 * coperto, lk * (1.0 - cr))  # di notte la luna, azzurra
 	porta.omni_range = lerpf(6.5, 4.2, lk * (1.0 - cr))  # che resti presso la porta: mescolata al caldo faceva viola
 	for stanza: StringName in lampade:
 		var l: OmniLight3D = lampade[stanza]
@@ -189,10 +189,10 @@ func aggiorna(tremolio: float, intensita: float, visibili: Array[StringName]) ->
 		var l: OmniLight3D = finestre[stanza]
 		l.visible = visibili.has(stanza)
 		l.light_color = giorno_col
-		l.light_energy = lerpf(2.2, 1.1, g) * giorno_forza
+		l.light_energy = lerpf(2.2, 1.9, g) * giorno_forza
 	var forza := forza_diffusa(g, lk)
 	ambiente.ambient_light_color = diffusa(g, cr, coperto)
 	ambiente.ambient_light_energy = forza
 	# gli shader (rimbalzo e riflessi) si abbassano insieme alla luce diffusa
-	aria = ambiente.ambient_light_color * (forza / lerpf(0.78, 0.6, g))
-	ambiente.tonemap_exposure = lerpf(lerpf(1.12, 1.08, g), 1.24, lk)  # a lumi accesi si apre il diaframma
+	aria = ambiente.ambient_light_color * (forza / lerpf(0.78, 0.8, g))
+	ambiente.tonemap_exposure = lerpf(lerpf(1.12, 1.2, g), 1.08, lk)  # la sera resta raccolta attorno alle lampade

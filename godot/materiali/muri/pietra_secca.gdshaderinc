@@ -102,16 +102,25 @@ void fragment() {
 		c *= mix(1.0, mix(0.82, 1.14, smoothstep(0.32, 0.68, sasso)) * mix(0.84, 1.05, smoothstep(0.25, 0.6, alt)), lontano);
 	}
 
+	// di taglio le pietre si schiacciano in righe: si sfuma verso il loro colore medio, come viste da lontano
+	vec3 piatta = normalize(mix(faccia * sign(dot(faccia, nw)), nw, 0.5));
+	float radente = 1.0 - smoothstep(0.18, 0.6, abs(dot(normalize(CAMERA_POSITION_WORLD - v_mondo), piatta)));
+	if (radente > 0.0) {
+		// restano solo i corsi, per il lungo
+		float corsi = textureLod(rumore, vec2((v_mondo.x + v_mondo.z) * 0.09, v_mondo.y * 1.15), 0.0).g;
+		c = mix(c, textureLod(pietre, uv, 7.0).rgb * vec3(0.98, 0.93, 0.84) * (0.6 + 0.3 * r.r + 0.42 * corsi) * piede, radente * 0.9);
+	}
+
 	// di notte la pietra chiara si smorza come la terra
-	ALBEDO = notturno(c * mix(1.0, 0.7, ora_notte));
+	ALBEDO = notturno(c * mix(1.0, 0.42, ora_notte));
 	ROUGHNESS = mix(0.94, 0.55, bagnato * (0.4 + cima * 0.6));
 	SPECULAR = 0.2;
-	AO = piede * mix(0.85, 1.0, smoothstep(0.15, 0.55, alt));
+	AO = piede * mix(mix(0.85, 1.0, smoothstep(0.15, 0.55, alt)), 1.0, radente);
 	AO_LIGHT_AFFECT = 0.15;
 	// il rimbalzo caldo della terra sulle facce in piedi: senza, le fughe in ombra risultano nere
-	EMISSION = c * (vec3(0.19, 0.165, 0.14) * ora_giorno * (1.0 - cima * 0.7) + vec3(0.004, 0.008, 0.018) * ora_notte);
+	EMISSION = c * (vec3(0.19, 0.165, 0.14) * ora_giorno * (1.0 - cima * 0.7) + vec3(0.002, 0.003, 0.006) * ora_notte);
 	// il rilievo, piegato lungo gli assi della stessa proiezione
-	vec2 piega = (nm.rg * 2.0 - 1.0) * 0.85 * (1.0 - cima * 0.8);
+	vec2 piega = (nm.rg * 2.0 - 1.0) * 0.85 * (1.0 - cima * 0.8) * (1.0 - 0.75 * radente);
 	vec3 piegata = normalize(nw + (di_qua ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)) * piega.x + vec3(0.0, 1.0, 0.0) * piega.y);
 	NORMAL = normalize((VIEW_MATRIX * vec4(piegata, 0.0)).xyz);
 }

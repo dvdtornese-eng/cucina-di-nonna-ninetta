@@ -28,10 +28,10 @@ void fragment() {
 	c = mix(c, vec3(0.08, 0.095, 0.03), smoothstep(0.86, 0.97, r.r) * (1.0 - sopra) * 0.35);
 	c *= 1.0 - 0.35 * bagnato;
 	// di notte come il muro che le porta: restando chiare parevano una fila di sassi per aria
-	ALBEDO = notturno(c * mix(1.0, 0.7, ora_notte));
+	ALBEDO = notturno(c * mix(1.0, 0.42, ora_notte));
 	ROUGHNESS = mix(0.93, 0.5, bagnato * sopra);
 	SPECULAR = 0.2;
-	EMISSION = c * (vec3(0.19, 0.165, 0.14) * ora_giorno * (1.0 - sopra * 0.7) + vec3(0.004, 0.008, 0.018) * ora_notte);
+	EMISSION = c * (vec3(0.19, 0.165, 0.14) * ora_giorno * (1.0 - sopra * 0.7) + vec3(0.002, 0.003, 0.006) * ora_notte);
 	NORMAL_MAP = texture(pietre_n, UV * 0.4 + v_caso).rgb;
 	NORMAL_MAP_DEPTH = 0.6;
 }

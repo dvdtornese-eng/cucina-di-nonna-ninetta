@@ -3,6 +3,7 @@
 global uniform vec3 vento;
 global uniform float tempo_mondo;
 global uniform float ora_giorno;
+global uniform float ora_notte;
 
 uniform float bagnato = 0.0; // 0 asciutto, 1 sotto la pioggia
 uniform float quiete = 1.0; // Preferenze.calmo(): il vento si smorza
@@ -31,7 +32,9 @@ float ign(vec2 p) {
 	return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
 
-// pioggia: tutto più scuro e più lucido
+// pioggia: tutto più scuro e più lucido. Di notte il verde perde colore e si spegne come la terra, sennò le chiome
+// chiare parevano accese
 vec3 bagna_colore(vec3 c) {
-	return c * mix(1.0, 0.66, bagnato);
+	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.82, 0.92, 1.1), ora_notte * 0.55);
+	return c * mix(1.0, 0.66, bagnato) * mix(1.0, 0.75, ora_notte);
 }
