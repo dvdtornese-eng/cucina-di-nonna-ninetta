@@ -1,7 +1,7 @@
 extends RefCounted
 ## La schiena di chi lavora: ci si china dalle anche. Quando la clip la piega a semicerchio, la schiena si raddrizza,
 ## il bacino ruota in avanti e va indietro (per le cose a terra scende sulle ginocchia) e la base del collo resta dov'era. Le mani tornano sugli oggetti, lo sguardo
-## sul lavoro e i piedi dove li mette la clip.
+## sul lavoro e i piedi dove li mette la clip. Qui stanno anche le altre pose di braccia fatte a conti sopra le clip.
 
 const LIBERA := 0.12  ## rad: fin qui è la curva di una schiena
 const PIENA := 0.35  ## rad: di qui in su si raddrizza del tutto
@@ -13,6 +13,8 @@ const OLTRE := 0.3  ## quanta parte della piega oltre il massimo resta
 const RIPOSO := {&"Orto": [1.2, 4.2, &"ginocchio"], &"Focolare": [0.9, 7.2, &"fianco"]}
 const SGUARDO_GIU := 0.75  ## rad: accovacciata, di quanto china il capo su quel che coglie (il resto lo fanno gli occhi)
 const SALITA := 0.7  ## s: quanto ci mette la mano ad appoggiarsi e a staccarsi
+const FESTE: Array[StringName] = [&"Festa", &"FestaT"]  ## le braccia di queste clip le rifà `contenta`
+const BATTITI_S := 1.5  ## quanto batte le mani prima di tenerle giunte
 
 var chinata := 0.0  ## 0…1: quanto è accovacciata adesso
 var _sk: Skeleton3D
@@ -21,7 +23,6 @@ var _basse: Array[int] = []  ## le vertebre che si raddrizzano
 var _collo := -1
 var _testa := -1
 var _arti: Array = []  ## [sopra, sotto, estremità] di gambe e braccia
-var _mano_dritta := Basis.IDENTITY  ## la mano sinistra a riposo: dita in fuori, palmo in giù
 var _testa_dritta := Basis.IDENTITY
 
 
@@ -34,7 +35,6 @@ func prepara(sk: Skeleton3D) -> void:
 	for nomi: Array in [["UpLeg", "Leg", "Foot"], ["Arm", "ForeArm", "Hand"]]:
 		for lato: String in ["Left", "Right"]:
 			_arti.append(nomi.map(func(n: String) -> int: return sk.find_bone("mixamorig_%s%s" % [lato, n])))
-	_mano_dritta = sk.get_bone_global_rest(_arti[2][2]).basis.orthonormalized()
 	_testa_dritta = sk.get_bone_global_rest(_testa).basis.orthonormalized()
 
 
@@ -102,8 +102,38 @@ func appoggia(anim: Object) -> void:
 			_posa_mano(r[2], k)
 
 
+## la contentezza: batte le mani piano davanti al petto, poi le tiene giunte, e fa sì col capo
+func contenta(anim: Object) -> void:
+	for strato: Dictionary in anim.strati:
+		if not strato.nome in FESTE:
+			continue
+		var k := smoothstep(0.0, 0.5, float(strato.peso))
+		var t := float(strato.t)
+		var aperte := 0.0
+		if t < BATTITI_S:
+			aperte = 0.07 * absf(sin(t * TAU * 1.4)) * smoothstep(0.25, 0.5, t) * (1.0 - smoothstep(1.1, BATTITI_S, t))
+		var petto := _sk.get_bone_global_pose(_basse[2]).origin + Vector3(0.0, -0.05, 0.24)
+		for lato: float in [1.0, -1.0]:
+			var i := 2 if lato > 0.0 else 3
+			_mano(i, petto + Vector3(lato * (0.028 + aperte), 0.0, 0.0), Vector3(-lato * 0.25, 0.8, 0.55),
+					Vector3(-lato, 0.0, 0.0), Vector3(lato * 0.6, -1.0, 0.0), k)
+		var cenno := 0.13 * sin(clampf((t - 0.5) / 1.4, 0.0, 1.0) * TAU * 1.5)
+		_ruota(_testa, Quaternion(Vector3.RIGHT, maxf(cenno, 0.0) * k) * _sk.get_bone_global_pose(_testa).basis.get_rotation_quaternion())
+		return
+
+
+## porta la mano (2 la sinistra, 3 la destra) in «meta», con le dita e il palmo rivolti là e il gomito verso «polo»
+func _mano(i: int, meta: Vector3, dita: Vector3, palmo: Vector3, polo: Vector3, k: float) -> void:
+	var braccio: Array = _arti[i]
+	var riposo := _sk.get_bone_global_rest(braccio[2]).basis.orthonormalized()
+	var ora := _sk.get_bone_global_pose(braccio[2])
+	var giro := _telaio(dita, palmo) * _telaio(riposo.y, Vector3.DOWN).transposed() * riposo
+	var q := ora.basis.get_rotation_quaternion().slerp(giro.get_rotation_quaternion(), k)
+	_arto(braccio, Transform3D(Basis(q), ora.origin.lerp(meta, k)))
+	_gomito(braccio, polo, k)
+
+
 func _posa_mano(dove: StringName, k: float) -> void:
-	var braccio: Array = _arti[2]
 	var meta: Vector3
 	var dita: Vector3
 	var palmo: Vector3
@@ -120,11 +150,7 @@ func _posa_mano(dove: StringName, k: float) -> void:
 		dita = Vector3(-0.2, -0.6, 1.0)
 		palmo = Vector3(-1.0, -0.4, 0.0)
 		gomito = Vector3(1.0, 0.0, -0.4)
-	var ora := _sk.get_bone_global_pose(braccio[2])
-	var giro := _telaio(dita, palmo) * _telaio(_mano_dritta.y, Vector3.DOWN).transposed() * _mano_dritta
-	var q := ora.basis.get_rotation_quaternion().slerp(giro.get_rotation_quaternion(), k)
-	_arto(braccio, Transform3D(Basis(q), ora.origin.lerp(meta, k)))
-	_gomito(braccio, gomito, k)
+	_mano(2, meta, dita, palmo, gomito, k)
 
 
 static func _telaio(avanti: Vector3, sotto: Vector3) -> Basis:

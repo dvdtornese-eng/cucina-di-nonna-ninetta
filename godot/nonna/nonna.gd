@@ -48,6 +48,7 @@ const VOLTA_STA := 3.0
 const ALZA_NELL_ORTO := 1.05  ## chinata sulla cicoria, da sopra di lei restava solo la crocchia
 const SBIRCIA_DA := 1.0  ## rad: nell'orto, da quanto di lato rispetto a lei chi guarda la fa girare un poco
 const ALZA_AL_TAGLIO := 0.75  ## rad (ne arrivano quattro quinti: 34°)
+const ALZA_ALLA_SPIANATOIA := 0.6  ## rad: impastando, a testa bassa il viso non si vedeva
 const RIPOSO_DOPO := 180.0  ## s senza un tocco prima di sedersi al belvedere
 const RIPOSO_DURA := 75.0  ## s al belvedere: «un minuto», poi riprende il giro (prima ci restava per sempre)
 ## al belvedere si siede: un passo davanti al sedile di pietra, voltata al mare, arrivandoci di fianco
@@ -632,6 +633,7 @@ func passo_mondo(dt: float) -> void:
 	var meta_passo := lerpf(0.62, 1.0, clampf((_cammino.v - 0.45) / 0.85, 0.0, 1.0)) if _cammino.in_moto and _cammino.v > 0.0 else 1.0
 	_passo = move_toward(_passo, meta_passo, dt * 0.7)
 	var lavoro := _anim.corrente()
+	gesti.sta_salutando = _saluto.attivo()
 	gesti.scegli(sta_parlando(), tempo, _passo)
 	# dal lavoro alla strada: braccia, schiena e ciò che ha in mano tornano su senza scatti (chinata nell'orto
 	# andavano a 5 m/s)
@@ -651,6 +653,7 @@ func _posa(dt: float) -> void:
 	_anim.applica()
 	_schiena.applica()
 	_schiena.appoggia(_anim)
+	_schiena.contenta(_anim)
 	_richiamo.applica(_occhio())
 	_oggetti.resta(gesti)
 	_oggetti.riponi(_anim.peso(&"Forno"))
@@ -764,7 +767,7 @@ func _guarda(dt: float) -> void:
 	if _anim.corrente() in [&"Tocca", &"Prendi", &"Versa"] or (_cammino.atto == &"guarda" and not _cammino.occupata()):
 		china = Luoghi.TESTA_CHINA.get(_cammino.atto, 0.0)
 	# al tagliere la clip la tiene così china che di lei, dall'alto, si vedeva solo la crocchia
-	china -= ALZA_AL_TAGLIO * _anim.peso(&"Taglia") + ALZA_NELL_ORTO * _anim.peso(&"Orto") * (1.0 - _schiena.chinata)  # accovacciata guarda già la pianta
+	china -= ALZA_AL_TAGLIO * _anim.peso(&"Taglia") + ALZA_ALLA_SPIANATOIA * _anim.peso(&"Tavola") + ALZA_NELL_ORTO * _anim.peso(&"Orto") * (1.0 - _schiena.chinata)  # accovacciata guarda già la pianta
 	var cenno: bool = _saluto.attivo() and _saluto.in_corso.nome == &"Cenno" and _saluto.in_corso.t < _saluto.in_corso.dur - 0.35
 	_sguardo.applica(dt, vuole, occupata, occhio, annuisce, china, cenno, _curiosa or sbircia)
 

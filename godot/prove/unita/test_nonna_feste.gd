@@ -27,12 +27,14 @@ func _osso(nome: String) -> Vector3:
 
 ## per «secondi»: quante volte le mani si battono e il punto più alto della destra rispetto alla testa
 func _guarda(secondi: float) -> Dictionary:
-	var out := {"battute": 0, "alta": -9.0, "vicine": 9.0}
+	var out := {"battute": 0, "alta": -9.0, "vicine": 9.0, "giunte": 0.0}
 	var unite := false
 	for i in int(secondi / DT):
 		nonna.passo_mondo(DT)
 		var d := _osso("LeftHand").distance_to(_osso("RightHand"))
 		out.vicine = minf(out.vicine, d)
+		if d < 0.08:
+			out.giunte += DT
 		out.alta = maxf(out.alta, _osso("RightHand").y - _osso("Head").y)
 		if d < 0.13 and not unite:
 			out.battute += 1
@@ -40,14 +42,15 @@ func _guarda(secondi: float) -> Dictionary:
 	return out
 
 
-func test_festeggia_batte_le_mani_e_le_alza() -> void:
+func test_festeggia_batte_le_mani_e_le_tiene_giunte() -> void:
 	nonna.salta(&"belvedere", &"wait")
 	_guarda(0.5)
 	nonna.festeggia()
 	var m := _guarda(3.4)
 	gut.p("festa: %s" % m)
 	assert_gte(m.battute, 3, "batte le mani")
-	assert_gt(m.alta, -0.05, "poi le alza, contenta")
+	assert_gt(m.giunte, 0.8, "poi le tiene giunte, contenta")
+	assert_lt(m.alta, -0.15, "sempre sotto il mento")
 	assert_ne(nonna.pagina_corrente(), "", "dice qualcosa")
 	assert_false(nonna._saluto.attivo(), "e finisce")
 

@@ -4,7 +4,7 @@ extends RefCounted
 ## sistema i capelli, si stira, mette il pugno sul fianco, si tocca il mento, annusa quel che cuoce. Mai due volte di
 ## fila la stessa. Sceglie la clip; a suonarla e a lasciarla è gesti.gd (`gesti.pausa`).
 
-const TUTTE: Array[StringName] = [&"PausaGrembiule", &"PausaCiocca", &"PausaReni", &"PausaFianco", &"PausaMento"]
+const TUTTE: Array[StringName] = [&"PausaGrembiule", &"PausaCiocca", &"PausaFianco", &"PausaMento"]
 const AI_FUOCHI: Array[StringName] = [&"PausaAnnusa", &"PausaGrembiule", &"PausaMento", &"PausaFianco"]
 ## seduta sul sedile: niente che chieda di stare in piedi
 const DA_SEDUTA: Array[StringName] = [&"PausaGrembiule", &"PausaCiocca", &"PausaMento", &"PausaAnnusa"]

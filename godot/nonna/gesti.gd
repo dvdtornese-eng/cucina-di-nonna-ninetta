@@ -52,6 +52,7 @@ var osserva := false
 var al_posto: StringName = &""
 ## una piccola cosa nelle attese (la sceglie pause.gd); «» = niente
 var pausa: StringName = &""
+var sta_salutando := false  ## un saluto in corso tiene la clip che ha trovato
 ## negli ultimi centimetri comincia già ciò che farà da ferma (non col piatto: lì decide «servire»)
 var anticipa := true
 ## il passo di adesso fa asciugare la pasta: in cantina ci sono le sagne stese (altrimenti in cantina aspetta e basta)
@@ -272,6 +273,9 @@ func clip_ora(parla: bool, tempo: float) -> StringName:
 	if pausa != &"" and not parla:
 		return pausa
 	var g := qui()
+	# al belvedere racconta con le mani davanti: guardando il mare le teneva dietro la schiena
+	if parla and not sta_salutando and g in [&"Belvedere", &"Sera"]:
+		return &"Parla"
 	if g != &"":
 		return g
 	if osserva:

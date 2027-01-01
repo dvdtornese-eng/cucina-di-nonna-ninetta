@@ -20,6 +20,9 @@ uniform float sorriso : hint_range(0.0, 1.0) = 0.0;
 uniform float sopracciglia : hint_range(-1.0, 1.0) = 0.0;  // -1 aggrottate, 1 alzate
 uniform float stupore : hint_range(0.0, 1.0) = 0.0;  // occhi spalancati
 uniform vec2 occhi = vec2(0.0);  // m, di quanto l'iride è spostata
+uniform vec3 pelle_sole = vec3(0.89, 0.81, 0.74);  // all’aperto di giorno
+uniform vec3 guance = vec3(1.02, 0.91, 0.91);
+uniform float brizzolato = 0.7;
 uniform float riempi = 0.12;  // all'aperto, la luce calda che torna da terra e muri sul lato senza sole (vedi light())
 varying flat float all_aperto;
 varying vec2 mosso_v;  // m, di quanto la bocca che si apre ha spostato questo punto
@@ -80,6 +83,16 @@ float stringe(vec2 p) {
 	float f = sagoma();
 	return aperta() * (f < 0.0 ? -0.22 * f : -0.05 * f) * smoothstep(0.035, 0.0, abs(p.y - linea_labbra(p.x)))
 			* (1.0 - smoothstep(0.85, 1.3, abs(p.x - BOCCA_X) / MEZZA_BOCCA));
+}
+
+float dado(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float rumore(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+	return mix(mix(dado(i), dado(i + vec2(1.0, 0.0)), f.x), mix(dado(i + vec2(0.0, 1.0)), dado(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 void vertex() {
@@ -249,6 +262,11 @@ void fragment() {
 	if (m.b <= 0.99) {
 		float capelli = 1.0 - smoothstep(0.05, 0.13, max(albedo.r, max(albedo.g, albedo.b)));
 		albedo += vec3(0.074, 0.062, 0.056) * capelli;
+		// i fili bianchi: grana fine che da lontano si fonde in un brizzolato leggero
+		vec2 grana = UV * vec2(900.0, 260.0);
+		float lontano = clamp(max(fwidth(grana.x), fwidth(grana.y)) - 0.5, 0.0, 1.0);
+		float filo = mix(smoothstep(0.5, 0.95, rumore(grana)), 0.14, lontano);
+		albedo = mix(albedo, vec3(0.44, 0.42, 0.40), capelli * filo * brizzolato);
 		float orlo = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		// nelle stanze la luce è poca: un fondo appena acceso, e l'orlo più chiaro
 		float dentro = 1.0 - all_aperto;
@@ -267,6 +285,14 @@ void fragment() {
 	float tinta = (chiaro - min(albedo.r, min(albedo.g, albedo.b))) / max(chiaro, 0.001);
 	float scuro = 1.0 - smoothstep(0.14, 0.34, chiaro);
 	senza_arancio = mix(max(0.25, max(0.5 * (1.0 - smoothstep(0.2, 0.42, tinta)), 0.9 * scuro)), 0.25, iridi);  // gli occhi restano bruni
+	// al sole la pelle si sbiadiva: torna calda e olivastra, con le guance appena rosate; al lume resta com’è
+	float incarnato = smoothstep(0.07, 0.15, albedo.r - albedo.b) * smoothstep(0.22, 0.36, albedo.r) * (1.0 - iridi)
+			* all_aperto * (1.0 - ora_notte);
+	if (m.b > 0.99) {
+		vec2 g = vec2(abs(ORIGINE.x + m.r * AMPIEZZA.x - MEZZO) - 0.036, ORIGINE.y + m.g * AMPIEZZA.y - 1.522) / vec2(0.015, 0.012);
+		albedo *= mix(vec3(1.0), guance, exp(-dot(g, g)) * incarnato);
+	}
+	albedo *= mix(vec3(1.0), pelle_sole, incarnato);
 	ALBEDO = albedo * (1.0 - ora_notte * mix(0.14, 0.24, all_aperto));
 	NORMAL_MAP = mix(texture(normali, UV).rgb, vec3(0.5, 0.5, 1.0), liscia);
 	NORMAL_MAP_DEPTH = forza_normali;
@@ -310,5 +336,5 @@ void light() {
 	// e un riflesso largo e morbido sulle cose quasi nere (i capelli)
 	float nero = 1.0 - smoothstep(0.1, 0.22, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)));
 	// (dalle lampade, che sono vicine, più tenue)
-	SPECULAR_LIGHT += chiara * vec3(1.0, 0.9, 0.82) * (LIGHT_IS_DIRECTIONAL ? 0.09 : 0.05) * nero * pow(nh, 9.0) * cnl_netto * ATTENUATION;
+	SPECULAR_LIGHT += chiara * vec3(1.0, 0.9, 0.82) * (LIGHT_IS_DIRECTIONAL ? 0.03 : 0.025) * nero * pow(nh, 9.0) * cnl_netto * ATTENUATION;
 }

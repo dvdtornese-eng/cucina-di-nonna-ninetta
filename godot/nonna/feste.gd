@@ -1,6 +1,6 @@
 extends RefCounted
 ## Ciò che fa quando si cucina insieme. «festeggia»: ricetta finita, batte le
-## mani e le alza; se stava per portare il piatto, lo prende dopo. «sprona»: un aiuto; se sta lavorando ci mette
+## mani e le tiene giunte; se stava per portare il piatto, lo prende dopo. «sprona»: un aiuto; se sta lavorando ci mette
 ## lena (con uno sbuffo di farina alla spianatoia) e fa sì col capo, se è libera alza il pugno: «forza!».
 ## La battuta la dice solo se non sta già dicendo altro: la frase della ricetta, dalla cucina, vince.
 ## Un passo fatto con le mani: mentre chi gioca lavora lei è nascosta, appena ricompare batte le mani.
