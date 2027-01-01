@@ -42,7 +42,7 @@ const NEL_PASSO := [
 	["costolette", "besciamella", {"miscuglio": [Color("c8605a"), Color("b4474a"), Color("d8877c")], "quanti": 70, "grandezza": 0.7}, "f8e496"],
 	["spinaci per contorno", "sugo di carne", [[&"foglia_cotta", 12, 0.8]], "b9a24a"],
 	["stracotto", "tutto insieme", [[&"carne", 5, 1.2], [&"cipolla", 8, 1.0], [&"sedano", 3, 0.8]], "d9a62c"],
-	["orecchiette con le cime", "scola pasta", [[&"orecchietta", 26, 1.0], [&"foglia_cotta", 6, 0.6]], "asciutto"],
+	["orecchiette con le cime", "scola pasta", [[&"orecchietta", 95, 1.1], [&"foglia_cotta", 16, 0.8]], "asciutto"],
 	["orecchiette con le cime", "acciughe", [[&"aglio", 3, 1.2], [&"acciuga", 7, 0.8], [&"peperoncino", 4, 1.0]], "asciutto"],
 	["pomodori scattarisciati", "appassire", [[&"cipolla", 18, 0.9], [&"peperoncino", 4, 1.0]], "d9a41e"],
 	["spaghetti con le acciughe", "burro", [[&"acciuga", 8, 0.7]], "c4581c"],
@@ -203,14 +203,15 @@ func prepara() -> void:
 	var in_padella := asciutto and ha_parola(["padella"])  # si salta in padella: ferro, non il coccio del brodo
 	if in_padella:
 		(load("res://cucina/gesti/friggi.gd") as GDScript).call(&"ferro_di_padella", self, R)
-		var velo := Forme.materiale(Color(0.86, 0.64, 0.12, 0.42), 0.08)  # il velo d'olio sul fondo
-		velo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var fondo := CylinderMesh.new()
+		var fondo := CylinderMesh.new()  # ferro unto: si vede che è il fondo di una padella, non un brodo
 		fondo.top_radius = R * 0.93
 		fondo.bottom_radius = R * 0.93
 		fondo.height = 0.002
 		fondo.radial_segments = 44
-		Forme.pezzo(self, fondo, velo, Vector3(0, 0.014, 0))
+		var unto := Forme.materiale(Color("5a4a3a"), 0.28, 0.6)
+		unto.emission_enabled = true
+		unto.emission = Color("1c1108")
+		Forme.pezzo(self, fondo, unto, Vector3(0, 0.012, 0))
 	else:
 		Forme.pezzo(self, Forme.tornio(tegame(R), 48), Forme.materiale(Color("a8a196"), 0.8) if pesta \
 			else (Forme.materiale(Color("ede3cf"), 0.25) if a_freddo else Forme.coccio())).name = "Tegame"
