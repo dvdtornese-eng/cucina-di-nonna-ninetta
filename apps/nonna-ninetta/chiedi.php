@@ -40,7 +40,7 @@ if ($u === null) {
 }
 
 $cfg = ia_config();
-$attiva = $cfg['api_key'] !== '';
+$attiva = !empty($cfg['groq_api_key']) || !empty($cfg['api_key']);  // basta uno dei due servizi del sito
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($metodo === 'GET') {

@@ -56,6 +56,7 @@ func mostra(_argomento: String) -> void:
 	_comandi()
 	_masseria()
 	_esci()
+	_privacy()
 	_crediti()
 
 
@@ -251,6 +252,11 @@ func _masseria() -> void:
 	if Ricettario.redazione:
 		add_child(Pezzi.sezione("Redazione"))
 		add_child(Pezzi.largo(Pezzi.bottone("Apri la redazione del ricettario", func() -> void: Ponte.apri(Rete.gioco("redazione.html")), &"Velato", &"quaderno")))
+
+
+func _privacy() -> void:
+	add_child(Pezzi.sezione("Privacy"))
+	add_child(Pezzi.largo(Pezzi.bottone("Come sono trattati i dati", Pezzi.apri_privacy, &"Velato", &"libro")))
 
 
 func _crediti() -> void:

@@ -225,6 +225,11 @@ static func apri_da_leggere(slug: String = "") -> void:
 	Ponte.apri(qui.left(qui.rfind("/") + 1) + coda)
 
 
+## L'informativa del sito sui dati, in una scheda nuova
+static func apri_privacy() -> void:
+	Ponte.apri(Rete.sito("/privacy"))
+
+
 ## La scheda di una ricetta in una lista: foto, titolo, categoria, tempo. La disegna res://ui/pezzi/scheda_ricetta.tscn
 static func scheda_ricetta(r: Dictionary, apri: Callable) -> Control:
 	const SCENA := "res://ui/pezzi/scheda_ricetta.tscn"

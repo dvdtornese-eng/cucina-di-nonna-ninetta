@@ -55,6 +55,9 @@ func _fai_storico() -> void:
 	var col := Pezzi.colonna(_riquadro)
 	var testa := HBoxContainer.new()
 	testa.add_child(Pezzi.testo("Nonna Ninetta", &"Forte"))
+	var privacy := Pezzi.bottone("Privacy", Pezzi.apri_privacy, &"Link")
+	privacy.accessibility_name = "Privacy: come sono trattati i dati"
+	testa.add_child(privacy)
 	testa.add_child(Pezzi.bottone("Nascondi", func() -> void: _mostra_storico(false), &"Link"))
 	col.add_child(testa)
 	_scorre = ScrollContainer.new()
