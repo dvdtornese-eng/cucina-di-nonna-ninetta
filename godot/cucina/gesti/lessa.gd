@@ -23,10 +23,12 @@ const COSE := [
 ## [quanti, grandezza]
 const MISURE := {&"tarallo": [6, 1.0], &"spaghetti": [6, 1.0], &"maccheroni": [10, 1.0], &"tagliatelle": [9, 0.95], &"frisa": [3, 0.52],
 	&"uovo": [6, 1.0], &"polpo": [1, 1.6], &"carne": [6, 1.3], &"cipollina": [9, 1.0], &"fagiolino": [9, 1.0], &"carciofo": [8, 1.2],
-	&"cardo": [9, 1.0], &"foglie": [9, 0.8], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3], &"zucca": [10, 1.0]}
+	&"cardo": [9, 1.0], &"foglie": [9, 0.8], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3], &"zucca": [10, 1.0], &"orecchietta": [18, 1.25]}
 
 
 static func che_cosa(testo: String, nome: String, ingredienti_ricetta: String) -> StringName:
+	if Cibo.dice(testo, "butta le orecchiette"):  # nel titolo ci sono anche le cime: qui si cala la pasta
+		return &"orecchietta"
 	for dove: String in [testo, nome, ingredienti_ricetta]:
 		# nel passo si salta «acqua», e si guarda che cosa ci va dentro
 		for c: Array in COSE:
@@ -110,6 +112,8 @@ func _tinta() -> Color:
 		return Color(0.62, 0.95, 0.5)
 	if cosa == &"carne" and ha_parola(["gallina", "pollo"]):
 		return Color(1.3, 1.25, 1.1)
+	if cosa == &"orecchietta":  # semola cruda, più chiara di quella condita
+		return Color(1.05, 1.1, 1.25)
 	return Color.WHITE
 
 

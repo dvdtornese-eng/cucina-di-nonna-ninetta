@@ -18,7 +18,7 @@ const PUNTI := {&"knead": &"SPIANATOIA", &"roll": &"SPIANATOIA", &"shape": &"SPI
 	&"oven": &"FORNO", &"fry": &"PENTOLA", &"pick": &"SPIANATOIA", &"taste": &"PENTOLA"}
 ## che cosa togliere dalla cucina vera perché il gesto abbia posto
 ## le parole che dicono «nell'acqua» che bolle: lì si tuffa, non si versa. L'ammollo e l'acqua fredda restano da versare
-const NELL_ACQUA := "(lessa(te|telo|tele|le|li)?\\b|lessal[aei]|tuffa|scott(a|ate|atele)\\b|arricciare|mezza cottura|(fatel|fall)[ei] bollire in acqua|cuoci (gli spaghetti|i maccheroni)|cuocil[ae] in acqua|butta la pasta|a bollire acqua|al fuoco l'acqua|(in |nell')acqua (bollente|fredda|fresca|salata)|con molta acqua)"
+const NELL_ACQUA := "(lessa(te|telo|tele|le|li)?\\b|lessal[aei]|tuffa|scott(a|ate|atele)\\b|arricciare|mezza cottura|(fatel|fall)[ei] bollire in acqua|cuoci (gli spaghetti|i maccheroni)|cuocil[ae] in acqua|butta (la pasta|le orecchiette)|a bollire acqua|al fuoco l'acqua|(in |nell')acqua (bollente|fredda|fresca|salata)|con molta acqua)"
 const AMMOLLO := "(ammollo|bagno\\b|sciacqu|giorn|notte|ore\\b)"
 ## «impiatta» che non impiattano: la pasta da lessare, quello che si spalma o si fa a strati, quello che va in pentola
 const SI_SPALMA := "(ungi|ungile|distendi|spalm|farcisc|riemp|stampo|forma scannellata|strato|strati|savoiard|doratel|doral|ricopri|srotola|rivestil)"

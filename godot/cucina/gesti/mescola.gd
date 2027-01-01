@@ -42,8 +42,8 @@ const NEL_PASSO := [
 	["costolette", "besciamella", {"miscuglio": [Color("c8605a"), Color("b4474a"), Color("d8877c")], "quanti": 70, "grandezza": 0.7}, "f8e496"],
 	["spinaci per contorno", "sugo di carne", [[&"foglia_cotta", 12, 0.8]], "b9a24a"],
 	["stracotto", "tutto insieme", [[&"carne", 5, 1.2], [&"cipolla", 8, 1.0], [&"sedano", 3, 0.8]], "d9a62c"],
-	["orecchiette con le cime", "scola pasta", [[&"orecchietta", 26, 1.0], [&"foglia_cotta", 6, 0.6]], "8a9a3a"],
-	["orecchiette con le cime", "acciughe", [[&"aglio", 3, 1.2], [&"acciuga", 7, 0.8], [&"peperoncino", 4, 1.0]], "d9a41e"],
+	["orecchiette con le cime", "scola pasta", [[&"orecchietta", 26, 1.0], [&"foglia_cotta", 6, 0.6]], "asciutto"],
+	["orecchiette con le cime", "acciughe", [[&"aglio", 3, 1.2], [&"acciuga", 7, 0.8], [&"peperoncino", 4, 1.0]], "asciutto"],
 	["pomodori scattarisciati", "appassire", [[&"cipolla", 18, 0.9], [&"peperoncino", 4, 1.0]], "d9a41e"],
 	["spaghetti con le acciughe", "burro", [[&"acciuga", 8, 0.7]], "c4581c"],
 	["ciceri", "unisci la pasta", [[&"ceci", 46, 1.25], [&"tria", 16, 1.0]], ""],
@@ -198,9 +198,23 @@ func prepara() -> void:
 		istruzione = "Pesta nel mortaio: gira il pestello"
 	var a_freddo := pesta or str(passo.get("luogo", "")) == "tavola"
 	_senza_manici = a_freddo
-	Forme.pezzo(self, Forme.tornio(tegame(R), 48), Forme.materiale(Color("a8a196"), 0.8) if pesta \
-		else (Forme.materiale(Color("ede3cf"), 0.25) if a_freddo else Forme.coccio())).name = "Tegame"
-	for lato: float in ([] if a_freddo else [-1.0, 1.0]):
+	var riga := nel_passo(self)
+	var asciutto: bool = not riga.is_empty() and riga[3] is String and riga[3] == "asciutto"
+	var in_padella := asciutto and ha_parola(["padella"])  # si salta in padella: ferro, non il coccio del brodo
+	if in_padella:
+		(load("res://cucina/gesti/friggi.gd") as GDScript).call(&"ferro_di_padella", self, R)
+		var velo := Forme.materiale(Color(0.86, 0.64, 0.12, 0.42), 0.08)  # il velo d'olio sul fondo
+		velo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var fondo := CylinderMesh.new()
+		fondo.top_radius = R * 0.93
+		fondo.bottom_radius = R * 0.93
+		fondo.height = 0.002
+		fondo.radial_segments = 44
+		Forme.pezzo(self, fondo, velo, Vector3(0, 0.014, 0))
+	else:
+		Forme.pezzo(self, Forme.tornio(tegame(R), 48), Forme.materiale(Color("a8a196"), 0.8) if pesta \
+			else (Forme.materiale(Color("ede3cf"), 0.25) if a_freddo else Forme.coccio())).name = "Tegame"
+	for lato: float in ([] if a_freddo or in_padella else [-1.0, 1.0]):
 		var ansa := TorusMesh.new()
 		ansa.inner_radius = 0.022
 		ansa.outer_radius = 0.037
@@ -284,7 +298,7 @@ func prepara() -> void:
 	_bolle.emission_ring_inner_radius = R * 0.3
 	_bolle.emission_ring_height = 0.001
 	_bolle.position = Vector3(0, 0.067, 0)
-	_bolle.emitting = not calmo and not a_freddo
+	_bolle.emitting = not calmo and not a_freddo and not asciutto
 	# bolle con l'orlo chiaro: si leggono come bolle e non come macchie
 	var orlo := ((_bolle.mesh as QuadMesh).material as StandardMaterial3D).albedo_texture as GradientTexture2D
 	orlo.gradient.offsets = PackedFloat32Array([0.0, 0.55, 0.82, 1.0])
