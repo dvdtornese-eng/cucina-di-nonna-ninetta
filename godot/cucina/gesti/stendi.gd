@@ -177,6 +177,8 @@ func _process(delta: float) -> void:
 	# il panetto si abbassa subito sotto il mattarello e poi si assottiglia fino a un velo
 	var alta := lerpf(ALTO_PANETTO, 0.34, sqrt(fatto))
 	var voluta := Vector3(k * lerpf(forma.x, 1.0, 0.5 + fatto * 0.5), alta, k * lerpf(forma.y, 1.0, 0.5 + fatto * 0.5) * lerpf(0.9, 1.0, fatto))
+	if ha_parola(["sottile"]):  # un velo, largo quanto il mattarello
+		voluta *= Vector3(1.0 + 0.16 * fatto, 1.0 - 0.45 * fatto, 1.0 + 0.1 * fatto)
 	_sfoglia.scale = _sfoglia.scale.lerp(voluta, 1.0 - exp(-delta * 10.0))
 	_sotto.scale = Vector3(_sfoglia.scale.x, 1.0, _sfoglia.scale.z)
 	raggio = VICINO if fatto < 0.35 else LARGO

@@ -45,6 +45,8 @@ func prepara() -> void:
 	elevazione = 55.0
 	piano = 0.04
 	quale = di_che_cosa(testo_passo(), ricetta_nome, ingredienti)
+	if quale == &"spinaci" and ha_parola(["mezzaluna"]):  # lessi e strizzati: un mucchio di verde da tritare
+		quale = &"prezzemolo"
 	var stecca := Cibo.dice(testo_passo(), "stecca la carne")  # sul tagliere c'è la carne, con le acciughe accanto
 	if stecca:
 		quale = &"carne"
@@ -342,6 +344,8 @@ func taglia() -> void:
 				_trita(0)  # l'ultima striscia non resta intera
 		else:
 			_corica(i)
+			if _tagliate == FETTE - 1 and quale in [&"sfoglia", &"sfoglia_verde"] and ha_parola(["tagliatell", "taglierin", "pappardell"]):
+				_srotola()
 	if not calmo and _forma != Cose.RICCI:
 		_succo.position = Vector3(x + passo_x, _alto * 0.5, 0)
 		_succo.restart()
@@ -360,6 +364,25 @@ func _corica(i: int) -> void:
 	var meta := Vector3(_lungo / 2.0 + 0.022 + (_tagliate - 1) * minf(passo_x, 0.12 / FETTE), passo_x / 2.0 + 0.0008, 0.0)
 	meta.x = minf(meta.x, 0.19)
 	_porta(_fette[i], meta, Vector3(0, 0, deg_to_rad(-72.0)))
+
+
+## Tagliate, le rondelle si sciolgono: al loro posto i nidi di tagliatelle
+func _srotola() -> void:
+	if not calmo and is_inside_tree():
+		await get_tree().create_timer(0.6).timeout
+	_ombra.visible = false
+	_insieme.visible = false
+	for f in _fette:
+		f.visible = false
+	var mat := Cibo.materiale(0.6).duplicate() as StandardMaterial3D
+	mat.vertex_color_use_as_albedo = false
+	mat.albedo_color = Color("90b050" if quale == &"sfoglia_verde" else "ecd27c")
+	var posti := [Vector2(-0.07, -0.038), Vector2(0.015, 0.032), Vector2(0.1, -0.034), Vector2(-0.065, 0.055), Vector2(0.105, 0.052)]
+	for i in posti.size():
+		var p: Vector2 = posti[i]
+		var nido := Forme.pezzo(self, Cibo.maglia(&"nido_spaghetti"), mat, Vector3(p.x, 0.002, p.y))
+		nido.rotation.y = i * 2.3
+		nido.scale = Vector3.ONE * 1.25
 
 
 ## La fetta passata sulla grattugia diventa filini, che si ammucchiano a destra

@@ -35,10 +35,11 @@ const PRONTI := [
 ## recipiente resta vuoto (e nessuno ci mette dentro altro).
 const VERSANDO := [
 	["besciamella", &"pentola", "b8894a", [], "latte"],
-	["charlotte", &"ciotola", "dca84e", [], "sciroppo"],  # il pan di Spagna da inzuppare
+	["charlotte", &"stampo", "e2b862", [], "sciroppo"],  # il pan di Spagna da inzuppare, nello stampo
+	["piselli alla francese", &"pentola", "d9b45a", [[&"cipolla_cotta", 8, 0.8]], "mettile al fuoco"],
 	["cipolline", &"pentola", "9a4e24", [[&"cipolla", 14, 0.7]], "aceto"],
 	["composta", &"ciotola", "", [[&"spicchio_cotogna", 12, 1.0]], "sciroppo"],  # le cotogne
-	["conserva di pomodoro", &"ciotola", "b23a1c", [], "succo di limone"],
+	["conserva di pomodoro", &"pentola", "a82c14", [], "succo di limone"],
 	["maionese", &"ciotola", "f0b830", [], "olio"],  # i tuorli
 	["aranc", &"ciotola", "", [[&"arancia", 4, 0.9]], "a bagno"],
 	["minestra di pangrattato", &"pentola", "c9a04a", [], "nel brodo"],

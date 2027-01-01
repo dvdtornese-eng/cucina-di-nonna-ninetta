@@ -10,7 +10,8 @@ static func metti(padre: Node3D, f: Array) -> void:
 	match str(f[0]):
 		"torta": _torta(padre, Color(str(f[1])), Color(str(f[2])), Color(str(f[3])), str(f[4]) if f.size() > 4 else "")
 		"anello": _anello(padre, Vector3.ZERO, 0.052, 0.024, Color(str(f[1])), str(f[2]) if f.size() > 2 else "")
-		"cupola": _cupola(padre, Color(str(f[1])), Color(str(f[2])), Color(str(f[3])))
+		"cupola": _cupola(padre, Color(str(f[1])), Color(str(f[2])), Color(str(f[3])), f.size() > 4)
+		"limoni": _limoni(padre)
 		"coppa": _coppa(padre, f.slice(1))
 		"ciotola": _ciotola(padre, Color(str(f[1])), StringName(str(f[2])) if f.size() > 2 else &"")
 		"mucchio": _mucchio(padre, str(f[1]), int(f[2]), Color(str(f[3])))
@@ -143,13 +144,37 @@ static func _granelli(padre: Node3D, colore: Color, quanti: int, raggio: float, 
 # ---------------------------------------------------------------- al cucchiaio
 
 
-## Il dolce sformato: fianco, calotta caramellata e la salsa attorno
-static func _cupola(padre: Node3D, corpo: Color, sopra: Color, salsa: Color) -> void:
-	Forme.pezzo(padre, Forme.tornio([Vector2(0.092, 0.0), Vector2(0.086, 0.003), Vector2(0.001, 0.0035)], 44), Forme.materiale(salsa, 0.12), Vector3(0, 0.0065, 0))
+## Due spicchi di limone sull'orlo del piatto
+static func _limoni(padre: Node3D) -> void:
+	for k in 2:
+		var s := Forme.pezzo(padre, _settore(0.036, 0.016, -0.55, 0.55, Vector3.ZERO, Color("fbe88a"), Color("f0c818"), Color("fdf2b0")),
+			Cibo.materiale(0.3), Vector3(0.074, 0.01, -0.052 + 0.104 * k))
+		s.rotation.y = 0.7 - 1.4 * k
+
+
+## Chicchi sparsi sulla calotta, seguendo il suo profilo
+static func _sulla_calotta(padre: Node3D, profilo: Array, colore: Color, quanti: int, grandi: float, lunghi: float, giro: float) -> void:
+	var n := _granelli(padre, colore, quanti, 0.01, 0.0, grandi)
+	for i in quanti:
+		var t := fmod(i * 0.618034 + giro, 1.0) * (profilo.size() - 1)
+		var p: Vector2 = (profilo[int(t)] as Vector2).lerp(profilo[int(t) + 1], t - int(t))
+		var a := i * 2.39996 + giro * 9.0
+		var base := Basis(Vector3.UP, a * 3.1).scaled_local(Vector3(lunghi, 1.0, 1.0))
+		n.multimesh.set_instance_transform(i, Transform3D(base, Vector3(cos(a) * p.x, p.y + 0.008, sin(a) * p.x)))
+
+
+## Il dolce sformato: fianco, calotta caramellata e la salsa attorno (quello di riso ha i chicchi e l'uvetta, senza salsa)
+static func _cupola(padre: Node3D, corpo: Color, sopra: Color, salsa: Color, di_riso: bool = false) -> void:
+	if not di_riso:
+		Forme.pezzo(padre, Forme.tornio([Vector2(0.092, 0.0), Vector2(0.086, 0.003), Vector2(0.001, 0.0035)], 44), Forme.materiale(salsa, 0.12), Vector3(0, 0.0065, 0))
 	var profilo := [Vector2(0.064, 0.0), Vector2(0.062, 0.012), Vector2(0.055, 0.032), Vector2(0.049, 0.041), Vector2(0.036, 0.046), Vector2(0.001, 0.047)]
 	var tinta := func(i: int, a: float) -> Color:
 		return sopra if i >= 3 else corpo.darkened(0.05 * absf(sin(a * 9.0)))
-	Forme.pezzo(padre, Forme.tornio(profilo, 44, tinta), Cibo.materiale(0.25), Vector3(0, 0.008, 0))
+	Forme.pezzo(padre, Forme.tornio(profilo, 44, tinta), Cibo.materiale(0.25 if not di_riso else 0.6), Vector3(0, 0.008, 0))
+	if di_riso:
+		_sulla_calotta(padre, profilo, Color("fdf0c8"), 260, 0.0042, 1.8, 0.0)
+		_sulla_calotta(padre, profilo, Color("42200f"), 30, 0.0075, 1.3, 0.37)
+		_sulla_calotta(padre, profilo, Color("e8901c"), 16, 0.0055, 1.0, 0.71)
 
 
 ## La coppa di vetro con gli strati, dal fondo in su; l'ultimo colore è la guarnizione

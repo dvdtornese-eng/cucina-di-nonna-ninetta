@@ -77,8 +77,9 @@ func prepara() -> void:
 				_celle.append(p)
 	_fatte.resize(_celle.size())
 	_fai_velo(cosa)
-	if Cibo.dice(testo, "savoiard"):
-		_fai_pezzi(Forme.lastra(0.024, 0.074, 0.013, 0.011, 0.004), 9, [Color("b83248"), Color("f0d79a")])
+	if Cibo.dice(testo, "(savoiard|pan di spagna)"):
+		_fai_pezzi(Forme.lastra(0.024, 0.074, 0.013, 0.011, 0.004), 9,
+			[Color("b83248"), Color("f0d79a")] if Cibo.dice(testo, "savoiard") else [Color("f2d48a"), Color("e6bc66")])
 	elif Cibo.dice(testo, "maccheron"):
 		var tubo := CylinderMesh.new()
 		tubo.top_radius = 0.0075
@@ -192,7 +193,7 @@ func _fai_stampo() -> void:
 	Forme.pezzo(self, st.commit(), Forme.materiale(Color("cfc8ba"), 0.45, 0.45))
 	var testo := testo_passo()
 	var sotto := ""
-	if Cibo.dice(testo, "confettur"):
+	if Cibo.dice(testo, "(confettur|marmellat)"):
 		sotto = "9c1c2a"
 	elif Cibo.dice(testo, "(savoiard|ripeti|altra crema)"):
 		sotto = "dfae3c"  # la crema degli strati di prima, un poco più scura di quella che si stende

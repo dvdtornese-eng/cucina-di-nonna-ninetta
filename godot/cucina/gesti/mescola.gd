@@ -12,15 +12,19 @@ const COLORI := [
 	["zucchero bruciato", "dcb070", "c48e4a"],
 	["lenticch", "8a5a22", "6a4014"],
 	["maionese", "f7e49a", "eed170"],
-	["(passata|pomodor|pelati|sugo)", "c4501f", "8e2a12"],
+	["(passata|pomodor|pelati)", "c4501f", "8e2a12"],  # «sugo» da solo è rosso solo se la ricetta ha il pomodoro
+	["sugo di carne", "8a4a1e", "5a2c10"],
 	["(scalda latte|latte e panna|nel latte|latte tiepido)", "fbf7ea", "f6ecd2"],  # è ancora latte: la crema viene dopo
 	["(latte|crema si|besciamella|zucchero|tuorl|amido)", "f8e496", "eebc45"],
+	["(sbatt\\w+ [^.]*uov|uova sbattute)", "f4cc50", "e0ac30"],
 	["(fav[ae]\\b|purè|purea|legum)", "d8bd6a", "b9953c"],
 	["(cec[ei]\\b|cicerchi)", "b7873d", "8f6426"],
 	["(polpa|maionese|melanzan)", "c3b184", "a0875a"],
 	["(conigl|agnello|carne\\b)", "9a5a2a", "6a3416"],
 	["(soffri|appassire|rosola|scalda.*olio|litri d'olio)", "d9a62c", "b47c14"],
-	["(verdur|cicori|rape\\b|minestra|brodo)", "9c9a3e", "5d6a23"],
+	["(verdur|cicori|rape\\b)", "9c9a3e", "5d6a23"],
+	["(brodo|minestra)", "cfa24a", "a87c2a"],
+	["(vino bianco|marsala)", "cfa650", "a87e34"],
 	["(mosto|vincotto|vino\\b|miele)", "7a2418", "35100d"],
 ]
 ## quanti pezzi di ogni cibo stanno nel tegame
@@ -80,6 +84,16 @@ const NEL_PASSO := [
 	["spaghetti colle acciughe", "olio buono", [[&"acciuga", 8, 0.8]], "d9a41e"],
 	["sugo di carne", "aggiungi qua", [[&"cipolla", 10, 0.8], [&"sedano", 4, 0.6], [&"carne", 8, 0.75]], "asciutto"],
 	["sugo di carne", "rivolta la carne", [[&"carne", 8, 0.8, Color(0.62, 0.36, 0.22)], [&"cipolla", 10, 0.8, Color(0.62, 0.4, 0.18)]], "a8661c"],
+	["budino di riso", "riso nel latte", {"miscuglio": [Color("fffaf0"), Color("fbf2da"), Color("fffaf0"), Color("fbf2da"), Color("4a2412"), Color("e8901c")], "quanti": 240, "grandezza": 0.55}, "f4ecd6"],
+	["budino di riso", "il riso è cotto", {"miscuglio": [Color("fff4d8"), Color("f8e8b8"), Color("fff4d8"), Color("f8e8b8"), Color("4a2412"), Color("e8901c")], "quanti": 280, "grandezza": 0.55}, "eecb6c"],
+	# creme e brodi che le parole tingevano d'altro
+	["zabaione", "aggiungi il vino", [], "f6d45c"],
+	["cappelletti", "assaggialo", [], "f0d890"],  # il ripieno
+	["minestra di pangrattato", "sbatti", [], "f4cc50"],
+	["uova strapazzate", "panna", [], "f2cc56"],
+	["piselli alla francese", "spappolate", [[&"cipolla_cotta", 10, 0.8]], "d9b45a"],
+	["piselli alla francese", "rimetti il sugo", [[&"pisello", 60, 1.0], [&"foglia_cotta", 4, 0.8]], "c4ac4a"],
+	["spinaci per contorno", "parmigiano", [[&"foglia_cotta", 12, 0.8]], "b9a24a"],
 	["cacciucco", "insieme al pesce", [[&"pesce", 4, 1.5], [&"triglia", 3, 1.25], [&"seppia", 5, 1.0], [&"gambero", 4, 1.2]], "a8361a"],
 ]
 
@@ -200,7 +214,7 @@ func prepara() -> void:
 	_liquido.set_shader_parameter(&"chiaro", tinte[0])
 	_liquido.set_shader_parameter(&"denso", tinte[1])
 	# creme, puree e besciamelle non sono brodi: coprenti, lisce, con le volute lasciate dal mestolo
-	var cremoso := _con_mano or Cibo.dice(testo_passo(), "(crema si|in crema|addens|besciamella|purè|purea)")
+	var cremoso := _con_mano or Cibo.dice(ricetta_nome, "zabaione") or Cibo.dice(testo_passo(), "(crema si|in crema|addens|besciamella|purè|purea)")
 	_liquido.set_shader_parameter(&"vellutato", 1.0 if cremoso else 0.0)
 	_liquido.set_shader_parameter(&"scurisce", 0.0 if tinte[0].get_luminance() > 0.93 else 1.0)
 	var disco := PlaneMesh.new()

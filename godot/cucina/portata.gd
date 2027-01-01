@@ -16,7 +16,7 @@ const PIATTI := [
 	["^pan di spagna$", "", [], "", &"piatto", ["torta", "eab250", "d08c36", "fbe08a", "zucchero"]],
 	["^ciambelle", "", [], "", &"piatto", ["anello", "d9a048", "zucchero"]],
 	["^latte br", "", [], "", &"piatto", ["cupola", "eccf82", "6a2c0a", "b86a14"]],
-	["^budino di riso$", "", [], "", &"piatto", ["cupola", "e6c070", "a8661c", "c98a2c"]],
+	["^budino di riso$", "", [], "", &"piatto", ["cupola", "eac468", "c48a2a", "c98a2c", "riso"]],
 	["^charlotte$", "", [], "", &"piatto", ["cupola", "e8c884", "f4ead0", "8a2a2a"]],
 	["^crema inglese$", "", [], "", &"piatto", ["coppa", "eab93a", "f2ca52", "7a3a14"]],
 	["^zabaione$", "", [], "", &"piatto", ["coppa", "e6a828", "f0bc3c", "f8dc80", "7a4a20"]],
@@ -61,6 +61,8 @@ const PIATTI := [
 	["^zuppa di lenticchie$", "6e4220", [[&"cappero", 100, 1.15, "b0743c"], [&"sedano", 3, 0.4]], "olio", &"coccio", ["foto"]],
 	["^cardi in teglia$", "e0bc50", [[&"sedano", 15, 1.1]], "formaggio", &"coccio", ["foto"]],
 	["^insalata russa$", "eee2a8", [[&"pisello", 24, 1.1], [&"carota", 10, 0.7], [&"patata", 9, 0.65]], "", &"piatto", ["foto"]],
+	["^pollo alla marengo$", "c8902c", [[&"carne", 6, 1.15]], "prezzemolo", &"piatto"],
+	["^stracotto", "6a2e12", [[&"carne", 4, 1.35], [&"carota", 5, 0.8], [&"sedano", 3, 0.5]], "", &"piatto"],
 	["^scaloppine", "8a5020", [[&"fettina", 5, 1.2, "b87a48"]], "prezzemolo", &"piatto", ["foto"]],
 	["^triglie alla livornese$", "a82c14", [[&"triglia", 4, 1.7]], "prezzemolo", &"piatto", ["foto"]],
 	["pasticciott", "", [[&"pasticciotto", 2, 1.55], [&"pasticciotto_aperto", 1, 1.55]], "", &"piatto"],
@@ -78,6 +80,7 @@ const PIATTI := [
 	["grano", "", [[&"grano", 170, 1.0], [&"ceci", 16, 1.0], [&"peperone", 10, 0.8]], "prezzemolo", &"coccio"],
 	["zuppa di ceci", "b7843a", [[&"ceci", 46, 1.0], [&"pomodoro", 3, 0.7], [&"sedano", 3, 0.5]], "olio", &"coccio"],
 	["crema di melanzane", "8d7a45", [[&"pane", 1, 0.8], [&"pomodoro", 4, 0.6], [&"basilico", 2, 0.6]], "olio", &"piatto"],
+	["^carciofi fritti$", "", [[&"carciofo_fritto", 22, 1.2]], "", &"piatto", ["limoni"]],
 	["carciof.*agrodolce", "", [[&"carciofo", 12, 1.15]], "zucchero", &"piatto"],
 	# la carne macinata arriva in polpette, il brodo ripieno con le polpettine: senza queste righe cadevano
 	# nel «mucchio di quello che si nomina» e in tavola c'erano le cosce

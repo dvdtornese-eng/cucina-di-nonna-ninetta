@@ -20,6 +20,7 @@ const DENTRO := [&"carne", &"uovo", &"arancia", &"pomodoro", &"cipolla", &"carot
 var verso_che: StringName = &"ciotola"
 var _colonna: MeshInstance3D  ## nei vasi e nelle bottiglie il liquido si vede di fianco
 var _filetti: Node3D  ## le scorze a filetti nel vaso della marmellata, o null
+var _colanti: Array[MeshInstance3D] = []  ## le scorze che scendono col filo
 
 var modo: StringName = &"pour"  ## pour, water, sprinkle
 var _brocca := Node3D.new()
@@ -53,6 +54,11 @@ var _pronto: Array = []  ## il cibo che c'è già (riga di Condito)
 var _letto: Dictionary = {}  ## dove si posa il condimento: le forme di quel cibo
 
 
+## «ungi la teglia», non «aggiungi»
+func _unge() -> bool:
+	return Cibo.dice(testo_passo(), "\\bungi")
+
+
 func prepara() -> void:
 	tieni_fermo = true
 	modo = StringName(str(passo.get("azione", "pour")))
@@ -78,23 +84,29 @@ func prepara() -> void:
 		colore = Color("efbc34")
 	elif ha_parola(["latte"]):
 		colore = Color("f4efe2")
+	elif ha_parola(["vino bianco", "marsala"]):
+		colore = Color("e8d488")
 	elif ha_parola(["vino", "mosto", "vincotto"]):
 		colore = Color("741c22")
-	elif ha_parola(["strato", "ungi", "teglia unta"]):
+	elif ha_parola(["strato", "teglia unta"]) or _unge():
 		pass  # nella teglia da riempire va un filo d'olio, anche se poi ci stanno i pomodori
+	elif ha_parola(["succo di limone"]) and not ha_parola(["olio"]):
+		colore = Color("ecdf8c")
 	elif ha_parola(["salsa", "passata", "pomodor", "sugo", "pelati"]):
 		colore = Color("b23a1c")
 	elif ha_parola(["salamoia"]):
 		_acqua = true
 		colore = Color(0.62, 0.74, 0.6)
-	elif not ha_parola(["olio", "ungi", "teglia unta"]):
+	elif not ha_parola(["olio", "teglia unta"]) and not _unge():
 		# il passo non nomina il liquido: lo dice il titolo («versalo nel bicchiere», «imbottiglia la conserva»)
 		if Cibo.dice(ricetta_nome, "caffè"):
 			colore = Color("3b2012")
+		elif Cibo.dice(ricetta_nome, "^sapa"):
+			colore = Color("3a0e0c")
 		elif Cibo.dice(ricetta_nome, "pomodor"):
 			colore = Color("b23a1c")
 		elif Cibo.dice(ricetta_nome, "aranc") and Cibo.dice(ricetta_nome, "(conserva|marmellat)"):
-			colore = Color("e8821a")
+			colore = Color("b85204")  # la marmellata è densa e scura, non un succo
 	if ha_parola(["quasi nera"]):  # il fondo scuro si scioglie nell'acqua
 		colore = Color(0.36, 0.17, 0.07)
 	verso_che = dove_finisce(testo_passo(), str(passo.get("luogo", "")))
@@ -108,7 +120,7 @@ func prepara() -> void:
 	_ferro = verso_che == &"pentola" and Cibo.dice(testo_passo() + " " + ricetta_nome, "(frittata|padella)") and not Cibo.dice(testo_passo(), "(teglia|tiella)")
 	_teglia = not _ferro and verso_che == &"pentola" and Cibo.dice(testo_passo() + " " + ricetta_nome, "(teglia|tiella)")
 	_solidi = modo == &"pour" and verso_che == &"pentola" and _pronto.is_empty() \
-		and (metto or not Cibo.dice(testo_passo(), LIQUIDI + "|ungi|salamoia|sbatt")) and not Cibo.quali(testo_passo(), DENTRO).is_empty()
+		and (metto or not Cibo.dice(testo_passo(), LIQUIDI + "|\\bungi|salamoia|sbatt")) and not Cibo.quali(testo_passo(), DENTRO).is_empty()
 	var impasto := verso_che in [&"stampo", &"cassetta"] and not _acqua and not ha_parola(["olio", "vino", "latte", "sugo", "salsa", "liquore"])
 	if impasto:
 		colore = Color("e8bd6c")
@@ -201,8 +213,9 @@ func prepara() -> void:
 		ansa.ring_segments = 12
 		var a := Forme.pezzo(_brocca, ansa, Forme.coccio(), Vector3(0.056, 0.01, 0))
 		a.rotation.x = deg_to_rad(90.0)
-		var liquido := Forme.materiale(colore, 0.6 if impasto else 0.08)
-		liquido.metallic_specular = 0.3 if impasto else 0.8
+		var densa := impasto or colore.is_equal_approx(Color("b85204"))  # impasti e marmellata non luccicano
+		var liquido := Forme.materiale(colore, 0.6 if densa else 0.08)
+		liquido.metallic_specular = 0.3 if densa else 0.8
 		_tinta_filo = colore
 		if _pronto.is_empty():
 			var gia := _ammollo.size()
@@ -210,7 +223,7 @@ func prepara() -> void:
 			if verso_che == &"pentola" and not _acqua and not _solidi:
 				for i in range(gia, _ammollo.size()):
 					_galla.append(_ammollo[i])
-		if modo == &"water" or _dentro != &"" or not _letto.is_empty():
+		if not densa and (modo == &"water" or _dentro != &"" or not _letto.is_empty()):
 			liquido.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			liquido.albedo_color.a = 0.42 if _dentro != &"" else 0.66
 		var c := CylinderMesh.new()
@@ -221,6 +234,9 @@ func prepara() -> void:
 		c.rings = 20
 		c.cap_top = false
 		c.cap_bottom = false
+		if colore.is_equal_approx(Color("b85204")):
+			c.top_radius = 0.012
+			c.bottom_radius = 0.01
 		_filo = Forme.pezzo(self, c, liquido)
 		_filo.visible = false
 		var specchio: Mesh = _scatola(Vector3(2.0, 0.002, 1.0)) if verso_che == &"cassetta" else Forme.tornio([Vector2(1.0, 0.0), Vector2(0.7, 0.001), Vector2(0.001, 0.002)], 40)
@@ -251,6 +267,10 @@ func prepara() -> void:
 					Vector3(cos(ang), 0, sin(ang)) * (float(MISURE[verso_che][1]) + 0.003) + Vector3(0, 0.008 + 0.095 * fmod(k * 0.618, 1.0), 0))
 				f.rotation = Vector3(0, PI / 2.0 - ang, sin(k * 3.1) * 0.8)
 				f.visible = false
+			for k in 4:
+				var f := Forme.pezzo(self, _scatola(Vector3(0.022, 0.007, 0.006)), scorza)
+				f.visible = false
+				_colanti.append(f)
 		if rosso:
 			var misto := Forme.materiale(Color(sotto).lerp(colore, 0.22), 0.12)
 			_fondo.material_override = misto
@@ -759,6 +779,11 @@ func _process(delta: float) -> void:
 		if _filetti:
 			for f: Node3D in _filetti.get_children():
 				f.visible = f.position.y < livello
+		for k in _colanti.size():
+			var u := fmod(Time.get_ticks_msec() * 0.0012 + k * 0.25, 1.0)
+			_colanti[k].visible = cola
+			_colanti[k].position = Vector3(bocca.x + sin(k * 2.4) * 0.006, lerpf(bocca.y, livello, u), bocca.z + cos(k * 2.4) * 0.006)
+			_colanti[k].rotation = Vector3(0, k * 1.9, 1.2 + 0.5 * sin(k * 3.0))
 		if _colonna:
 			_colonna.visible = _fondo.visible
 			_colonna.position.y = livello / 2.0

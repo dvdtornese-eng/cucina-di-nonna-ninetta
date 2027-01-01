@@ -21,7 +21,7 @@ const COSE := [
 	[&"zucca", "zucca"], [&"patata", "patat"], [&"pasta", "pasta\\b|tria\\b|sagn"], [&"sedano", "odori|sedano"],
 ]
 ## [quanti, grandezza]
-const MISURE := {&"tarallo": [6, 1.0], &"spaghetti": [6, 1.0], &"maccheroni": [10, 1.0], &"tagliatelle": [9, 1.2], &"frisa": [3, 0.52],
+const MISURE := {&"tarallo": [6, 1.0], &"spaghetti": [6, 1.0], &"maccheroni": [10, 1.0], &"tagliatelle": [9, 0.95], &"frisa": [3, 0.52],
 	&"uovo": [6, 1.0], &"polpo": [1, 1.6], &"carne": [6, 1.3], &"cipollina": [9, 1.0], &"fagiolino": [9, 1.0], &"carciofo": [8, 1.2],
 	&"cardo": [9, 1.0], &"foglie": [9, 0.8], &"patata": [8, 1.25], &"pasta": [10, 1.0], &"sedano": [6, 0.7], &"pesce": [3, 1.3], &"zucca": [10, 1.0]}
 
@@ -121,7 +121,9 @@ static func _maglia(quale_cosa: StringName) -> ArrayMesh:
 			return _fascio(14, 0.11, 0.0011, Color("edcf7a"))
 		&"maccheroni":
 			return _fascio(1, 0.036, 0.0075, Color("e9c870"))
-		&"tagliatelle", &"pasta":
+		&"tagliatelle":  # a nidi, così si riconoscono nell'acqua
+			return Cibo.maglia(&"nido_spaghetti")
+		&"pasta":
 			return Cibo.maglia(&"tria")
 		&"frisa":
 			return Cibo.maglia(&"frisa")
@@ -238,6 +240,8 @@ func _cala(p: Vector3) -> void:
 		suono(&"versa_fine", 250)
 		if _posti.size() == PEZZI and fatto < 1.0:
 			istruzione = "Leva la schiuma con la schiumarola" if schiuma else "Quando vengono a galla, tirali su"
+			if cosa == &"tagliatelle" and not schiuma:
+				istruzione = "Riprende il bollore: scolale"
 
 
 func _galleggia(i: int) -> bool:

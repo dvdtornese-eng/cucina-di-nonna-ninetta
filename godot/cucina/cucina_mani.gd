@@ -113,6 +113,8 @@ var _da_atto: StringName = &""
 var _spenti: Array[Node3D] = []  ## gli oggetti del lavoro della nonna, tolti durante il gesto
 
 
+## Il passo di attesa che finisce col tritare
+const TRITA_DOPO := "tritali con la mezzaluna"
 ## Il soffritto (battuto, cipolla o aglio in poco grasso) non è una frittura
 const SOFFRITTO := "(soffri|battutino|battuto|il trito\\b|cipolla (tritata|bruciata)|(trita fine|metti) [^.]*cipolla|l'aglio (comincia a prendere|ha preso) colore)"
 ## [parola del titolo, parola del passo]: altre padelle dove non si frigge
@@ -148,6 +150,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	# scaldare l'olio e basta: non si gira niente
 	if azione in [&"stir", &"pour", &"fry"] and Cibo.dice(testo, "scald\\w+ [^.]*olio") and not Cibo.dice(testo, "(aggiung|unisc|con |coi |poi |pomodor|aglio|cipoll)"):
 		return ["riscalda", &"fry"]
+	# prima di metterli via si tritano con la mezzaluna
+	if azione == &"wait" and Cibo.dice(testo, TRITA_DOPO):
+		return ["taglia", &"cut"]
 	# il soffritto si gira col mestolo nel coccio
 	if azione == &"fry" and soffritto(testo, str(contesto[0])):
 		return ["mescola", &"stir"]
@@ -157,6 +162,9 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 	# la carne si rigira solo se sta nella teglia: l'impasto delle polpette e del ripieno si impasta
 	if azione == &"knead" and Cibo.quali(testo, [&"carne"]).size() > 0 and Cibo.dice(testo, "(teglia|tiella|taj|rigira)"):
 		return ["rigira", azione]
+	# schiacciare con la lama si fa col coltello sul tagliere
+	if azione == &"knead" and Cibo.dice(testo, "con la lama di un coltello"):
+		return ["taglia", &"cut"]
 	# la pastella è liquida: si sbatte nella ciotola, non si impasta sulla spianatoia
 	if azione == &"knead" and Cibo.dice(testo, "pastella"):
 		return ["mescola", azione]
@@ -170,7 +178,8 @@ static func quale(passo: Dictionary, contesto: Array) -> Array:
 		if Cibo.dice(testo, IN_PENTOLA) and not Cibo.dice(testo, "(in tavola|vassoio)"):
 			return ["mescola", &"stir"]
 	# in tavola e in sala si assaggia al tavolo: la maionese e le cipolline fredde non stanno sul fuoco
-	if azione == &"taste" and str(passo.get("luogo", "")) in ["tavola", "sala"] and not testo.begins_with("cuoci"):
+	if azione == &"taste" and (str(passo.get("luogo", "")) in ["tavola", "sala"] and not testo.begins_with("cuoci")
+			or Cibo.dice(testo, "su un piatto")):  # la prova della goccia si fa sul tavolo, non sul fuoco
 		return ["assaggia", &"knead"]
 	# lo sciroppo sulla composta si versa in tavola: la ciotola da servire non sta sul fuoco
 	if azione == &"pour" and Cibo.dice(testo, "ciotola da portare in tavola"):
@@ -218,7 +227,7 @@ static func si_puo(passo: Dictionary) -> bool:
 	if azione == &"plate" and Cibo.dice(Cibo.contesto(passo, Ricettario.ricette)[0], "^caff"):
 		return false
 	if azione == &"wait":
-		return Cibo.dice(str(passo.get("testo", "")), METTI_E_ASPETTA)
+		return Cibo.dice(str(passo.get("testo", "")), METTI_E_ASPETTA) or Cibo.dice(str(passo.get("testo", "")), TRITA_DOPO)
 	return GESTI.has(azione)
 
 

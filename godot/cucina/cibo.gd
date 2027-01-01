@@ -88,6 +88,18 @@ static func maglia(nome: StringName, variante: int = 0) -> ArrayMesh:
 	return _maglie[chiave]
 
 
+## La stessa sagoma fritta: oro sulle parti chiare, bruno sulle punte
+static func _dorato(m: ArrayMesh) -> ArrayMesh:
+	var a := m.surface_get_arrays(0)
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	for i in c.size():
+		c[i] = Color("9c5a16").lerp(Color("f2c052"), clampf((c[i].get_luminance() - 0.2) * 1.9, 0.0, 1.0))
+	a[Mesh.ARRAY_COLOR] = c
+	var n := ArrayMesh.new()
+	n.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return n
+
+
 ## Un numero fra -1 e 1 sempre uguale per lo stesso pezzo (le prove e le foto non cambiano da una volta all'altra)
 static func caso(i: int, sale: int = 0) -> float:
 	return fposmod(sin(i * 12.9898 + sale * 78.233) * 43758.5453, 1.0) * 2.0 - 1.0
@@ -490,6 +502,8 @@ static func _fai(nome: StringName, variante: int = 0) -> ArrayMesh:
 			return (load("res://cucina/cibo_cotto.gd") as GDScript).call(nome)
 		&"carciofo_cotto":
 			return maglia(&"spicchio_cotto", variante)
+		&"carciofo_fritto":  # lo spicchio passato nell'uovo e dorato
+			return _dorato(maglia(&"carciofo", variante))
 		&"sagna_arco", &"sagna_cappio":  # nel piatto finito (vedi cibo_tavola.gd)
 			return (load("res://cucina/cibo_tavola.gd") as GDScript).call(&"sagna", 0 if nome == &"sagna_arco" else 1)
 		&"maccherone", &"cima", &"ragu", &"peperoncino":
