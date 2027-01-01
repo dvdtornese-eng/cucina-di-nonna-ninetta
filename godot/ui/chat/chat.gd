@@ -53,8 +53,10 @@ func _fai_storico() -> void:
 	_riquadro = Pezzi.riquadro()
 	_riquadro.visible = false
 	var col := Pezzi.colonna(_riquadro)
-	var testa := HBoxContainer.new()
-	testa.add_child(Pezzi.testo("Nonna Ninetta", &"Forte"))
+	var testa := HFlowContainer.new()  # col testo molto grande i tasti vanno sotto il nome
+	var nome := Pezzi.testo("Nonna Ninetta", &"Forte")
+	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
+	testa.add_child(nome)
 	var privacy := Pezzi.bottone("Privacy", Pezzi.apri_privacy, &"Link")
 	privacy.accessibility_name = "Privacy: come sono trattati i dati"
 	testa.add_child(privacy)
