@@ -284,6 +284,8 @@ func guarda_mani() -> void:
 		_fuoco_tolto = f if f and f.has_focus(true) else null
 	barra.togli(si)
 	pannello.togli(si)
+	if is_instance_valid(_invito):
+		_invito.visible = not si  # sopra il lavoro coprirebbe «Fai tu, nonna»
 	disponi()
 	if not si and is_instance_valid(_fuoco_tolto) and _fuoco_tolto.is_visible_in_tree():
 		_fuoco_tolto.grab_focus()

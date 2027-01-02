@@ -1,45 +1,58 @@
 extends Node3D
-## Il fuoco sotto la pentola del gesto: lingue basse tutt'attorno al fondo, più alte dietro, che non entrano mai
-## nella pentola (quelle del focolare di casa, alte, la attraversavano: durante il gesto si spengono).
+## Il fuoco sotto la pentola del gesto: tante lingue piccole tutt'attorno al fondo, più alte dietro, che non entrano
+## mai nella pentola (quelle del focolare di casa, alte, la attraversavano: durante il gesto si spengono), e qualche
+## favilla. È una mesh sola: un disegno.
 
-const LINGUE := 11
+const FUORI := 20  ## lingue in vista attorno al fondo
+const SOTTO := 10  ## più basse, sotto la pancia
+const FAVILLE := 5
+const BASE := -0.085
 
 var _spente: Array[VisualInstance3D] = []  ## le lingue e le faville di casa tolte dalla vista
-var _lingue: Array[MeshInstance3D] = []
+var _fuoco: ShaderMaterial
 
 
 ## Più o meno alto (1 = com'è di solito): riscalda.gd lo alza sventolando
 func ravviva(quanto: float) -> void:
-	for n in _lingue:
-		n.scale.y = quanto
+	_fuoco.set_shader_parameter(&"altezza", quanto)
 
 
 ## `raggio` della pentola; il fondo sta in y = 0 del gesto
 func prepara(raggio: float, calmo: bool) -> void:
-	var sh: Shader = load("res://cucina/fiamma_bassa.gdshader")
+	_fuoco = ShaderMaterial.new()
+	_fuoco.shader = load("res://cucina/fiamma_bassa.gdshader")
+	_fuoco.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
 	var caso := RandomNumberGenerator.new()
 	caso.seed = 5
-	for i in LINGUE:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in FUORI + SOTTO + FAVILLE:
+		var sotto := i >= FUORI and i < FUORI + SOTTO
+		var favilla := i >= FUORI + SOTTO
+		var a := TAU * (i + 0.5) / (SOTTO if sotto else FUORI) + caso.randf_range(-0.14, 0.14)
+		var lontano := raggio * (caso.randf_range(0.55, 0.75) if sotto else caso.randf_range(1.0, 1.16))
 		# il davanti è verso chi guarda (+z): lì le lingue restano basse per non coprire la pentola
-		var a := TAU * (i + 0.5) / LINGUE + caso.randf_range(-0.12, 0.12)
-		var davanti := clampf(sin(a), -1.0, 1.0)
-		var alta := lerpf(0.15, 0.105, (davanti + 1.0) / 2.0) * caso.randf_range(0.85, 1.15)
-		var q := QuadMesh.new()
-		q.size = Vector2(0.085, alta)
-		q.center_offset = Vector3(0, alta * 0.5, 0)
-		var m := ShaderMaterial.new()
-		m.shader = sh
-		m.set_shader_parameter(&"seme", caso.randf())
-		m.set_shader_parameter(&"mosso", 0.0 if calmo else 1.0)
-		var n := Forme.pezzo(self, q, m, Vector3(cos(a), 0, sin(a)) * raggio * 1.08)
-		n.position.y = -0.085
-		n.custom_aabb = AABB(Vector3(-0.1, -0.02, -0.1), Vector3(0.2, 0.3, 0.2))
-		_lingue.append(n)
+		var davanti := (clampf(sin(a), -1.0, 1.0) + 1.0) / 2.0
+		var alta := lerpf(0.12, 0.066, davanti) * caso.randf_range(0.7, 1.2)
+		if sotto:
+			alta = caso.randf_range(0.062, 0.085)
+		elif favilla:
+			a = caso.randf() * TAU
+			alta = -1.0
+		var verso := Vector3(cos(a), 0, sin(a))
+		var seme := caso.randf()
+		for uv: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			st.set_normal(-verso)
+			st.set_uv(uv)
+			st.set_uv2(Vector2(seme, alta))
+			st.add_vertex(verso * lontano + Vector3(0, BASE, 0))
+	var n := Forme.pezzo(self, st.commit(), _fuoco, Vector3.ZERO)
+	n.custom_aabb = AABB(Vector3(-0.3, -0.12, -0.3), Vector3(0.6, 0.5, 0.6))
 	# il riverbero della brace sotto
 	var alone := Forme.ombra(self, raggio * 3.3, raggio * 3.3, Vector3(0, -0.082, 0), 1.0)
 	var mat := alone.material_override as StandardMaterial3D
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	(mat.albedo_texture as GradientTexture2D).gradient.colors = PackedColorArray([Color(1.0, 0.42, 0.06, 0.75), Color(0.9, 0.24, 0.02, 0.45), Color(0.6, 0.1, 0.0, 0.0)])
+	(mat.albedo_texture as GradientTexture2D).gradient.colors = PackedColorArray([Color(1.0, 0.42, 0.06, 0.6), Color(0.9, 0.24, 0.02, 0.35), Color(0.6, 0.1, 0.0, 0.0)])
 
 
 ## Toglie dalla vista le lingue del focolare vicine alla pentola (non si tocca la casa: tornano com'erano)

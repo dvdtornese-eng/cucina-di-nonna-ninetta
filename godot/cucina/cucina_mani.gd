@@ -314,7 +314,7 @@ func comincia(passo: Dictionary, finito: Callable) -> void:
 	gesto.prepara()
 	if _posto == &"POZZO":
 		_pila()
-	if quale_gesto[0] in ["mescola", "assaggia", "friggi", "cucchiaio", "riscalda", "lessa"] and gesto.in_casa and _posto == &"PENTOLA":
+	if gesto.in_casa and _posto == &"PENTOLA":
 		_accendi()
 	if not gesto.calmo:
 		# gli oggetti arrivano con un piccolo rimbalzo, dal piano in su
@@ -477,6 +477,11 @@ func lascia() -> void:
 	_resta = null
 	set_process(false)
 	set_process_input(false)
+	# subito, non a fine fotogramma: se comincia un altro gesto le fiamme di casa tornerebbero sopra le sue
+	var fuoco := gesto.get_node_or_null(^"FuocoSotto")
+	if fuoco:
+		gesto.remove_child(fuoco)
+		fuoco.queue_free()
 	gesto.queue_free()
 	gesto = null
 	for n: Node in [_strato, _penombra, _banco, _camera, _quinta, _oltre]:

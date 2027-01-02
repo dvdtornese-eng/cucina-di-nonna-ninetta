@@ -245,11 +245,11 @@ void fragment() {
 	}
 
 	if (brace) {
-		// carboni uno per uno (celle di un paio di centimetri): neri o di cenere, alcuni accesi, il rosso fra l'uno e
-		// l'altro; l'orlo è sfrangiato e spento, sennò era un disco piatto che abbagliava
+		// carboni uno per uno (celle di un paio di centimetri), storti, con la cenere grigia sopra; il rosso affiora solo
+		// dove la brace è viva, morbido, e pulsa piano; l'orlo è sfrangiato e spento
 		float fuori = length(mondo.xz - fuoco_pos.xz) + (rumore3(mondo * 31.0) - 0.5) * 0.09;
 		if (fuori > 0.2) discard;
-		vec2 q = mondo.xz * 34.0 + (rumore3(mondo * 57.0) - 0.5) * 0.5;
+		vec2 q = mondo.xz * 30.0 + (vec2(rumore3(mondo * 57.0), rumore3(mondo * 61.0 + 3.1)) - 0.5) * 0.8;
 		vec2 cella = floor(q);
 		float d1 = 8.0;
 		float d2 = 8.0;
@@ -270,14 +270,24 @@ void fragment() {
 				}
 			}
 		}
-		float fessura = 1.0 - smoothstep(0.03, 0.24, d2 - d1);
-		float fiato = 0.65 + 0.35 * sin(tempo * (1.3 + quale * 2.0) + quale * 40.0);
-		float grana = rumore3(mondo * 130.0);
+		// ogni carbone ha il suo calore, che gira lentissimo: rosseggia a chiazze dove non c'è cenere, buio fra l'uno e
+		// l'altro (le righe accese facevano lava)
+		float grana = rumore3(mondo * 150.0);
 		float orlo = smoothstep(0.11, 0.19, fuori);
-		col = mix(vec3(0.03, 0.017, 0.012), vec3(0.3, 0.26, 0.23), smoothstep(0.55, 0.95, quale) * grana);
-		col = mix(col, vec3(0.2, 0.18, 0.16) * (0.5 + grana), orlo);
-		float acceso = (1.0 - smoothstep(0.25, 0.42, quale)) * (1.0 - d1 * 0.7) * (0.55 + 0.9 * grana);
-		emis = (vec3(1.0, 0.29, 0.03) * fessura * 2.1 + vec3(1.0, 0.4, 0.05) * acceso * 1.9) * fiato * (1.0 - orlo) * fuoco_k;
+		float corpo = smoothstep(0.02, 0.28, d2 - d1);
+		float caldo = rumore3(vec3(mondo.x * 17.0, tempo * 0.12, mondo.z * 17.0));
+		float calore = smoothstep(0.4, 0.82, caldo * 0.7 + quale * 0.45);
+		float fiato = 0.8 + 0.2 * sin(tempo * (0.5 + quale * 0.8) + quale * 40.0);
+		float chiazze = smoothstep(0.3, 0.72, rumore3(mondo * 88.0 + vec3(0.0, tempo * 0.07, 0.0)));
+		float cenere = corpo * smoothstep(0.42, 0.58, rumore3(mondo * 66.0) * 0.75 + fract(quale * 7.7) * 0.4 - d1 * 0.2);
+		col = vec3(0.028, 0.017, 0.012) * (0.6 + 0.8 * grana);
+		col = mix(col, vec3(0.2, 0.25, 0.31) * (0.6 + grana), cenere);
+		col *= (1.0 - smoothstep(0.3, 0.75, d1) * 0.5) * (0.45 + 0.55 * corpo);
+		col = mix(col, vec3(0.16, 0.15, 0.14) * (0.5 + grana), orlo);
+		float cuore = corpo * calore * chiazze * (1.0 - cenere * 0.92) * (1.0 - smoothstep(0.2, 0.85, d1)) * (0.6 + 0.8 * grana);
+		float sotto = (1.0 - corpo) * calore * chiazze * 0.3;
+		emis = (vec3(1.0, 0.34, 0.035) * cuore * 2.3 + vec3(0.8, 0.12, 0.0) * sotto) * fiato * (1.0 - orlo) * fuoco_k;
+		emis += vec3(0.075, 0.085, 0.1) * cenere * grana * (1.0 - orlo);
 		piega += vec3(verso.x, 0.0, verso.y) * 0.6;
 	}
 	if (bagliore > 0.0) emis += COLOR.rgb * vec3(1.0, 0.75, 0.5) * bagliore * fuoco_k;

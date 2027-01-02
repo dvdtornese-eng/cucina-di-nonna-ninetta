@@ -42,6 +42,7 @@ const NEL_PASSO := [
 	["costolette", "besciamella", {"miscuglio": [Color("c8605a"), Color("b4474a"), Color("d8877c")], "quanti": 70, "grandezza": 0.7}, "f8e496"],
 	["spinaci per contorno", "sugo di carne", [[&"foglia_cotta", 12, 0.8]], "b9a24a"],
 	["stracotto", "tutto insieme", [[&"carne", 5, 1.2], [&"cipolla", 8, 1.0], [&"sedano", 3, 0.8]], "d9a62c"],
+	["frittata di cipolle", "in padella", [[&"cipolla", 60, 1.1]], "asciutto"],
 	["orecchiette con le cime", "scola pasta", [[&"orecchietta", 95, 1.1], [&"foglia_cotta", 16, 0.8]], "asciutto"],
 	["orecchiette con le cime", "acciughe", [[&"aglio", 3, 1.2], [&"acciuga", 7, 0.8], [&"peperoncino", 4, 1.0]], "asciutto"],
 	["pomodori scattarisciati", "appassire", [[&"cipolla", 18, 0.9], [&"peperoncino", 4, 1.0]], "d9a41e"],
